@@ -1,0 +1,17 @@
+import Phaser from "phaser";
+import { createGameTextures } from "../assets/textures";
+import { SCENES } from "../config";
+import { REGISTRY_KEYS, type GameBus } from "../core/events";
+
+/** Builds all art once, then hands over to the menu. */
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super(SCENES.boot);
+  }
+
+  create(): void {
+    createGameTextures(this);
+    this.scene.start(SCENES.menu);
+    (this.registry.get(REGISTRY_KEYS.bus) as GameBus).emit("ready", null);
+  }
+}

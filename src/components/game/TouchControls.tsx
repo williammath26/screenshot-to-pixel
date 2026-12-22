@@ -1,0 +1,59 @@
+import type { PointerEvent, ReactNode } from "react";
+import type { VirtualInput } from "@/game/systems/Controls";
+import { ArrowLeftGlyph, ArrowRightGlyph, JumpGlyph } from "./PixelArt";
+
+type Button = keyof VirtualInput;
+
+function PadButton({
+  label,
+  onChange,
+  children,
+  large = false,
+}: {
+  label: string;
+  onChange: (down: boolean) => void;
+  children: ReactNode;
+  large?: boolean;
+}) {
+  const press = (event: PointerEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    onChange(true);
+  };
+  const release = () => onChange(false);
+  return (
+    <button
+      type="button"
+      className={large ? "cq-pad cq-pad-large" : "cq-pad"}
+      aria-label={label}
+      onPointerDown={press}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** On-screen buttons for phones and tablets; hidden on devices with a mouse. */
+export function TouchControls({ onButton }: { onButton: (button: Button, down: boolean) => void }) {
+  return (
+    <div className="cq-touch">
+      <div className="cq-touch-side">
+        <PadButton label="Esquerda" onChange={(down) => onButton("left", down)}>
+          <ArrowLeftGlyph />
+        </PadButton>
+        <PadButton label="Direita" onChange={(down) => onButton("right", down)}>
+          <ArrowRightGlyph />
+        </PadButton>
+      </div>
+      <div className="cq-touch-side">
+        <PadButton label="Pular" large onChange={(down) => onButton("jump", down)}>
+          <JumpGlyph />
+        </PadButton>
+      </div>
+    </div>
+  );
+}

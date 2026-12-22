@@ -156,3 +156,346 @@
     color: var(--color-foreground);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Crystal Quest — 16-bit forest interface
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+}
+
+:root {
+  --cq-sky: oklch(0.67 0.14 250);
+  --cq-pit: oklch(0.28 0.04 170);
+  --cq-ink: oklch(0.2 0.04 285);
+  --cq-panel: oklch(0.3 0.07 285);
+  --cq-panel-edge: oklch(0.52 0.12 290);
+  --cq-cream: oklch(0.96 0.04 95);
+  --cq-gold: oklch(0.86 0.16 90);
+  --cq-crystal: oklch(0.88 0.11 205);
+  --cq-leaf: oklch(0.7 0.19 145);
+  --cq-leaf-dark: oklch(0.48 0.14 148);
+  --cq-stone: oklch(0.72 0.03 280);
+  --cq-stone-dark: oklch(0.5 0.04 280);
+  --cq-shade: oklch(0.2 0.04 285 / 65%);
+}
+
+.cq-root {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(var(--cq-sky) 0 50%, var(--cq-pit) 50% 100%);
+  color: var(--cq-cream);
+  font-family: var(--font-pixel);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.cq-stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: size;
+}
+
+.cq-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.cq-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* HUD: sits on the game picture and scales with it. */
+.cq-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 1.2em;
+  font-size: clamp(6px, 1.5cqw, 15px);
+  pointer-events: none;
+}
+
+.cq-hud-group {
+  display: flex;
+  align-items: stretch;
+  gap: 0.8em;
+}
+
+.cq-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.7em 0.9em;
+  background: var(--cq-shade);
+  border: 0.2em solid var(--cq-ink);
+  color: var(--cq-cream);
+  line-height: 1;
+}
+
+.cq-chip-label {
+  color: var(--cq-gold);
+}
+
+.cq-chip-button {
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cq-chip-button:hover {
+  background: var(--cq-panel-edge);
+}
+
+.cq-icon {
+  height: 1.5em;
+  width: auto;
+}
+
+.cq-glyph {
+  height: 1.2em;
+  width: auto;
+}
+
+/* Full-screen layers: menu, dialogs. */
+.cq-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2em;
+  padding: 1.5em;
+  font-size: clamp(9px, 2.1vmin, 18px);
+  text-align: center;
+}
+
+.cq-dim {
+  background: var(--cq-shade);
+}
+
+.cq-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-size: 3em;
+  line-height: 1.15;
+  animation: cq-float 2.4s ease-in-out infinite;
+}
+
+.cq-logo-text {
+  display: flex;
+  flex-direction: column;
+  color: var(--cq-crystal);
+  text-shadow:
+    0.08em 0 0 var(--cq-ink),
+    -0.08em 0 0 var(--cq-ink),
+    0 -0.08em 0 var(--cq-ink),
+    0 0.08em 0 var(--cq-ink),
+    0.08em 0.2em 0 var(--cq-ink);
+}
+
+.cq-logo-quest {
+  color: var(--cq-gold);
+}
+
+.cq-logo-gem {
+  height: 1.7em;
+  width: auto;
+}
+
+@keyframes cq-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.12em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cq-logo {
+    animation: none;
+  }
+}
+
+.cq-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1em;
+  min-width: 15em;
+}
+
+.cq-button {
+  padding: 1em 1.4em;
+  font: inherit;
+  color: var(--cq-ink);
+  background: var(--cq-leaf);
+  border: 0.25em solid var(--cq-ink);
+  box-shadow:
+    inset 0 0.25em 0 oklch(1 0 0 / 35%),
+    inset 0 -0.3em 0 var(--cq-leaf-dark),
+    0 0.35em 0 var(--cq-ink);
+  cursor: pointer;
+}
+
+.cq-button-secondary {
+  background: var(--cq-stone);
+  box-shadow:
+    inset 0 0.25em 0 oklch(1 0 0 / 35%),
+    inset 0 -0.3em 0 var(--cq-stone-dark),
+    0 0.35em 0 var(--cq-ink);
+}
+
+.cq-button:hover {
+  filter: brightness(1.1);
+}
+
+.cq-button:active {
+  transform: translateY(0.25em);
+  box-shadow:
+    inset 0 0.25em 0 oklch(1 0 0 / 35%),
+    0 0.1em 0 var(--cq-ink);
+}
+
+.cq-button:focus-visible,
+.cq-chip-button:focus-visible {
+  outline: 0.2em solid var(--cq-gold);
+  outline-offset: 0.2em;
+}
+
+.cq-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6em;
+  width: min(100%, 34em);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 2em 1.8em;
+  background: var(--cq-panel);
+  border: 0.3em solid var(--cq-ink);
+  box-shadow:
+    inset 0 0 0 0.25em var(--cq-panel-edge),
+    0 0.5em 0 var(--cq-ink);
+}
+
+.cq-panel-title {
+  margin: 0;
+  font-size: 1.5em;
+  color: var(--cq-gold);
+  text-shadow: 0.12em 0.12em 0 var(--cq-ink);
+}
+
+.cq-text {
+  margin: 0;
+  font-size: 0.8em;
+  line-height: 1.9;
+}
+
+.cq-keys,
+.cq-results {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 1.1em 1.6em;
+  margin: 0;
+  font-size: 0.8em;
+  text-align: left;
+}
+
+.cq-keys dd,
+.cq-results dd {
+  margin: 0;
+}
+
+.cq-results {
+  font-size: 1em;
+}
+
+.cq-results dt {
+  color: var(--cq-crystal);
+}
+
+.cq-results dd {
+  text-align: right;
+  color: var(--cq-gold);
+}
+
+.cq-keys kbd {
+  display: inline-block;
+  padding: 0.5em 0.6em;
+  font: inherit;
+  color: var(--cq-ink);
+  background: var(--cq-cream);
+  border: 0.2em solid var(--cq-ink);
+  box-shadow: 0 0.25em 0 var(--cq-ink);
+}
+
+/* On-screen buttons, only for touch devices. */
+.cq-touch {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cq-touch {
+    display: flex;
+  }
+}
+
+.cq-touch-side {
+  display: flex;
+  gap: 14px;
+}
+
+.cq-pad {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+  color: var(--cq-cream);
+  background: var(--cq-shade);
+  border: 3px solid var(--cq-cream);
+  border-radius: 12px;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cq-pad-large {
+  width: 76px;
+  height: 76px;
+  color: var(--cq-gold);
+  border-color: var(--cq-gold);
+}
+
+.cq-pad:active {
+  background: var(--cq-panel-edge);
+}
+
+/* Tall phones: logo above the game picture, buttons below it. */
+@media (orientation: portrait) {
+  .cq-menu {
+    justify-content: space-between;
+    padding-block: 9dvh;
+  }
+}
