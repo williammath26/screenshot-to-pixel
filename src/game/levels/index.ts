@@ -48,8 +48,8 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   // A final crystal trail rewards players who explore the last stretch.
   for (let i = 0; i < 5; i++) crystals.push({ x: 184 + i * 2, y: 11 });
   return {
-    id: WORLDS[worldIndex].levelIds[levelIndex],
-    name: levelNames[worldIndex][levelIndex],
+    id: WORLDS[worldIndex]!.levelIds[levelIndex]!,
+    name: levelNames[worldIndex]![levelIndex]!,
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
@@ -74,7 +74,7 @@ export const LEVELS: Record<string, LevelData> = Object.fromEntries([
   ...generatedLevels,
 ].map((level) => [level.id, level]));
 
-export const FIRST_LEVEL_ID = WORLDS[0].levelIds[0];
+export const FIRST_LEVEL_ID = WORLDS[0]!.levelIds[0]!;
 
 export function getLevel(id?: string): LevelData {
   return (id ? LEVELS[id] : undefined) ?? enchantedForest;
