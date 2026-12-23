@@ -12,22 +12,21 @@ interface Layer {
 export class ParallaxBackground {
   private layers: Layer[] = [];
 
-  constructor(scene: Phaser.Scene, groundY: number) {
-    scene.add
-      .image(0, 0, TEX.sky)
+  constructor(scene: Phaser.Scene, groundY: number, theme: "forest" | "caves" | "ice" = "forest") {
+    const palette = theme === "caves"\n      ? { sky: 0x51456f, clouds: 0x9386ad, hills: 0x55456f, far: 0x403452, near: 0x29233b, pit: 0x100e20 }\n      : theme === "ice"\n        ? { sky: 0xc2eaff, clouds: 0xffffff, hills: 0x8bc8e8, far: 0x6eabc8, near: 0x3f7898, pit: 0x18384e }\n        : { sky: 0xffffff, clouds: 0xffffff, hills: 0xffffff, far: 0xffffff, near: 0xffffff, pit: 0x16302b };\n\n    scene.add\n      .image(0, 0, TEX.sky)
       .setOrigin(0)
       .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
       .setScrollFactor(0)
-      .setDepth(-100);
+      .setDepth(-100)\n      .setTint(palette.sky);
 
-    this.add(scene, TEX.clouds, 8, 80, 0.04, 5, -90, false);
-    this.add(scene, TEX.hills, groundY + 6, 120, 0.12, 0, -80);
-    this.add(scene, TEX.treesFar, groundY + 4, 110, 0.28, 0, -70);
-    this.add(scene, TEX.treesNear, groundY + 2, 140, 0.5, 0, -60);
+    this.add(scene, TEX.clouds, 8, 80, 0.04, 5, -90, false, palette.clouds);
+    this.add(scene, TEX.hills, groundY + 6, 120, 0.12, 0, -80, true, palette.hills);
+    this.add(scene, TEX.treesFar, groundY + 4, 110, 0.28, 0, -70, true, palette.far);
+    this.add(scene, TEX.treesNear, groundY + 2, 140, 0.5, 0, -60, true, palette.near);
 
     // Dark pit colour behind the terrain, visible only inside holes.
     scene.add
-      .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x16302b)
+      .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, palette.pit)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(-50);
