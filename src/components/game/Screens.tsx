@@ -1,22 +1,26 @@
 import type { ReactNode } from "react";
 import { CRYSTAL } from "@/game/assets/sprites";
 import type { HudState } from "@/game/core/events";
+import type { WorldDefinition, GameProgress } from "@/game/progression/types";
 import { ArrowLeftGlyph, ArrowRightGlyph, PixelArt } from "./PixelArt";
 
 export function PixelButton({
   children,
   onClick,
   variant = "primary",
+  disabled = false,
 }: {
   children: ReactNode;
   onClick: () => void;
   variant?: "primary" | "secondary";
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       className={variant === "primary" ? "cq-button" : "cq-button cq-button-secondary"}
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
     </button>
@@ -202,5 +206,92 @@ export function LevelCompleteScreen({
         </PixelButton>
       </div>
     </Dialog>
+  );
+}
+
+
+export function WorldSelectScreen({
+  worlds,
+  progress,
+  onSelect,
+  onBack,
+}: {
+  worlds: WorldDefinition[];
+  progress: GameProgress;
+  onSelect: (world: WorldDefinition) => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="cq-overlay cq-dim cq-selection">
+      <div className="cq-panel cq-selection-panel">
+        <h2 className="cq-panel-title">ESCOLHA SEU MUNDO</h2>
+        <div className="cq-world-grid">
+          {worlds.map((world, index) => {
+            const unlocked = progress.unlockedWorlds.includes(world.id);
+            const completed = world.levelIds.every((id) => progress.completedLevels.includes(id));
+            return (
+              <button
+                key={world.id}
+                type="button"
+                className={`cq-world-card ${unlocked ? "" : "is-locked"}`}
+                disabled={!unlocked}
+                onClick={() => onSelect(world)}
+              >
+                <span className="cq-world-number">MUNDO {index + 1}</span>
+                <strong>{world.name}</strong>
+                <span>{world.description}</span>
+                <small>{completed ? "CONCLUÍDO" : unlocked ? "DESBLOQUEADO" : "🔒 BLOQUEADO"}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="cq-buttons">
+          <PixelButton onClick={onBack} variant="secondary">VOLTAR</PixelButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LevelSelectScreen({
+  world,
+  progress,
+  onSelect,
+  onBack,
+}: {
+  world: WorldDefinition;
+  progress: GameProgress;
+  onSelect: (levelId: string) => void;
+  onBack: () => void;
+}) {
+  return (
+    <div className="cq-overlay cq-dim cq-selection">
+      <div className="cq-panel cq-selection-panel">
+        <h2 className="cq-panel-title">{world.name}</h2>
+        <p className="cq-text">Escolha uma fase para continuar sua aventura.</p>
+        <div className="cq-level-grid">
+          {world.levelIds.map((levelId, index) => {
+            const unlocked = progress.unlockedLevels.includes(levelId);
+            const completed = progress.completedLevels.includes(levelId);
+            return (
+              <button
+                key={levelId}
+                type="button"
+                className={`cq-level-card ${unlocked ? "" : "is-locked"} ${completed ? "is-complete" : ""}`}
+                disabled={!unlocked}
+                onClick={() => onSelect(levelId)}
+              >
+                <strong>{String(index + 1).padStart(2, "0")}</strong>
+                <span>{completed ? "✓ CONCLUÍDA" : unlocked ? "JOGAR" : "🔒"}</span>
+                <small>{progress.bestScores[levelId] ? `${progress.bestScores[levelId]} PTS` : "AINDA NÃO JOGADA"}</small>
+              </button>
+            );
+          })}
+        </div>
+        <div className="cq-buttons">
+          <PixelButton onClick={onBack} variant="secondary">VOLTAR AOS MUNDOS</PixelButton>
+        </div>
+      </div>
+    </div>
   );
 }
