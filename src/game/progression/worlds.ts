@@ -51,7 +51,7 @@ export function getNextLevelId(levelId: string): string | undefined {
   const worldIndex = WORLDS.findIndex((world) => world.levelIds.includes(levelId));
   if (worldIndex < 0) return undefined;
 
-  const world = WORLDS[worldIndex];
+  const world = WORLDS[worldIndex]!;
   const levelIndex = world.levelIds.indexOf(levelId);
   if (levelIndex < world.levelIds.length - 1) return world.levelIds[levelIndex + 1];
 
