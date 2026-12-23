@@ -27,9 +27,9 @@ describe("ProgressManager", () => {
   });
 
   it("assigns a visual theme to each world", () => {
-    expect(LEVELS["enchanted-forest"].theme).toBe("forest");
-    expect(LEVELS["crystal-caves-1"].theme).toBe("caves");
-    expect(LEVELS["frozen-mountains-1"].theme).toBe("ice");
+    expect(LEVELS["enchanted-forest"]!.theme).toBe("forest");
+    expect(LEVELS["crystal-caves-1"]!.theme).toBe("caves");
+    expect(LEVELS["frozen-mountains-1"]!.theme).toBe("ice");
   });
   it("unlocks only the first level on a new save", () => {
     const { manager } = createManager();
