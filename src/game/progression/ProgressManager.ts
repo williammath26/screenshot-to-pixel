@@ -57,7 +57,7 @@ export class ProgressManager {
   }
 
   reset(): GameProgress {
-    const firstWorld = WORLDS[0];
+    const firstWorld = WORLDS[0]!;
     this.progress = createInitialProgress(firstWorld.levelIds[0]!, firstWorld.id);
     this.persist();
     return this.getProgress();
@@ -71,7 +71,7 @@ export class ProgressManager {
       WORLDS.some((world) => world.id === id),
     );
     const firstWorld = WORLDS[0];
-    const firstLevelId = firstWorld.levelIds[0];
+    const firstLevelId = firstWorld.levelIds[0]!;
     if (!this.progress.unlockedLevels.includes(firstLevelId)) this.progress.unlockedLevels.unshift(firstLevelId);
     if (!this.progress.unlockedWorlds.includes(firstWorld.id)) this.progress.unlockedWorlds.unshift(firstWorld.id);
   }
