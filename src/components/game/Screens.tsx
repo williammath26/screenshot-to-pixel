@@ -191,16 +191,19 @@ export function LevelCompleteScreen({
   hud,
   onReplay,
   onMenu,
+  onNextLevel,
 }: {
   hud: HudState;
   onReplay: () => void;
   onMenu: () => void;
+  onNextLevel?: () => void;
 }) {
   return (
     <Dialog title="FASE CONCLUÍDA!">
       <Results hud={hud} />
       <div className="cq-buttons">
-        <PixelButton onClick={onReplay}>JOGAR NOVAMENTE</PixelButton>
+        {onNextLevel && <PixelButton onClick={onNextLevel}>PRÓXIMA FASE</PixelButton>}
+        <PixelButton onClick={onReplay} variant="secondary">JOGAR NOVAMENTE</PixelButton>
         <PixelButton onClick={onMenu} variant="secondary">
           MENU
         </PixelButton>
@@ -208,7 +211,6 @@ export function LevelCompleteScreen({
     </Dialog>
   );
 }
-
 
 export function WorldSelectScreen({
   worlds,
