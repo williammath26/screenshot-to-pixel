@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { createGameTextures } from "../assets/textures";
 import { SCENES } from "../config";
 import { REGISTRY_KEYS, type GameBus } from "../core/events";

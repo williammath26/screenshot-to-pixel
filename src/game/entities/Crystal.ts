@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { TEX } from "../assets/textures";
 
 export class Crystal extends Phaser.Physics.Arcade.Sprite {

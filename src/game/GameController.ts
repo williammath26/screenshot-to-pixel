@@ -1,4 +1,4 @@
-import type Phaser from "phaser";
+import type * as Phaser from "phaser";
 import { SCENES } from "./config";
 import { EventBus, type GameEvents } from "./core/events";
 import { createGame } from "./engine/createGame";

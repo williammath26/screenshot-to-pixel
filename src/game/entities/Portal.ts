@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 
 /** The exit of a level. `trigger` is the area the player must touch. */

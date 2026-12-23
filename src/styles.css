@@ -473,8 +473,8 @@
   height: 64px;
   font-size: 22px;
   color: var(--cq-cream);
-  background: var(--cq-shade);
-  border: 3px solid var(--cq-cream);
+  background: oklch(0.2 0.04 285 / 35%);
+  border: 3px solid oklch(0.96 0.04 95 / 70%);
   border-radius: 12px;
   pointer-events: auto;
   touch-action: none;
@@ -485,7 +485,7 @@
   width: 76px;
   height: 76px;
   color: var(--cq-gold);
-  border-color: var(--cq-gold);
+  border-color: oklch(0.86 0.16 90 / 75%);
 }
 
 .cq-pad:active {
@@ -497,5 +497,12 @@
   .cq-menu {
     justify-content: space-between;
     padding-block: 9dvh;
+  }
+}
+
+/* Wide screens: plain dark bars beside the game picture. */
+@media (orientation: landscape) {
+  .cq-root {
+    background: var(--cq-ink);
   }
 }

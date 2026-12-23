@@ -1,4 +1,4 @@
-import type Phaser from "phaser";
+import type * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH, TILE } from "../config";
 import {
   BUSH,

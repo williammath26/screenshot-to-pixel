@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import type { Crystal } from "../entities/Crystal";
 import type { Enemy } from "../entities/Enemy";
 import type { Player } from "../entities/Player";

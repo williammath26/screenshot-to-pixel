@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CRYSTAL } from "@/game/assets/sprites";
 import type { HudState } from "@/game/core/events";
-import { PixelArt } from "./PixelArt";
+import { ArrowLeftGlyph, ArrowRightGlyph, PixelArt } from "./PixelArt";
 
 export function PixelButton({
   children,
@@ -77,11 +77,17 @@ export function ControlsPanel({ onClose }: { onClose: () => void }) {
     <Dialog title="CONTROLES">
       <dl className="cq-keys">
         <dt>
-          <kbd>A</kbd> <kbd>←</kbd>
+          <kbd>A</kbd>{" "}
+          <kbd aria-label="Seta esquerda">
+            <ArrowLeftGlyph />
+          </kbd>
         </dt>
         <dd>Andar para a esquerda</dd>
         <dt>
-          <kbd>D</kbd> <kbd>→</kbd>
+          <kbd>D</kbd>{" "}
+          <kbd aria-label="Seta direita">
+            <ArrowRightGlyph />
+          </kbd>
         </dt>
         <dd>Andar para a direita</dd>
         <dt>

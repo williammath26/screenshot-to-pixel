@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { GAME_HEIGHT, SCENES, TILE } from "../config";
 import { REGISTRY_KEYS, type GameBus, type HudState } from "../core/events";
 import { Crystal } from "../entities/Crystal";

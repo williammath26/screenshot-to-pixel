@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 
 /** State of the on-screen buttons, written by the interface and read by the game. */
 export interface VirtualInput {

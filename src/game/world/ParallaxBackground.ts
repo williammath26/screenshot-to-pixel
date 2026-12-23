@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { TEX } from "../assets/textures";
 import { GAME_HEIGHT, GAME_WIDTH } from "../config";
 

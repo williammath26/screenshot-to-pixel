@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 import { PHYSICS } from "../config";
 import type { InputState } from "../systems/Controls";

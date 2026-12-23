@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Crystal Quest architecture
+
+- The game runs on Phaser 3 inside `src/game/`; React (`src/components/game/`) only draws menus, HUD and touch buttons. Why: keeps game rules independent of the interface.
+- React talks to the game only through `GameController` and its typed event bus (`src/game/core/events.ts`); never reach into scenes from components. Why: one seam for pause, restart and future save data.
+- Import Phaser as `import * as Phaser from "phaser"` and load `GameController` with a dynamic import inside `useEffect`. Why: Phaser has no default export and cannot run during server rendering.
+- Levels are plain data in `src/game/levels/` (tile units) registered in `levels/index.ts`; `LevelScene` builds any level from that data. Why: new stages and worlds need no scene code.
+- One folder per concern: `entities/` (player, enemies, items), `systems/` (controls, collisions, score, lives), `scenes/`, `world/` (terrain, background), `assets/` (art). Rules that need no engine (score, lives) stay free of Phaser imports so they can be unit-tested.
+- All art is generated in code from pixel maps in `src/game/assets/` (`sprites.ts` is shared with the interface); no emojis or icon fonts as game graphics. Why: one consistent 16-bit look.

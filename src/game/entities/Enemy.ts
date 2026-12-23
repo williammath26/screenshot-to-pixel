@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 
 /** A small monster that walks back and forth between two x positions. */
