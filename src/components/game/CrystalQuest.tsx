@@ -5,7 +5,7 @@ import type { GameController } from "@/game/GameController";
 import type { VirtualInput } from "@/game/systems/Controls";
 import { ProgressManager } from "@/game/progression/ProgressManager";
 import { SaveSystem, type KeyValueStorage, createInitialProgress } from "@/game/progression/SaveSystem";
-import { WORLDS } from "@/game/progression/worlds";
+import { getNextLevelId, WORLDS } from "@/game/progression/worlds";
 import type { GameProgress, WorldDefinition } from "@/game/progression/types";
 import { Hud } from "./Hud";
 import {
@@ -39,6 +39,7 @@ export function CrystalQuest() {
     createInitialProgress(FIRST_LEVEL_ID, FIRST_WORLD.id),
   );
   const [selectedWorld, setSelectedWorld] = useState<WorldDefinition>(FIRST_WORLD);
+  const [nextLevelId, setNextLevelId] = useState<string | null>(null);
 
   // The game engine only works in the browser, so it is loaded after the page mounts.
   useEffect(() => {
@@ -205,7 +206,12 @@ export function CrystalQuest() {
         <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />
       )}
       {screen === "complete" && (
-        <LevelCompleteScreen hud={hud} onReplay={play} onMenu={backToMenu} />
+        <LevelCompleteScreen
+          hud={hud}
+          onReplay={play}
+          onMenu={backToMenu}
+          {...(nextLevelId ? { onNextLevel: () => chooseLevel(nextLevelId) } : {})}
+        />
       )}
     </main>
   );
