@@ -22,7 +22,7 @@ Crystal Quest é um jogo de plataforma 2D em pixel art, feito com React, TypeScr
 
 ## Executar localmente
 
-Requisitos: Node.js compatível com Vite 8 e npm.
+Requisitos: Bun (ou Node.js compatível com Vite 8).
 
 ```sh
 git clone https://github.com/williammath26/screenshot-to-pixel.git
