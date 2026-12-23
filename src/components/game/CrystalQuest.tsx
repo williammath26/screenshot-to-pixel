@@ -15,6 +15,8 @@ import {
   LevelCompleteScreen,
   MainMenu,
   PauseScreen,
+  WorldSelectScreen,
+  LevelSelectScreen,
 } from "./Screens";
 import { TouchControls } from "./TouchControls";
 
@@ -22,13 +24,21 @@ type Screen = "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | 
 type Panel = "controls" | "about" | null;
 
 const EMPTY_HUD: HudState = { lives: START_LIVES, score: 0, crystals: 0, totalCrystals: 0 };
+const FIRST_WORLD = WORLDS[0]!;
+const FIRST_LEVEL_ID = FIRST_WORLD.levelIds[0]!;
 
 export function CrystalQuest() {
   const hostRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<GameController | null>(null);
+  const progressManagerRef = useRef<ProgressManager | null>(null);
+  const activeLevelIdRef = useRef(FIRST_LEVEL_ID);
   const [screen, setScreen] = useState<Screen>("loading");
   const [panel, setPanel] = useState<Panel>(null);
-  const [hud, setHud] = useState<HudState>(EMPTY_HUD);\n  const [progress, setProgress] = useState<GameProgress>(() =>\n    createInitialProgress(WORLDS[0]!.levelIds[0]!, WORLDS[0]!.id),\n  );\n  const [selectedWorld, setSelectedWorld] = useState<WorldDefinition>(WORLDS[0]);\n  const progressManagerRef = useRef<ProgressManager | null>(null);\n  const activeLevelIdRef = useRef(WORLDS[0].levelIds[0]);
+  const [hud, setHud] = useState<HudState>(EMPTY_HUD);
+  const [progress, setProgress] = useState<GameProgress>(() =>
+    createInitialProgress(FIRST_LEVEL_ID, FIRST_WORLD.id),
+  );
+  const [selectedWorld, setSelectedWorld] = useState<WorldDefinition>(FIRST_WORLD);
 
   // The game engine only works in the browser, so it is loaded after the page mounts.
   useEffect(() => {
@@ -47,6 +57,19 @@ export function CrystalQuest() {
       });
       controller.bus.on("complete", (state) => {
         setHud(state);
+        if (state.levelId && progressManagerRef.current) {
+          try {
+            setProgress(
+              progressManagerRef.current.completeLevel({
+                levelId: state.levelId,
+                score: state.score,
+                crystals: state.crystals,
+              }),
+            );
+          } catch {
+            // A storage quota or browser privacy restriction must not interrupt the game result.
+          }
+        }
         setScreen("complete");
       });
     });
@@ -57,8 +80,37 @@ export function CrystalQuest() {
     };
   }, []);
 
+  // Load progress from localStorage. If it is unavailable, keep progress for this session only.
+  useEffect(() => {
+    const memory = new Map<string, string>();
+    const fallbackStorage: KeyValueStorage = {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => {
+        memory.set(key, value);
+      },
+      removeItem: (key) => {
+        memory.delete(key);
+      },
+    };
+
+    let manager: ProgressManager;
+    try {
+      manager = new ProgressManager(new SaveSystem(window.localStorage));
+    } catch {
+      manager = new ProgressManager(new SaveSystem(fallbackStorage));
+    }
+    progressManagerRef.current = manager;
+    setProgress(manager.getProgress());
+  }, []);
+
   const play = useCallback(() => {
-    controllerRef.current?.startLevel();
+    controllerRef.current?.startLevel(activeLevelIdRef.current);
+    setScreen("playing");
+  }, []);
+
+  const chooseLevel = useCallback((levelId: string) => {
+    activeLevelIdRef.current = levelId;
+    controllerRef.current?.startLevel(levelId);
     setScreen("playing");
   }, []);
 
@@ -91,7 +143,7 @@ export function CrystalQuest() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [panel, screen, pause, resume]);
 
-  // Load local progress once the browser is ready. If storage is unavailable, use a session-only fallback.\n  useEffect(() => {\n    const memory = new Map<string, string>();\n    const fallbackStorage: KeyValueStorage = {\n      getItem: (key) => memory.get(key) ?? null,\n      setItem: (key, value) => { memory.set(key, value); },\n      removeItem: (key) => { memory.delete(key); },\n    };\n    let manager: ProgressManager;\n    try {\n      manager = new ProgressManager(new SaveSystem(window.localStorage));\n    } catch {\n      manager = new ProgressManager(new SaveSystem(fallbackStorage));\n    }\n    progressManagerRef.current = manager;\n    setProgress(manager.getProgress());\n  }, []);\n\n  // Pause automatically when the player switches to another tab or app.
+  // Pause automatically when the player switches to another tab or app.
   useEffect(() => {
     if (screen !== "playing") return;
     const onHide = () => {
@@ -101,7 +153,11 @@ export function CrystalQuest() {
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [screen, pause]);
 
-  const inLevel = screen === "playing" || screen === "paused" || screen === "gameover" || screen === "complete";
+  const inLevel =
+    screen === "playing" ||
+    screen === "paused" ||
+    screen === "gameover" ||
+    screen === "complete";
 
   return (
     <main className="cq-root">
@@ -117,16 +173,37 @@ export function CrystalQuest() {
       )}
       {screen === "menu" && panel === null && (
         <MainMenu
-          onPlay={openWorlds}
+          onPlay={() => setScreen("worlds")}
           onControls={() => setPanel("controls")}
           onAbout={() => setPanel("about")}
         />
       )}
-      {screen === "worlds" && (\n        <WorldSelectScreen\n          worlds={WORLDS}\n          progress={progress}\n          onSelect={(world) => { setSelectedWorld(world); setScreen("levels"); }}\n          onBack={() => setScreen("menu")}\n        />\n      )}\n      {screen === "levels" && (\n        <LevelSelectScreen\n          world={selectedWorld}\n          progress={progress}\n          onSelect={chooseLevel}\n          onBack={() => setScreen("worlds")}\n        />\n      )}\n      {screen === "menu" && panel === "controls" && <ControlsPanel onClose={() => setPanel(null)} />}
+      {screen === "worlds" && (
+        <WorldSelectScreen
+          worlds={WORLDS}
+          progress={progress}
+          onSelect={(world) => {
+            setSelectedWorld(world);
+            setScreen("levels");
+          }}
+          onBack={() => setScreen("menu")}
+        />
+      )}
+      {screen === "levels" && (
+        <LevelSelectScreen
+          world={selectedWorld}
+          progress={progress}
+          onSelect={chooseLevel}
+          onBack={() => setScreen("worlds")}
+        />
+      )}
+      {screen === "menu" && panel === "controls" && <ControlsPanel onClose={() => setPanel(null)} />}
       {screen === "menu" && panel === "about" && <AboutPanel onClose={() => setPanel(null)} />}
       {screen === "playing" && <TouchControls onButton={pressButton} />}
       {screen === "paused" && <PauseScreen onResume={resume} onRestart={play} onMenu={backToMenu} />}
-      {screen === "gameover" && <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />}
+      {screen === "gameover" && (
+        <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />
+      )}
       {screen === "complete" && (
         <LevelCompleteScreen hud={hud} onReplay={play} onMenu={backToMenu} />
       )}
