@@ -50,6 +50,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   return {
     id: WORLDS[worldIndex]!.levelIds[levelIndex]!,
     name: levelNames[worldIndex]![levelIndex]!,
+    theme: worldIndex === 0 ? "forest" : worldIndex === 1 ? "caves" : "ice",
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
