@@ -53,7 +53,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
-    ground: [...ground, { x: 200, w: 0 }],
+    ground,
     platforms,
     blocks,
     crystals,
@@ -63,7 +63,10 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
 }
 
 const generatedLevels = WORLDS.flatMap((world, worldIndex) =>
-  world.levelIds.slice(1).map((_, offset) => buildLevel(worldIndex, offset + 1)),
+  world.levelIds
+    .map((_, levelIndex) => ({ levelIndex, id: world.levelIds[levelIndex] }))
+    .filter(({ id }) => id !== enchantedForest.id)
+    .map(({ levelIndex }) => buildLevel(worldIndex, levelIndex)),
 );
 
 export const LEVELS: Record<string, LevelData> = Object.fromEntries([
