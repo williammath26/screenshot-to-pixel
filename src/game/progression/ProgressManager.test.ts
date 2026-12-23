@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ProgressManager } from "./ProgressManager";
 import { SaveSystem, type KeyValueStorage } from "./SaveSystem";
 import { PROGRESS_STORAGE_KEY } from "./types";
+import { WORLDS } from "./worlds";
+import { LEVELS } from "../levels";
 
 class MemoryStorage implements KeyValueStorage {
   private values = new Map<string, string>();
@@ -15,6 +17,20 @@ function createManager(storage = new MemoryStorage()) {
 }
 
 describe("ProgressManager", () => {
+  it("registers three worlds and fifteen playable level definitions", () => {
+    expect(WORLDS).toHaveLength(3);
+    expect(Object.keys(LEVELS)).toHaveLength(15);
+    for (const world of WORLDS) {
+      expect(world.levelIds).toHaveLength(5);
+      for (const id of world.levelIds) expect(LEVELS[id]).toBeDefined();
+    }
+  });
+
+  it("assigns a visual theme to each world", () => {
+    expect(LEVELS["enchanted-forest"].theme).toBe("forest");
+    expect(LEVELS["crystal-caves-1"].theme).toBe("caves");
+    expect(LEVELS["frozen-mountains-1"].theme).toBe("ice");
+  });
   it("unlocks only the first level on a new save", () => {
     const { manager } = createManager();
     const progress = manager.getProgress();
