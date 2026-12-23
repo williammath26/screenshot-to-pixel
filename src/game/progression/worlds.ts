@@ -41,7 +41,7 @@ export const WORLDS: WorldDefinition[] = [
 ];
 
 export const ALL_LEVEL_IDS = WORLDS.flatMap((world) => world.levelIds);
-export const FIRST_LEVEL_ID = WORLDS[0].levelIds[0];
+export const FIRST_LEVEL_ID = WORLDS[0]!.levelIds[0]!;
 
 export function findWorldForLevel(levelId: string): WorldDefinition | undefined {
   return WORLDS.find((world) => world.levelIds.includes(levelId));
