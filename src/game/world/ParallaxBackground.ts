@@ -15,10 +15,31 @@ export class ParallaxBackground {
   constructor(scene: Phaser.Scene, groundY: number, theme: "forest" | "caves" | "ice" = "forest") {
     const palette =
       theme === "caves"
-        ? { sky: 0x51456f, clouds: 0x9386ad, hills: 0x55456f, far: 0x403452, near: 0x29233b, pit: 0x100e20 }
+        ? {
+            sky: 0x51456f,
+            clouds: 0x9386ad,
+            hills: 0x55456f,
+            far: 0x403452,
+            near: 0x29233b,
+            pit: 0x100e20,
+          }
         : theme === "ice"
-          ? { sky: 0xc2eaff, clouds: 0xffffff, hills: 0x8bc8e8, far: 0x6eabc8, near: 0x3f7898, pit: 0x18384e }
-          : { sky: 0xffffff, clouds: 0xffffff, hills: 0xffffff, far: 0xffffff, near: 0xffffff, pit: 0x16302b };
+          ? {
+              sky: 0xc2eaff,
+              clouds: 0xffffff,
+              hills: 0x8bc8e8,
+              far: 0x6eabc8,
+              near: 0x3f7898,
+              pit: 0x18384e,
+            }
+          : {
+              sky: 0xffffff,
+              clouds: 0xffffff,
+              hills: 0xffffff,
+              far: 0xffffff,
+              near: 0xffffff,
+              pit: 0x16302b,
+            };
 
     scene.add
       .image(0, 0, TEX.sky)
@@ -62,7 +83,9 @@ export class ParallaxBackground {
 
   update(scrollX: number, timeMs: number): void {
     for (const layer of this.layers) {
-      layer.sprite.tilePositionX = Math.floor(scrollX * layer.factor + (timeMs / 1000) * layer.drift);
+      layer.sprite.tilePositionX = Math.floor(
+        scrollX * layer.factor + (timeMs / 1000) * layer.drift,
+      );
     }
   }
 }

@@ -4,7 +4,11 @@ import type { HudState } from "@/game/core/events";
 import type { GameController } from "@/game/GameController";
 import type { VirtualInput } from "@/game/systems/Controls";
 import { ProgressManager } from "@/game/progression/ProgressManager";
-import { SaveSystem, type KeyValueStorage, createInitialProgress } from "@/game/progression/SaveSystem";
+import {
+  SaveSystem,
+  type KeyValueStorage,
+  createInitialProgress,
+} from "@/game/progression/SaveSystem";
 import { getNextLevelId, WORLDS } from "@/game/progression/worlds";
 import type { GameProgress, WorldDefinition } from "@/game/progression/types";
 import { Hud } from "./Hud";
@@ -20,7 +24,8 @@ import {
 } from "./Screens";
 import { TouchControls } from "./TouchControls";
 
-type Screen = "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
+type Screen =
+  "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
 type Panel = "controls" | "about" | null;
 
 const EMPTY_HUD: HudState = { lives: START_LIVES, score: 0, crystals: 0, totalCrystals: 0 };
@@ -58,7 +63,7 @@ export function CrystalQuest() {
       });
       controller.bus.on("complete", (state) => {
         setHud(state);
-        setNextLevelId(state.levelId ? getNextLevelId(state.levelId) ?? null : null);
+        setNextLevelId(state.levelId ? (getNextLevelId(state.levelId) ?? null) : null);
         if (state.levelId && progressManagerRef.current) {
           try {
             setProgress(
@@ -156,10 +161,7 @@ export function CrystalQuest() {
   }, [screen, pause]);
 
   const inLevel =
-    screen === "playing" ||
-    screen === "paused" ||
-    screen === "gameover" ||
-    screen === "complete";
+    screen === "playing" || screen === "paused" || screen === "gameover" || screen === "complete";
 
   return (
     <main className="cq-root">
@@ -199,13 +201,15 @@ export function CrystalQuest() {
           onBack={() => setScreen("worlds")}
         />
       )}
-      {screen === "menu" && panel === "controls" && <ControlsPanel onClose={() => setPanel(null)} />}
+      {screen === "menu" && panel === "controls" && (
+        <ControlsPanel onClose={() => setPanel(null)} />
+      )}
       {screen === "menu" && panel === "about" && <AboutPanel onClose={() => setPanel(null)} />}
       {screen === "playing" && <TouchControls onButton={pressButton} />}
-      {screen === "paused" && <PauseScreen onResume={resume} onRestart={play} onMenu={backToMenu} />}
-      {screen === "gameover" && (
-        <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />
+      {screen === "paused" && (
+        <PauseScreen onResume={resume} onRestart={play} onMenu={backToMenu} />
       )}
+      {screen === "gameover" && <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />}
       {screen === "complete" && (
         <LevelCompleteScreen
           hud={hud}

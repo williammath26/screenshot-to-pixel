@@ -7,9 +7,15 @@ import { LEVELS } from "../levels";
 
 class MemoryStorage implements KeyValueStorage {
   private values = new Map<string, string>();
-  getItem(key: string): string | null { return this.values.get(key) ?? null; }
-  setItem(key: string, value: string): void { this.values.set(key, value); }
-  removeItem(key: string): void { this.values.delete(key); }
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.values.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
 }
 
 function createManager(storage = new MemoryStorage()) {
@@ -40,14 +46,24 @@ describe("ProgressManager", () => {
 
   it("unlocks the next level after completing the current one", () => {
     const { manager } = createManager();
-    const progress = manager.completeLevel({ levelId: "enchanted-forest", score: 120, crystals: 8 });
+    const progress = manager.completeLevel({
+      levelId: "enchanted-forest",
+      score: 120,
+      crystals: 8,
+    });
     expect(progress.completedLevels).toContain("enchanted-forest");
     expect(progress.unlockedLevels).toContain("forest-canopy");
   });
 
   it("unlocks the next world after the last level in a world", () => {
     const { manager } = createManager();
-    const ids = ["enchanted-forest", "forest-canopy", "mossy-ruins", "moonlit-grove", "ancient-tree"];
+    const ids = [
+      "enchanted-forest",
+      "forest-canopy",
+      "mossy-ruins",
+      "moonlit-grove",
+      "ancient-tree",
+    ];
     ids.forEach((levelId) => manager.completeLevel({ levelId, score: 10, crystals: 1 }));
     expect(manager.isWorldUnlocked("crystal-caves")).toBe(true);
     expect(manager.isLevelUnlocked("crystal-caves-1")).toBe(true);
@@ -56,7 +72,11 @@ describe("ProgressManager", () => {
   it("keeps the best score and crystal record", () => {
     const { manager } = createManager();
     manager.completeLevel({ levelId: "enchanted-forest", score: 500, crystals: 12 });
-    const progress = manager.completeLevel({ levelId: "enchanted-forest", score: 100, crystals: 2 });
+    const progress = manager.completeLevel({
+      levelId: "enchanted-forest",
+      score: 100,
+      crystals: 2,
+    });
     expect(progress.bestScores["enchanted-forest"]).toBe(500);
     expect(progress.crystalsByLevel["enchanted-forest"]).toBe(12);
   });

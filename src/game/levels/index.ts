@@ -3,8 +3,20 @@ import type { LevelData } from "./types";
 import { WORLDS } from "../progression/worlds";
 
 const levelNames = [
-  ["Floresta Encantada", "Trilha dos Cogumelos", "Copas Antigas", "Ruínas Musgosas", "Árvore Ancestral"],
-  ["Entrada das Cavernas", "Galeria Azul", "Abismo de Cristal", "Minas Esquecidas", "Coração da Caverna"],
+  [
+    "Floresta Encantada",
+    "Trilha dos Cogumelos",
+    "Copas Antigas",
+    "Ruínas Musgosas",
+    "Árvore Ancestral",
+  ],
+  [
+    "Entrada das Cavernas",
+    "Galeria Azul",
+    "Abismo de Cristal",
+    "Minas Esquecidas",
+    "Coração da Caverna",
+  ],
   ["Pé da Montanha", "Passagem Nevada", "Picos Gelados", "Templo do Gelo", "Topo do Mundo"],
 ];
 
@@ -70,10 +82,9 @@ const generatedLevels = WORLDS.flatMap((world, worldIndex) =>
     .map(({ levelIndex }) => buildLevel(worldIndex, levelIndex)),
 );
 
-export const LEVELS: Record<string, LevelData> = Object.fromEntries([
-  enchantedForest,
-  ...generatedLevels,
-].map((level) => [level.id, level]));
+export const LEVELS: Record<string, LevelData> = Object.fromEntries(
+  [enchantedForest, ...generatedLevels].map((level) => [level.id, level]),
+);
 
 export const FIRST_LEVEL_ID = WORLDS[0]!.levelIds[0]!;
 

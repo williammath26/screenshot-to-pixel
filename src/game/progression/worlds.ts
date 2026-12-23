@@ -6,13 +6,7 @@ export const WORLDS: WorldDefinition[] = [
     id: "enchanted-forest",
     name: "Floresta Encantada",
     description: "Explore trilhas antigas e reúna cristais mágicos.",
-    levelIds: [
-      "enchanted-forest",
-      "forest-canopy",
-      "mossy-ruins",
-      "moonlit-grove",
-      "ancient-tree",
-    ],
+    levelIds: ["enchanted-forest", "forest-canopy", "mossy-ruins", "moonlit-grove", "ancient-tree"],
   },
   {
     id: "crystal-caves",

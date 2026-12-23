@@ -188,7 +188,14 @@ export class LevelScene extends Phaser.Scene {
       duration: 900,
       ease: "Quad.easeIn",
     });
-    this.tweens.add({ targets: this.portal, scaleX: 1.15, scaleY: 1.15, duration: 300, yoyo: true, repeat: 1 });
+    this.tweens.add({
+      targets: this.portal,
+      scaleX: 1.15,
+      scaleY: 1.15,
+      duration: 300,
+      yoyo: true,
+      repeat: 1,
+    });
     this.time.delayedCall(1100, () => this.emitHud("complete"));
   }
 }

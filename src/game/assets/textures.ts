@@ -99,7 +99,8 @@ function grassPixel(x: number, y: number): string | null {
 
 function drawTiles(scene: Phaser.Scene): void {
   canvasTexture(scene, TEX.dirt, TILE, TILE, (ctx) => {
-    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) px(ctx, x, y, dirtPixel(x, y + 16));
+    for (let y = 0; y < TILE; y++)
+      for (let x = 0; x < TILE; x++) px(ctx, x, y, dirtPixel(x, y + 16));
   });
   canvasTexture(scene, TEX.grass, TILE, TILE, (ctx) => {
     for (let y = 0; y < TILE; y++)
@@ -271,7 +272,12 @@ export function createGameTextures(scene: Phaser.Scene): void {
   if (!anims.exists(ANIM.heroRun)) {
     anims.create({
       key: ANIM.heroRun,
-      frames: [{ key: TEX.heroRunA }, { key: TEX.heroIdle }, { key: TEX.heroRunB }, { key: TEX.heroIdle }],
+      frames: [
+        { key: TEX.heroRunA },
+        { key: TEX.heroIdle },
+        { key: TEX.heroRunB },
+        { key: TEX.heroIdle },
+      ],
       frameRate: 10,
       repeat: -1,
     });

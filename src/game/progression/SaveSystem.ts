@@ -22,7 +22,9 @@ function isRecordOfNumbers(value: unknown): value is Record<string, number> {
     typeof value === "object" &&
     value !== null &&
     !Array.isArray(value) &&
-    Object.values(value).every((item) => typeof item === "number" && Number.isFinite(item) && item >= 0)
+    Object.values(value).every(
+      (item) => typeof item === "number" && Number.isFinite(item) && item >= 0,
+    )
   );
 }
 

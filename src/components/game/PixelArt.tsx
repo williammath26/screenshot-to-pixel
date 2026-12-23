@@ -26,8 +26,24 @@ export function PixelArt({ sprite, className }: { sprite: PixelSprite; className
   );
 }
 
-const ARROW = [".....x...", "......x..", "xxxxxxxx.", "xxxxxxxxx", "xxxxxxxx.", "......x..", ".....x..."];
-const JUMP = ["....x....", "...xxx...", "..xxxxx..", ".xxxxxxx.", "...xxx...", "...xxx...", "...xxx..."];
+const ARROW = [
+  ".....x...",
+  "......x..",
+  "xxxxxxxx.",
+  "xxxxxxxxx",
+  "xxxxxxxx.",
+  "......x..",
+  ".....x...",
+];
+const JUMP = [
+  "....x....",
+  "...xxx...",
+  "..xxxxx..",
+  ".xxxxxxx.",
+  "...xxx...",
+  "...xxx...",
+  "...xxx...",
+];
 const PAUSE = ["xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx", "xx..xx"];
 
 function Glyph({ rows, flip = false }: { rows: string[]; flip?: boolean }) {
@@ -41,11 +57,13 @@ function Glyph({ rows, flip = false }: { rows: string[]; flip?: boolean }) {
       style={flip ? { transform: "scaleX(-1)" } : undefined}
     >
       {rows.flatMap((row, y) =>
-        row.split("").map((ch, x) =>
-          ch === "x" ? (
-            <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill="currentColor" />
-          ) : null,
-        ),
+        row
+          .split("")
+          .map((ch, x) =>
+            ch === "x" ? (
+              <rect key={`${x}-${y}`} x={x} y={y} width={1.02} height={1.02} fill="currentColor" />
+            ) : null,
+          ),
       )}
     </svg>
   );

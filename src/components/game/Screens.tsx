@@ -118,8 +118,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
         Crystal Quest é uma aventura de plataforma em pixel art, inspirada nos clássicos de 16 bits.
       </p>
       <p className="cq-text">
-        Explore três mundos, colete cristais mágicos, pule sobre os monstrinhos e
-        chegue ao portal.
+        Explore três mundos, colete cristais mágicos, pule sobre os monstrinhos e chegue ao portal.
       </p>
       <div className="cq-buttons">
         <PixelButton onClick={onClose}>VOLTAR</PixelButton>
@@ -203,7 +202,9 @@ export function LevelCompleteScreen({
       <Results hud={hud} />
       <div className="cq-buttons">
         {onNextLevel && <PixelButton onClick={onNextLevel}>PRÓXIMA FASE</PixelButton>}
-        <PixelButton onClick={onReplay} variant="secondary">JOGAR NOVAMENTE</PixelButton>
+        <PixelButton onClick={onReplay} variant="secondary">
+          JOGAR NOVAMENTE
+        </PixelButton>
         <PixelButton onClick={onMenu} variant="secondary">
           MENU
         </PixelButton>
@@ -242,13 +243,17 @@ export function WorldSelectScreen({
                 <span className="cq-world-number">MUNDO {index + 1}</span>
                 <strong>{world.name}</strong>
                 <span>{world.description}</span>
-                <small>{completed ? "CONCLUÍDO" : unlocked ? "DESBLOQUEADO" : "🔒 BLOQUEADO"}</small>
+                <small>
+                  {completed ? "CONCLUÍDO" : unlocked ? "DESBLOQUEADO" : "🔒 BLOQUEADO"}
+                </small>
               </button>
             );
           })}
         </div>
         <div className="cq-buttons">
-          <PixelButton onClick={onBack} variant="secondary">VOLTAR</PixelButton>
+          <PixelButton onClick={onBack} variant="secondary">
+            VOLTAR
+          </PixelButton>
         </div>
       </div>
     </div>
@@ -285,13 +290,19 @@ export function LevelSelectScreen({
               >
                 <strong>{String(index + 1).padStart(2, "0")}</strong>
                 <span>{completed ? "✓ CONCLUÍDA" : unlocked ? "JOGAR" : "🔒"}</span>
-                <small>{progress.bestScores[levelId] ? `${progress.bestScores[levelId]} PTS` : "AINDA NÃO JOGADA"}</small>
+                <small>
+                  {progress.bestScores[levelId]
+                    ? `${progress.bestScores[levelId]} PTS`
+                    : "AINDA NÃO JOGADA"}
+                </small>
               </button>
             );
           })}
         </div>
         <div className="cq-buttons">
-          <PixelButton onClick={onBack} variant="secondary">VOLTAR AOS MUNDOS</PixelButton>
+          <PixelButton onClick={onBack} variant="secondary">
+            VOLTAR AOS MUNDOS
+          </PixelButton>
         </div>
       </div>
     </div>

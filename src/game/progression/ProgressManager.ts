@@ -8,8 +8,7 @@ export class ProgressManager {
   constructor(private readonly saveSystem: SaveSystem) {
     const firstWorld = WORLDS[0]!;
     const firstLevelId = firstWorld.levelIds[0]!;
-    this.progress =
-      saveSystem.load() ?? createInitialProgress(firstLevelId, firstWorld.id);
+    this.progress = saveSystem.load() ?? createInitialProgress(firstLevelId, firstWorld.id);
     this.normalize();
     this.persist();
   }
@@ -65,15 +64,21 @@ export class ProgressManager {
 
   private normalize(): void {
     const validLevelIds = new Set(WORLDS.flatMap((world) => world.levelIds));
-    this.progress.unlockedLevels = this.progress.unlockedLevels.filter((id) => validLevelIds.has(id));
-    this.progress.completedLevels = this.progress.completedLevels.filter((id) => validLevelIds.has(id));
+    this.progress.unlockedLevels = this.progress.unlockedLevels.filter((id) =>
+      validLevelIds.has(id),
+    );
+    this.progress.completedLevels = this.progress.completedLevels.filter((id) =>
+      validLevelIds.has(id),
+    );
     this.progress.unlockedWorlds = this.progress.unlockedWorlds.filter((id) =>
       WORLDS.some((world) => world.id === id),
     );
     const firstWorld = WORLDS[0]!;
     const firstLevelId = firstWorld.levelIds[0]!;
-    if (!this.progress.unlockedLevels.includes(firstLevelId)) this.progress.unlockedLevels.unshift(firstLevelId);
-    if (!this.progress.unlockedWorlds.includes(firstWorld.id)) this.progress.unlockedWorlds.unshift(firstWorld.id);
+    if (!this.progress.unlockedLevels.includes(firstLevelId))
+      this.progress.unlockedLevels.unshift(firstLevelId);
+    if (!this.progress.unlockedWorlds.includes(firstWorld.id))
+      this.progress.unlockedWorlds.unshift(firstWorld.id);
   }
 
   private persist(): void {
