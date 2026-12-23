@@ -53,7 +53,7 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, worldWidth, GAME_HEIGHT);
     this.physics.world.setBoundsCollision(true, true, false, false);
 
-    this.background = new ParallaxBackground(this, groundY);
+    this.background = new ParallaxBackground(this, groundY, level.theme);
     const solids = buildTerrain(this, level);
 
     const crystals = level.crystals.map(
