@@ -27,16 +27,16 @@ Requisitos: Bun (ou Node.js compatível com Vite 8).
 ```sh
 git clone https://github.com/williammath26/screenshot-to-pixel.git
 cd screenshot-to-pixel
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Para validar o projeto:
 
 ```sh
-npm run test
-npm run lint
-npm run build
+bun run test
+bunx tsc --noEmit
+bun run build
 ```
 
 ## Estrutura do projeto
