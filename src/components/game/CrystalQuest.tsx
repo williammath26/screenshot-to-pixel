@@ -58,6 +58,7 @@ export function CrystalQuest() {
       });
       controller.bus.on("complete", (state) => {
         setHud(state);
+        setNextLevelId(state.levelId ? getNextLevelId(state.levelId) ?? null : null);
         if (state.levelId && progressManagerRef.current) {
           try {
             setProgress(
