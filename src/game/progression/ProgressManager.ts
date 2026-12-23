@@ -70,7 +70,7 @@ export class ProgressManager {
     this.progress.unlockedWorlds = this.progress.unlockedWorlds.filter((id) =>
       WORLDS.some((world) => world.id === id),
     );
-    const firstWorld = WORLDS[0];
+    const firstWorld = WORLDS[0]!;
     const firstLevelId = firstWorld.levelIds[0]!;
     if (!this.progress.unlockedLevels.includes(firstLevelId)) this.progress.unlockedLevels.unshift(firstLevelId);
     if (!this.progress.unlockedWorlds.includes(firstWorld.id)) this.progress.unlockedWorlds.unshift(firstWorld.id);
