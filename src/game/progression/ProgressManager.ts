@@ -6,8 +6,8 @@ export class ProgressManager {
   private progress: GameProgress;
 
   constructor(private readonly saveSystem: SaveSystem) {
-    const firstWorld = WORLDS[0];
-    const firstLevelId = firstWorld.levelIds[0];
+    const firstWorld = WORLDS[0]!;
+    const firstLevelId = firstWorld.levelIds[0]!;
     this.progress =
       saveSystem.load() ?? createInitialProgress(firstLevelId, firstWorld.id);
     this.normalize();
@@ -58,7 +58,7 @@ export class ProgressManager {
 
   reset(): GameProgress {
     const firstWorld = WORLDS[0];
-    this.progress = createInitialProgress(firstWorld.levelIds[0], firstWorld.id);
+    this.progress = createInitialProgress(firstWorld.levelIds[0]!, firstWorld.id);
     this.persist();
     return this.getProgress();
   }
