@@ -6,7 +6,7 @@ import type { LevelData } from "../levels/types";
 /** Draws a level's terrain and returns the solid bodies the player collides with. */
 export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.GameObjects.Zone[] {
   const solids: Phaser.GameObjects.Zone[] = [];
-  const groundY = level.groundRow * TILE;
+  const groundY = level.groundRow * TILE;\n  const tint = level.theme === "caves" ? 0x9b8bb5 : level.theme === "ice" ? 0xa8dff5 : 0xffffff;\n  const groundTint = level.theme === "caves" ? 0x9b8bb5 : level.theme === "ice" ? 0xb4eaff : 0xffffff;
 
   const solid = (x: number, y: number, w: number, h: number) => {
     const zone = scene.add.zone(x + w / 2, y + h / 2, w, h);
@@ -18,8 +18,8 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
     const x = segment.x * TILE;
     const w = segment.w * TILE;
     const depthBelow = GAME_HEIGHT - groundY;
-    scene.add.tileSprite(x, groundY + TILE, w, depthBelow, TEX.dirt).setOrigin(0).setDepth(-10);
-    scene.add.tileSprite(x, groundY, w, TILE, TEX.grass).setOrigin(0).setDepth(-10);
+    scene.add.tileSprite(x, groundY + TILE, w, depthBelow, TEX.dirt).setOrigin(0).setDepth(-10).setTint(tint);
+    scene.add.tileSprite(x, groundY, w, TILE, TEX.grass).setOrigin(0).setDepth(-10).setTint(groundTint);
     // Extends below the screen so nothing can slip under the terrain.
     solid(x, groundY, w, GAME_HEIGHT - groundY + 64);
 
@@ -34,7 +34,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   });
 
   for (const p of level.platforms) {
-    scene.add.tileSprite(p.x * TILE, p.y * TILE, p.w * TILE, TILE, TEX.platform).setOrigin(0).setDepth(-10);
+    scene.add.tileSprite(p.x * TILE, p.y * TILE, p.w * TILE, TILE, TEX.platform).setOrigin(0).setDepth(-10).setTint(groundTint);
     solid(p.x * TILE, p.y * TILE, p.w * TILE, TILE);
   }
 
@@ -42,7 +42,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
     scene.add
       .tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, TEX.stone)
       .setOrigin(0)
-      .setDepth(-4);
+      .setDepth(-4)\n      .setTint(tint);
     solid(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE);
   }
 
