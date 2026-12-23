@@ -128,7 +128,9 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private emitHud(event: "hud" | "gameover" | "complete"): void {
-    this.bus.emit(event, this.snapshot());
+    const state = this.snapshot();
+    if (event === "complete") this.bus.emit("complete", { ...state, levelId: this.level.id });
+    else this.bus.emit(event, state);
   }
 
   private collect(crystal: Crystal): void {
