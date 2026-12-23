@@ -28,7 +28,7 @@ export function CrystalQuest() {
   const controllerRef = useRef<GameController | null>(null);
   const [screen, setScreen] = useState<Screen>("loading");
   const [panel, setPanel] = useState<Panel>(null);
-  const [hud, setHud] = useState<HudState>(EMPTY_HUD);\n  const [progress, setProgress] = useState<GameProgress>(() =>\n    createInitialProgress(WORLDS[0].levelIds[0], WORLDS[0].id),\n  );\n  const [selectedWorld, setSelectedWorld] = useState<WorldDefinition>(WORLDS[0]);\n  const progressManagerRef = useRef<ProgressManager | null>(null);\n  const activeLevelIdRef = useRef(WORLDS[0].levelIds[0]);
+  const [hud, setHud] = useState<HudState>(EMPTY_HUD);\n  const [progress, setProgress] = useState<GameProgress>(() =>\n    createInitialProgress(WORLDS[0]!.levelIds[0]!, WORLDS[0]!.id),\n  );\n  const [selectedWorld, setSelectedWorld] = useState<WorldDefinition>(WORLDS[0]);\n  const progressManagerRef = useRef<ProgressManager | null>(null);\n  const activeLevelIdRef = useRef(WORLDS[0].levelIds[0]);
 
   // The game engine only works in the browser, so it is loaded after the page mounts.
   useEffect(() => {
