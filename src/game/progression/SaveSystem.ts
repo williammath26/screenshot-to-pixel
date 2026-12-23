@@ -34,12 +34,12 @@ export function isGameProgress(value: unknown): value is GameProgress {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
   return (
-    candidate.version === 1 &&
-    isStringArray(candidate.unlockedWorlds) &&
-    isStringArray(candidate.unlockedLevels) &&
-    isStringArray(candidate.completedLevels) &&
-    isRecordOfNumbers(candidate.bestScores) &&
-    isRecordOfNumbers(candidate.crystalsByLevel)
+    candidate["version"] === 1 &&
+    isStringArray(candidate["unlockedWorlds"]) &&
+    isStringArray(candidate["unlockedLevels"]) &&
+    isStringArray(candidate["completedLevels"]) &&
+    isRecordOfNumbers(candidate["bestScores"]) &&
+    isRecordOfNumbers(candidate["crystalsByLevel"])
   );
 }
 
