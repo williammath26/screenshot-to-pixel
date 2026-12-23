@@ -5,6 +5,7 @@
 export interface LevelData {
   id: string;
   name: string;
+  theme?: "forest" | "caves" | "ice";
   widthTiles: number;
   /** Row whose top edge is the main ground surface. */
   groundRow: number;
