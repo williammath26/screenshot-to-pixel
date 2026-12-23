@@ -4,6 +4,7 @@ export interface HudState {
   score: number;
   crystals: number;
   totalCrystals: number;
+  levelId?: string;
 }
 
 export interface GameEvents {
