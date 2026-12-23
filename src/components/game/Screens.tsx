@@ -118,7 +118,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
         Crystal Quest é uma aventura de plataforma em pixel art, inspirada nos clássicos de 16 bits.
       </p>
       <p className="cq-text">
-        Atravesse a Floresta Encantada, colete os cristais mágicos, pule sobre os monstrinhos e
+        Explore três mundos, colete cristais mágicos, pule sobre os monstrinhos e
         chegue ao portal.
       </p>
       <div className="cq-buttons">
