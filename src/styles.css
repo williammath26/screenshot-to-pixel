@@ -506,3 +506,96 @@
     background: var(--cq-ink);
   }
 }
+
+
+/* World and level selection */
+.cq-selection {
+  font-size: clamp(8px, 1.5vmin, 14px);
+  padding: clamp(10px, 3vw, 28px);
+}
+.cq-selection-panel {
+  width: min(94%, 760px);
+  gap: 1.25em;
+}
+.cq-world-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1em;
+  width: 100%;
+}
+.cq-world-card,
+.cq-level-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  min-width: 0;
+  padding: 1.2em 0.8em;
+  color: var(--cq-cream);
+  background: oklch(0.38 0.09 160);
+  border: 0.22em solid var(--cq-ink);
+  box-shadow: inset 0 0 0 0.12em oklch(1 0 0 / 18%), 0 0.25em 0 var(--cq-ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.cq-world-card:hover:not(:disabled),
+.cq-level-card:hover:not(:disabled) {
+  filter: brightness(1.18);
+  transform: translateY(-0.15em);
+}
+.cq-world-card strong {
+  color: var(--cq-gold);
+  font-size: 1.05em;
+  line-height: 1.7;
+}
+.cq-world-card span:not(.cq-world-number) {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+.cq-world-number,
+.cq-world-card small,
+.cq-level-card small {
+  color: var(--cq-crystal);
+  font-size: 0.72em;
+  line-height: 1.6;
+}
+.cq-world-card.is-locked,
+.cq-level-card.is-locked {
+  opacity: 0.48;
+  filter: grayscale(0.8);
+  cursor: not-allowed;
+}
+.cq-level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.8em;
+  width: 100%;
+}
+.cq-level-card {
+  min-height: 8em;
+  background: oklch(0.34 0.07 250);
+}
+.cq-level-card strong {
+  color: var(--cq-gold);
+  font-size: 2em;
+}
+.cq-level-card span {
+  font-size: 0.78em;
+}
+.cq-level-card.is-complete {
+  background: oklch(0.39 0.11 145);
+}
+.cq-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 620px) {
+  .cq-world-grid { grid-template-columns: 1fr; }
+  .cq-world-card { gap: 0.45em; padding: 0.8em; }
+  .cq-level-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cq-selection-panel { padding: 1.2em 0.9em; }
+}
