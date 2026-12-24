@@ -41,6 +41,12 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
       .setDepth(-10)
       .setTint(groundTint);
     solid(x, level.groundRow * TILE, w, GAME_HEIGHT - level.groundRow * TILE + 64);
+    if (cave && index % 2 === 0 && segment.w > 8) {
+      scene.add
+        .image((segment.x + 4) * TILE, level.groundRow * TILE + 1, "cave_stalagmite")
+        .setOrigin(0.5, 1)
+        .setDepth(-8);
+    }
     if (!cave) {
       for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
         const useBush = (tile + index) % 2 === 0;
