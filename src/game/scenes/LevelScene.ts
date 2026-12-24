@@ -75,6 +75,10 @@ export class LevelScene extends Phaser.Scene {
     this.weaponChest = undefined;
     this.weaponPrompt = undefined;
     this.bossLastHit = 0;
+    this.swordKey = undefined;
+    this.bowKey = undefined;
+    this.bossHealth = 0;
+    this.bossMaxHealth = 0;
     this.bus = this.registry.get(REGISTRY_KEYS.bus) as GameBus;
     this.score = new ScoreSystem(level.crystals.length);
     this.lives = new LivesSystem();
