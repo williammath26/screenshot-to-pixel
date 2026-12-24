@@ -1,3 +1,4 @@
+import { PHYSICS, TILE } from "../config";
 import { enchantedForest } from "./enchantedForest";
 import { crystalCave } from "./crystalCave";
 import type { LevelData } from "./types";
@@ -73,6 +74,56 @@ export const LEVELS: Record<string, LevelData> = Object.fromEntries(
 );
 export const FIRST_LEVEL_ID = WORLDS[0]!.levelIds[0]!;
 export type { LevelData };
+
+/**
+ * Returns an isolated level copy with static platforms lowered to a safe,
+ * consistently reachable height. Collectibles and enemies attached to those
+ * platforms move with them so their relative placement is preserved.
+ */
+export function normalizeReachablePlatforms(level: LevelData): LevelData {
+  const maxJumpHeightTiles =
+    (PHYSICS.jumpVelocity * PHYSICS.jumpVelocity) / (2 * PHYSICS.gravity * TILE);
+  const safeRiseTiles = Math.max(1, Math.floor(maxJumpHeightTiles) - 1);
+  const minimumPlatformY = level.groundRow - safeRiseTiles;
+
+  const platforms = level.platforms.map((platform) => ({
+    ...platform,
+    y: Math.max(platform.y, minimumPlatformY),
+  }));
+
+  const crystals = level.crystals.map((crystal) => {
+    const attached = level.platforms
+      .filter(
+        (platform) =>
+          crystal.x >= platform.x - 0.5 &&
+          crystal.x <= platform.x + platform.w + 0.5 &&
+          crystal.y <= platform.y &&
+          crystal.y >= platform.y - 3.5,
+      )
+      .sort(
+        (a, b) =>
+          Math.abs(crystal.y - (a.y - 1.5)) - Math.abs(crystal.y - (b.y - 1.5)),
+      )[0];
+
+    if (!attached) return { ...crystal };
+    const movedPlatform = platforms[level.platforms.indexOf(attached)]!;
+    return { ...crystal, y: crystal.y + (movedPlatform.y - attached.y) };
+  });
+
+  const enemies = level.enemies.map((enemy) => {
+    const attached = level.platforms.find(
+      (platform) =>
+        enemy.x >= platform.x - 0.5 &&
+        enemy.x <= platform.x + platform.w + 0.5 &&
+        Math.abs(enemy.y - platform.y) <= 0.75,
+    );
+    if (!attached) return { ...enemy };
+    const movedPlatform = platforms[level.platforms.indexOf(attached)]!;
+    return { ...enemy, y: enemy.y + (movedPlatform.y - attached.y) };
+  });
+
+  return { ...level, platforms, crystals, enemies };
+}
 
 export function getLevel(id?: string): LevelData {
   return (id ? LEVELS[id] : undefined) ?? enchantedForest;
