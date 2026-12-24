@@ -12,6 +12,7 @@ export class GameController {
   readonly game: Phaser.Game;
   private readonly virtualInput: VirtualInput = { left: false, right: false, jump: false };
   private currentLevelId = FIRST_LEVEL_ID;
+  private doubleJumpUnlocked = false;
 
   constructor(parent: HTMLElement) {
     this.game = createGame(parent, { bus: this.bus, virtualInput: this.virtualInput });
@@ -30,11 +31,15 @@ export class GameController {
     this.virtualInput.jump = false;
   }
 
+  setDoubleJumpUnlocked(unlocked: boolean): void {
+    this.doubleJumpUnlocked = unlocked;
+  }
+
   startLevel(levelId: string = this.currentLevelId): void {
     this.currentLevelId = levelId;
     this.releaseButtons();
     this.game.scene.stop(SCENES.menu);
-    this.game.scene.start(SCENES.level, { levelId });
+    this.game.scene.start(SCENES.level, { levelId, doubleJumpUnlocked: this.doubleJumpUnlocked });
   }
 
   restartLevel(): void {

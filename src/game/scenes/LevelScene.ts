@@ -35,13 +35,15 @@ export class LevelScene extends Phaser.Scene {
   private movingPlatforms: MovingPlatformState[] = [];
   private safePoint = { x: 0, y: 0 };
   private state: LevelState = "playing";
+  private doubleJumpUnlocked = false;
 
   constructor() {
     super(SCENES.level);
   }
 
-  init(data: { levelId?: string }): void {
+  init(data: { levelId?: string; doubleJumpUnlocked?: boolean }): void {
     this.level = getLevel(data.levelId);
+    this.doubleJumpUnlocked = data.doubleJumpUnlocked ?? false;
   }
 
   get isPlaying(): boolean {
@@ -82,6 +84,7 @@ export class LevelScene extends Phaser.Scene {
 
     const spawnX = level.spawn.x * TILE + TILE / 2;
     this.player = new Player(this, spawnX, groundY - 8);
+    this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
     this.safePoint = { x: spawnX, y: groundY - 8 };
 
     const movingBodies: Phaser.Physics.Arcade.Sprite[] = [];

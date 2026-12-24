@@ -12,6 +12,8 @@ export interface GameProgress {
   completedLevels: string[];
   bestScores: Record<string, number>;
   crystalsByLevel: Record<string, number>;
+  /** Optional for backwards compatibility with saves created before upgrades existed. */
+  upgrades?: string[];
 }
 
 export interface LevelResult {

@@ -101,13 +101,16 @@ export function ControlsPanel({ onClose }: { onClose: () => void }) {
         <dt>
           <kbd>ESPAÇO</kbd>
         </dt>
-        <dd>Pular</dd>
+        <dd>Pular (após o upgrade, pressione novamente no ar para o salto duplo)</dd>
         <dt>
           <kbd>ESC</kbd>
         </dt>
         <dd>Pausar</dd>
       </dl>
-      <p className="cq-text">No celular, use os botões na tela para andar e pular.</p>
+      <p className="cq-text">
+        No celular, use os botões na tela para andar e pular. Após desbloquear o upgrade, toque em
+        pular novamente no ar.
+      </p>
       <div className="cq-buttons">
         <PixelButton onClick={onClose}>VOLTAR</PixelButton>
       </div>
@@ -210,16 +213,23 @@ export function LevelCompleteScreen({
   onMenu,
   onNextLevel,
   newRecord,
+  doubleJumpUnlocked,
 }: {
   hud: HudState;
   onReplay: () => void;
   onMenu: () => void;
   onNextLevel?: () => void;
   newRecord: boolean;
+  doubleJumpUnlocked: boolean;
 }) {
   return (
     <Dialog title="FASE CONCLUÍDA!">
       <Results hud={hud} newRecord={newRecord} />
+      {doubleJumpUnlocked && (
+        <p className="cq-new-record" role="status">
+          UPGRADE DESBLOQUEADO: SALTO DUPLO! Agora você pode pular uma segunda vez no ar.
+        </p>
+      )}
       <div className="cq-buttons">
         {onNextLevel && <PixelButton onClick={onNextLevel}>PRÓXIMA FASE</PixelButton>}
         <PixelButton onClick={onReplay} variant="secondary">

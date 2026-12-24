@@ -14,6 +14,7 @@ export function createInitialProgress(firstLevelId: string, firstWorldId: string
     completedLevels: [],
     bestScores: {},
     crystalsByLevel: {},
+    upgrades: [],
   };
 }
 
@@ -41,7 +42,8 @@ export function isGameProgress(value: unknown): value is GameProgress {
     isStringArray(candidate["unlockedLevels"]) &&
     isStringArray(candidate["completedLevels"]) &&
     isRecordOfNumbers(candidate["bestScores"]) &&
-    isRecordOfNumbers(candidate["crystalsByLevel"])
+    isRecordOfNumbers(candidate["crystalsByLevel"]) &&
+    (candidate["upgrades"] === undefined || isStringArray(candidate["upgrades"]))
   );
 }
 
@@ -56,7 +58,9 @@ export class SaveSystem {
       const raw = this.storage.getItem(this.key);
       if (!raw) return null;
       const parsed: unknown = JSON.parse(raw);
-      return isGameProgress(parsed) ? parsed : null;
+      if (!isGameProgress(parsed)) return null;
+      // Old v1 saves remain valid; missing upgrade data is initialized safely.
+      return { ...parsed, upgrades: parsed.upgrades ?? [] };
     } catch {
       return null;
     }
