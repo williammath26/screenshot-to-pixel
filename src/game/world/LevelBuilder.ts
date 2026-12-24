@@ -9,7 +9,10 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   const cave = level.theme === "caves";
   const darkForest = level.theme === "darkForest";
   const ruins = level.theme === "ruins";
-  const tint = ruins
+  const moonlit = level.theme === "moonlit";
+  const tint = moonlit
+    ? 0x9aa77b
+    : ruins
     ? 0xb2aa82
     : cave
       ? 0xaaa3c8
@@ -18,7 +21,9 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         : level.theme === "ice"
           ? 0xa8dff5
           : 0xffffff;
-  const groundTint = ruins
+  const groundTint = moonlit
+    ? 0xa8b77a
+    : ruins
     ? 0xc0b58a
     : cave
       ? 0xaaa3c8
@@ -42,7 +47,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         level.groundRow * TILE + TILE,
         w,
         depthBelow,
-        cave ? "cave_stone_fill" : ruins ? "ruins_stone_fill" : TEX.dirt,
+        cave ? "cave_stone_fill" : ruins ? "ruins_stone_fill" : moonlit ? "moonlit_stone" : TEX.dirt,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -55,7 +60,9 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         TILE,
         cave
           ? "cave_ground_top"
-          : ruins
+          : moonlit
+            ? "moonlit_ground"
+            : ruins
             ? "ruins_ground_top"
             : darkForest
               ? "dark_forest_ground"
@@ -72,6 +79,11 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         .image((segment.x + 4) * TILE, level.groundRow * TILE + 1, "cave_stalagmite")
         .setOrigin(0.5, 1)
         .setDepth(-8);
+    }
+    if (moonlit && segment.w > 5) {
+      for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 6) {
+        scene.add.image(tile * TILE + 8, level.groundRow * TILE + 1, "ruins_moss").setOrigin(0.5, 1).setDepth(-5).setTint(0x9dbb78);
+      }
     }
     if (ruins && segment.w > 5) {
       for (let tile = segment.x + 3; tile < segment.x + segment.w - 2; tile += 7) {
@@ -105,7 +117,9 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         TILE,
         cave
           ? "cave_platform"
-          : ruins
+          : moonlit
+            ? "moonlit_platform"
+            : ruins
             ? "ruins_platform"
             : darkForest
               ? "dark_forest_platform"
@@ -125,7 +139,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         b.y * TILE,
         b.w * TILE,
         b.h * TILE,
-        cave ? "cave_stone_fill" : ruins ? "ruins_stone_fill" : TEX.stone,
+        cave ? "cave_stone_fill" : ruins ? "ruins_stone_fill" : moonlit ? "moonlit_stone" : TEX.stone,
       )
       .setOrigin(0)
       .setDepth(-4)
