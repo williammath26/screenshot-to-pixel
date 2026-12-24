@@ -4,7 +4,7 @@ import type { LevelData } from "./types";
 import { WORLDS } from "../progression/worlds";
 
 const levelNames = [
-  ["Trilha dos Cogumelos", "Copas Antigas", "Ruínas Musgosas", "Árvore Ancestral"],
+  ["Trilha dos Cogumelos", "Ruínas Musgosas", "Bosque Enluarado", "Árvore Ancestral"],
   [
     "Galeria Azul",
     "Abismo de Cristal",
