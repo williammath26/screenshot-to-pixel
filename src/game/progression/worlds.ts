@@ -6,19 +6,38 @@ export const WORLDS: WorldDefinition[] = [
     id: "enchanted-forest",
     name: "Aventura",
     description: "Comece na floresta e desça até a Caverna dos Cristais.",
-    levelIds: ["enchanted-forest", "crystal-cave", "forest-canopy", "mossy-ruins", "moonlit-grove", "ancient-tree"],
+    levelIds: [
+      "enchanted-forest",
+      "crystal-cave",
+      "forest-canopy",
+      "mossy-ruins",
+      "moonlit-grove",
+      "ancient-tree",
+    ],
   },
   {
     id: "crystal-caves",
     name: "Cavernas Cristalinas",
     description: "Atravesse túneis subterrâneos repletos de cristais.",
-    levelIds: ["crystal-caves-1", "crystal-caves-2", "crystal-caves-3", "crystal-caves-4", "crystal-caves-5"],
+    levelIds: [
+      "crystal-caves-1",
+      "crystal-caves-2",
+      "crystal-caves-3",
+      "crystal-caves-4",
+      "crystal-caves-5",
+    ],
   },
   {
     id: "frozen-mountains",
     name: "Montanhas Congeladas",
     description: "Enfrente o frio e descubra caminhos nas alturas.",
-    levelIds: ["frozen-mountains-1", "frozen-mountains-2", "frozen-mountains-3", "frozen-mountains-4", "frozen-mountains-5"],
+    levelIds: [
+      "frozen-mountains-1",
+      "frozen-mountains-2",
+      "frozen-mountains-3",
+      "frozen-mountains-4",
+      "frozen-mountains-5",
+    ],
   },
 ];
 

@@ -5,7 +5,13 @@ import { WORLDS } from "../progression/worlds";
 
 const levelNames = [
   ["Trilha dos Cogumelos", "Copas Antigas", "Ruínas Musgosas", "Árvore Ancestral"],
-  ["Galeria Azul", "Abismo de Cristal", "Minas Esquecidas", "Coração da Caverna", "Veios Profundos"],
+  [
+    "Galeria Azul",
+    "Abismo de Cristal",
+    "Minas Esquecidas",
+    "Coração da Caverna",
+    "Veios Profundos",
+  ],
   ["Passagem Nevada", "Picos Gelados", "Templo do Gelo", "Topo do Mundo", "Cume Celeste"],
 ];
 
@@ -23,19 +29,35 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     const platformY = 8 + ((seed + section * 5) % 4);
     platforms.push({ x: start + 2, y: platformY, w: 3 + ((seed + section) % 3) });
     if ((section + levelIndex) % 2 === 0) platforms.push({ x: start + 10, y: platformY - 2, w: 3 });
-    if ((section + worldIndex + levelIndex) % 3 === 0) blocks.push({ x: start + gap + 5, y: 12, w: 2, h: 2 });
+    if ((section + worldIndex + levelIndex) % 3 === 0)
+      blocks.push({ x: start + gap + 5, y: 12, w: 2, h: 2 });
     for (let gem = 0; gem < 3; gem++) crystals.push({ x: start + 3 + gem * 2, y: platformY - 1.5 });
     if (section % 2 === 0) {
       const enemyX = start + gap + 8;
-      enemies.push({ kind: "slime", x: enemyX, y: 14, patrolFrom: enemyX - 3, patrolTo: enemyX + 3 });
+      enemies.push({
+        kind: "slime",
+        x: enemyX,
+        y: 14,
+        patrolFrom: enemyX - 3,
+        patrolTo: enemyX + 3,
+      });
     }
   }
   for (let i = 0; i < 5; i++) crystals.push({ x: 184 + i * 2, y: 11 });
   const id = WORLDS[worldIndex]!.levelIds[levelIndex + (worldIndex === 0 ? 2 : 0)]!;
   return {
-    id, name: levelNames[worldIndex]![levelIndex]!,
+    id,
+    name: levelNames[worldIndex]![levelIndex]!,
     theme: worldIndex === 0 ? "forest" : worldIndex === 1 ? "caves" : "ice",
-    widthTiles: 200, groundRow: 14, spawn: { x: 3 }, ground, platforms, blocks, crystals, enemies, portal: { x: 194 },
+    widthTiles: 200,
+    groundRow: 14,
+    spawn: { x: 3 },
+    ground,
+    platforms,
+    blocks,
+    crystals,
+    enemies,
+    portal: { x: 194 },
   };
 }
 

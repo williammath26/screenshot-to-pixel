@@ -7,11 +7,19 @@ import { LEVELS } from "../levels";
 
 class MemoryStorage implements KeyValueStorage {
   private values = new Map<string, string>();
-  getItem(key: string): string | null { return this.values.get(key) ?? null; }
-  setItem(key: string, value: string): void { this.values.set(key, value); }
-  removeItem(key: string): void { this.values.delete(key); }
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.values.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
 }
-function createManager(storage = new MemoryStorage()) { return { manager: new ProgressManager(new SaveSystem(storage)), storage }; }
+function createManager(storage = new MemoryStorage()) {
+  return { manager: new ProgressManager(new SaveSystem(storage)), storage };
+}
 
 describe("ProgressManager", () => {
   it("registers the two new stages and keeps the planned future levels", () => {
@@ -39,7 +47,11 @@ describe("ProgressManager", () => {
   it("keeps the best score and crystal record", () => {
     const { manager } = createManager();
     manager.completeLevel({ levelId: "enchanted-forest", score: 500, crystals: 12 });
-    const progress = manager.completeLevel({ levelId: "enchanted-forest", score: 100, crystals: 2 });
+    const progress = manager.completeLevel({
+      levelId: "enchanted-forest",
+      score: 100,
+      crystals: 2,
+    });
     expect(progress.bestScores["enchanted-forest"]).toBe(500);
     expect(progress.crystalsByLevel["enchanted-forest"]).toBe(12);
   });
@@ -51,7 +63,8 @@ describe("ProgressManager", () => {
     expect(restored.getProgress().bestScores["enchanted-forest"]).toBe(250);
   });
   it("recovers from invalid JSON by starting a fresh save", () => {
-    const storage = new MemoryStorage(); storage.setItem(PROGRESS_STORAGE_KEY, "{invalid");
+    const storage = new MemoryStorage();
+    storage.setItem(PROGRESS_STORAGE_KEY, "{invalid");
     const manager = new ProgressManager(new SaveSystem(storage));
     expect(manager.isLevelUnlocked("enchanted-forest")).toBe(true);
     expect(manager.getProgress().version).toBe(1);

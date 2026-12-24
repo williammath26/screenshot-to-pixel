@@ -1,21 +1,56 @@
 import type * as Phaser from "phaser";
 import { GAME_HEIGHT, GAME_WIDTH, TILE } from "../config";
 import {
-  BUSH, CRYSTAL, FLOWER, HERO_IDLE, HERO_JUMP, HERO_RUN_A, HERO_RUN_B,
-  SLIME_A, SLIME_B, SPARK, type PixelSprite,
+  BUSH,
+  CRYSTAL,
+  FLOWER,
+  HERO_IDLE,
+  HERO_JUMP,
+  HERO_RUN_A,
+  HERO_RUN_B,
+  SLIME_A,
+  SLIME_B,
+  SPARK,
+  type PixelSprite,
 } from "./sprites";
 
 export const TEX = {
-  heroIdle: "hero_idle", heroRunA: "hero_run_a", heroRunB: "hero_run_b", heroJump: "hero_jump",
-  slimeA: "slime_a", slimeB: "slime_b", bat: "bat", crystal: "crystal", spark: "spark",
-  flower: "flower", bush: "bush", portal: ["portal_0", "portal_1", "portal_2", "portal_3"],
-  grass: "tile_grass", dirt: "tile_dirt", platform: "tile_platform", stone: "tile_stone",
-  sky: "bg_sky", clouds: "bg_clouds", hills: "bg_hills", treesFar: "bg_trees_far", treesNear: "bg_trees_near",
+  heroIdle: "hero_idle",
+  heroRunA: "hero_run_a",
+  heroRunB: "hero_run_b",
+  heroJump: "hero_jump",
+  slimeA: "slime_a",
+  slimeB: "slime_b",
+  bat: "bat",
+  crystal: "crystal",
+  spark: "spark",
+  flower: "flower",
+  bush: "bush",
+  portal: ["portal_0", "portal_1", "portal_2", "portal_3"],
+  grass: "tile_grass",
+  dirt: "tile_dirt",
+  platform: "tile_platform",
+  stone: "tile_stone",
+  sky: "bg_sky",
+  clouds: "bg_clouds",
+  hills: "bg_hills",
+  treesFar: "bg_trees_far",
+  treesNear: "bg_trees_near",
 } as const;
-export const ANIM = { heroRun: "hero_run", slimeWalk: "slime_walk", portalSpin: "portal_spin" } as const;
+export const ANIM = {
+  heroRun: "hero_run",
+  slimeWalk: "slime_walk",
+  portalSpin: "portal_spin",
+} as const;
 type Ctx = CanvasRenderingContext2D;
 
-function canvasTexture(scene: Phaser.Scene, key: string, width: number, height: number, draw: (ctx: Ctx) => void): void {
+function canvasTexture(
+  scene: Phaser.Scene,
+  key: string,
+  width: number,
+  height: number,
+  draw: (ctx: Ctx) => void,
+): void {
   if (scene.textures.exists(key)) return;
   const texture = scene.textures.createCanvas(key, width, height);
   if (!texture) return;
@@ -28,13 +63,19 @@ function spriteTexture(scene: Phaser.Scene, key: string, sprite: PixelSprite): v
     sprite.rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         const color = sprite.palette[row.charAt(x)];
-        if (color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, 1, 1);
+        }
       }
     });
   });
 }
 const noise = (x: number, y: number) => (x * 17 + y * 31 + ((x * y) % 7) * 13) % 23;
-function px(ctx: Ctx, x: number, y: number, color: string): void { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+function px(ctx: Ctx, x: number, y: number, color: string): void {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, 1, 1);
+}
 function dirtPixel(x: number, y: number): string {
   const n = noise(x, y);
   if (n === 0 || n === 9) return "#6b4226";
@@ -51,98 +92,187 @@ function grassPixel(x: number, y: number): string | null {
 }
 function drawTiles(scene: Phaser.Scene): void {
   canvasTexture(scene, TEX.dirt, TILE, TILE, (ctx) => {
-    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) px(ctx, x, y, dirtPixel(x, y + 16));
+    for (let y = 0; y < TILE; y++)
+      for (let x = 0; x < TILE; x++) px(ctx, x, y, dirtPixel(x, y + 16));
   });
   canvasTexture(scene, TEX.grass, TILE, TILE, (ctx) => {
-    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) px(ctx, x, y, grassPixel(x, y) ?? dirtPixel(x, y));
+    for (let y = 0; y < TILE; y++)
+      for (let x = 0; x < TILE; x++) px(ctx, x, y, grassPixel(x, y) ?? dirtPixel(x, y));
   });
   canvasTexture(scene, TEX.platform, TILE, TILE, (ctx) => {
-    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
-      let color = grassPixel(x, y) ?? dirtPixel(x, y);
-      if (y >= 14) color = "#4a2d18"; else if (y === 13 && x % 4 !== 1) color = "#6b4226";
-      px(ctx, x, y, color);
-    }
+    for (let y = 0; y < TILE; y++)
+      for (let x = 0; x < TILE; x++) {
+        let color = grassPixel(x, y) ?? dirtPixel(x, y);
+        if (y >= 14) color = "#4a2d18";
+        else if (y === 13 && x % 4 !== 1) color = "#6b4226";
+        px(ctx, x, y, color);
+      }
   });
   canvasTexture(scene, TEX.stone, TILE, TILE, (ctx) => {
-    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
-      const row = y >> 3; const bx = (x + row * 4) % 8;
-      let color = noise(x, y) % 7 === 0 ? "#8a8fa3" : "#9da3b8";
-      if (y % 8 === 0) color = "#c3c8d9";
-      if (y % 8 === 7 || bx === 7) color = "#5b6078";
-      px(ctx, x, y, color);
-    }
+    for (let y = 0; y < TILE; y++)
+      for (let x = 0; x < TILE; x++) {
+        const row = y >> 3;
+        const bx = (x + row * 4) % 8;
+        let color = noise(x, y) % 7 === 0 ? "#8a8fa3" : "#9da3b8";
+        if (y % 8 === 0) color = "#c3c8d9";
+        if (y % 8 === 7 || bx === 7) color = "#5b6078";
+        px(ctx, x, y, color);
+      }
   });
 }
 function drawPortal(scene: Phaser.Scene, key: string, phase: number): void {
   canvasTexture(scene, key, 24, 32, (ctx) => {
-    for (let y = 0; y < 32; y++) for (let x = 0; x < 24; x++) {
-      const dx = x - 11.5; const inside = (r: number) => (y < 12 ? dx * dx + (y - 12) ** 2 <= r * r : Math.abs(dx) <= r);
-      if (!inside(11.6)) continue;
-      if (!inside(8)) { let c = ((x >> 2) + (y >> 2)) % 2 === 0 ? "#8d8da8" : "#a9a9c6"; if (!inside(10.6) || inside(9)) c = "#3a3a52"; px(ctx, x, y, c); continue; }
-      const dist = Math.hypot(dx, y - 16); const angle = Math.atan2(y - 16, dx); const v = Math.sin(dist * 0.9 - angle * 2 + phase);
-      px(ctx, x, y, v > 0.6 ? "#f6e0ff" : v > 0 ? "#cf8bff" : v > -0.6 ? "#9d4edd" : "#5a189a");
-    }
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 24; x++) {
+        const dx = x - 11.5;
+        const inside = (r: number) =>
+          y < 12 ? dx * dx + (y - 12) ** 2 <= r * r : Math.abs(dx) <= r;
+        if (!inside(11.6)) continue;
+        if (!inside(8)) {
+          let c = ((x >> 2) + (y >> 2)) % 2 === 0 ? "#8d8da8" : "#a9a9c6";
+          if (!inside(10.6) || inside(9)) c = "#3a3a52";
+          px(ctx, x, y, c);
+          continue;
+        }
+        const dist = Math.hypot(dx, y - 16);
+        const angle = Math.atan2(y - 16, dx);
+        const v = Math.sin(dist * 0.9 - angle * 2 + phase);
+        px(ctx, x, y, v > 0.6 ? "#f6e0ff" : v > 0 ? "#cf8bff" : v > -0.6 ? "#9d4edd" : "#5a189a");
+      }
   });
 }
 function disc(ctx: Ctx, cx: number, cy: number, r: number, color: string): void {
   ctx.fillStyle = color;
-  for (let dy = -r; dy <= r; dy++) { const half = Math.floor(Math.sqrt(r * r - dy * dy)); ctx.fillRect(Math.round(cx - half), Math.round(cy + dy), half * 2 + 1, 1); }
+  for (let dy = -r; dy <= r; dy++) {
+    const half = Math.floor(Math.sqrt(r * r - dy * dy));
+    ctx.fillRect(Math.round(cx - half), Math.round(cy + dy), half * 2 + 1, 1);
+  }
 }
-function wrapped(x: number, draw: (x: number) => void): void { draw(x); draw(x - GAME_WIDTH); draw(x + GAME_WIDTH); }
+function wrapped(x: number, draw: (x: number) => void): void {
+  draw(x);
+  draw(x - GAME_WIDTH);
+  draw(x + GAME_WIDTH);
+}
 function drawBackgrounds(scene: Phaser.Scene): void {
   canvasTexture(scene, TEX.sky, 8, GAME_HEIGHT, (ctx) => {
     const bands = ["#3f9be8", "#55aaf0", "#6cbaf5", "#88cbf8", "#a6dbfa", "#c5e9fb", "#dff4fc"];
     const h = Math.ceil(GAME_HEIGHT / bands.length);
-    bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, i * h, 8, h); });
+    bands.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(0, i * h, 8, h);
+    });
   });
   canvasTexture(scene, TEX.clouds, GAME_WIDTH, 80, (ctx) => {
-    for (const [cx, cy, r] of [[50, 26, 9], [190, 48, 7], [300, 20, 10], [420, 54, 8]]) wrapped(cx, (x) => {
-      disc(ctx, x - r, cy + 3, r - 2, "#cfe8fb"); disc(ctx, x + r, cy + 3, r - 3, "#cfe8fb");
-      disc(ctx, x, cy + 2, r, "#cfe8fb"); disc(ctx, x - r, cy + 1, r - 2, "#ffffff");
-      disc(ctx, x + r, cy + 1, r - 3, "#ffffff"); disc(ctx, x, cy, r, "#ffffff");
-      ctx.fillStyle = "#cfe8fb"; ctx.fillRect(x - r * 2 + 2, cy + r - 2, r * 4 - 5, 2);
-    });
+    for (const [cx, cy, r] of [
+      [50, 26, 9],
+      [190, 48, 7],
+      [300, 20, 10],
+      [420, 54, 8],
+    ])
+      wrapped(cx, (x) => {
+        disc(ctx, x - r, cy + 3, r - 2, "#cfe8fb");
+        disc(ctx, x + r, cy + 3, r - 3, "#cfe8fb");
+        disc(ctx, x, cy + 2, r, "#cfe8fb");
+        disc(ctx, x - r, cy + 1, r - 2, "#ffffff");
+        disc(ctx, x + r, cy + 1, r - 3, "#ffffff");
+        disc(ctx, x, cy, r, "#ffffff");
+        ctx.fillStyle = "#cfe8fb";
+        ctx.fillRect(x - r * 2 + 2, cy + r - 2, r * 4 - 5, 2);
+      });
   });
   canvasTexture(scene, TEX.hills, GAME_WIDTH, 120, (ctx) => {
     const k = (Math.PI * 2) / GAME_WIDTH;
     for (let x = 0; x < GAME_WIDTH; x++) {
       const far = 62 + 24 * Math.sin(x * k * 2) + 9 * Math.sin(x * k * 5 + 1);
-      ctx.fillStyle = "#9bd8b4"; ctx.fillRect(x, Math.round(120 - far), 1, 120);
+      ctx.fillStyle = "#9bd8b4";
+      ctx.fillRect(x, Math.round(120 - far), 1, 120);
       const near = 38 + 18 * Math.sin(x * k * 3 + 2) + 7 * Math.sin(x * k * 7);
-      ctx.fillStyle = "#74c296"; ctx.fillRect(x, Math.round(120 - near), 1, 120);
+      ctx.fillStyle = "#74c296";
+      ctx.fillRect(x, Math.round(120 - near), 1, 120);
     }
   });
   canvasTexture(scene, TEX.treesFar, GAME_WIDTH, 110, (ctx) => {
-    for (let i = 0; i < 10; i++) { const size = 11 + ((i * 5) % 4) * 2; wrapped(i * 48 + ((i * 13) % 17), (x) => {
-      ctx.fillStyle = "#3c7f62"; ctx.fillRect(x - 2, 76, 4, 34); disc(ctx, x, 70, size, "#4c9f78");
-      disc(ctx, x - size + 4, 78, size - 4, "#4c9f78"); disc(ctx, x + size - 4, 78, size - 4, "#4c9f78"); disc(ctx, x - 3, 64, size - 5, "#5fb48a");
-    }); }
+    for (let i = 0; i < 10; i++) {
+      const size = 11 + ((i * 5) % 4) * 2;
+      wrapped(i * 48 + ((i * 13) % 17), (x) => {
+        ctx.fillStyle = "#3c7f62";
+        ctx.fillRect(x - 2, 76, 4, 34);
+        disc(ctx, x, 70, size, "#4c9f78");
+        disc(ctx, x - size + 4, 78, size - 4, "#4c9f78");
+        disc(ctx, x + size - 4, 78, size - 4, "#4c9f78");
+        disc(ctx, x - 3, 64, size - 5, "#5fb48a");
+      });
+    }
   });
   canvasTexture(scene, TEX.treesNear, GAME_WIDTH, 140, (ctx) => {
-    for (let i = 0; i < 6; i++) { const size = 16 + ((i * 7) % 3) * 3; const top = 82 - ((i * 11) % 3) * 8; wrapped(i * 80 + 20 + ((i * 29) % 23), (x) => {
-      ctx.fillStyle = "#5a3a22"; ctx.fillRect(x - 3, top, 7, 140 - top); ctx.fillStyle = "#7a5230"; ctx.fillRect(x - 3, top, 2, 140 - top);
-      disc(ctx, x, top, size, "#1f6b2c"); disc(ctx, x - size + 5, top + 9, size - 5, "#1f6b2c");
-      disc(ctx, x + size - 5, top + 9, size - 5, "#1f6b2c"); disc(ctx, x - 1, top - 3, size - 3, "#2f8f3a");
-      disc(ctx, x - size + 6, top + 6, size - 8, "#2f8f3a"); disc(ctx, x - 5, top - 7, size - 9, "#4fb04f");
-    }); }
+    for (let i = 0; i < 6; i++) {
+      const size = 16 + ((i * 7) % 3) * 3;
+      const top = 82 - ((i * 11) % 3) * 8;
+      wrapped(i * 80 + 20 + ((i * 29) % 23), (x) => {
+        ctx.fillStyle = "#5a3a22";
+        ctx.fillRect(x - 3, top, 7, 140 - top);
+        ctx.fillStyle = "#7a5230";
+        ctx.fillRect(x - 3, top, 2, 140 - top);
+        disc(ctx, x, top, size, "#1f6b2c");
+        disc(ctx, x - size + 5, top + 9, size - 5, "#1f6b2c");
+        disc(ctx, x + size - 5, top + 9, size - 5, "#1f6b2c");
+        disc(ctx, x - 1, top - 3, size - 3, "#2f8f3a");
+        disc(ctx, x - size + 6, top + 6, size - 8, "#2f8f3a");
+        disc(ctx, x - 5, top - 7, size - 9, "#4fb04f");
+      });
+    }
   });
 }
 export function createGameTextures(scene: Phaser.Scene): void {
-  spriteTexture(scene, TEX.heroIdle, HERO_IDLE); spriteTexture(scene, TEX.heroRunA, HERO_RUN_A);
-  spriteTexture(scene, TEX.heroRunB, HERO_RUN_B); spriteTexture(scene, TEX.heroJump, HERO_JUMP);
-  spriteTexture(scene, TEX.slimeA, SLIME_A); spriteTexture(scene, TEX.slimeB, SLIME_B);
-  spriteTexture(scene, TEX.crystal, CRYSTAL); spriteTexture(scene, TEX.spark, SPARK);
-  spriteTexture(scene, TEX.flower, FLOWER); spriteTexture(scene, TEX.bush, BUSH);
+  spriteTexture(scene, TEX.heroIdle, HERO_IDLE);
+  spriteTexture(scene, TEX.heroRunA, HERO_RUN_A);
+  spriteTexture(scene, TEX.heroRunB, HERO_RUN_B);
+  spriteTexture(scene, TEX.heroJump, HERO_JUMP);
+  spriteTexture(scene, TEX.slimeA, SLIME_A);
+  spriteTexture(scene, TEX.slimeB, SLIME_B);
+  spriteTexture(scene, TEX.crystal, CRYSTAL);
+  spriteTexture(scene, TEX.spark, SPARK);
+  spriteTexture(scene, TEX.flower, FLOWER);
+  spriteTexture(scene, TEX.bush, BUSH);
   spriteTexture(scene, TEX.bat, {
-    rows: ["...k......k...", "..kpk....kpk..", ".kppkkkkkkppk.", "kpppwwkkwwpppk", ".kpppkkkkpppk.", "..kppk..kppk..", "...kk....kk..."],
+    rows: [
+      "...k......k...",
+      "..kpk....kpk..",
+      ".kppkkkkkkppk.",
+      "kpppwwkkwwpppk",
+      ".kpppkkkkpppk.",
+      "..kppk..kppk..",
+      "...kk....kk...",
+    ],
     palette: { k: "#211b35", p: "#7554a8", w: "#ffffff" },
   });
   TEX.portal.forEach((key, i) => drawPortal(scene, key, (i * Math.PI) / 2));
-  drawTiles(scene); drawBackgrounds(scene);
+  drawTiles(scene);
+  drawBackgrounds(scene);
   const anims = scene.anims;
   if (!anims.exists(ANIM.heroRun)) {
-    anims.create({ key: ANIM.heroRun, frames: [{ key: TEX.heroRunA }, { key: TEX.heroIdle }, { key: TEX.heroRunB }, { key: TEX.heroIdle }], frameRate: 10, repeat: -1 });
-    anims.create({ key: ANIM.slimeWalk, frames: [{ key: TEX.slimeA }, { key: TEX.slimeB }], frameRate: 4, repeat: -1 });
-    anims.create({ key: ANIM.portalSpin, frames: TEX.portal.map((key) => ({ key })), frameRate: 8, repeat: -1 });
+    anims.create({
+      key: ANIM.heroRun,
+      frames: [
+        { key: TEX.heroRunA },
+        { key: TEX.heroIdle },
+        { key: TEX.heroRunB },
+        { key: TEX.heroIdle },
+      ],
+      frameRate: 10,
+      repeat: -1,
+    });
+    anims.create({
+      key: ANIM.slimeWalk,
+      frames: [{ key: TEX.slimeA }, { key: TEX.slimeB }],
+      frameRate: 4,
+      repeat: -1,
+    });
+    anims.create({
+      key: ANIM.portalSpin,
+      frames: TEX.portal.map((key) => ({ key })),
+      frameRate: 8,
+      repeat: -1,
+    });
   }
 }
