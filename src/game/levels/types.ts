@@ -5,7 +5,7 @@
 export interface LevelData {
   id: string;
   name: string;
-  theme?: "forest" | "darkForest" | "ruins" | "caves" | "ice";
+  theme?: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice";
   widthTiles: number;
   groundRow: number;
   spawn: { x: number };
@@ -47,5 +47,7 @@ export interface LevelData {
   carnivorousPlants?: { x: number; delayMs?: number }[];
   /** Swinging logs represented by a moving horizontal hazard. */
   swingingLogs?: { x: number; y: number; delayMs?: number }[];
+  weaponChest?: { x: number; y: number };
+  boss?: { x: number; y: number; health: number };
   portal: { x: number };
 }
