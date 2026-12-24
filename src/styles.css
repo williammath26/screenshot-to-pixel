@@ -506,3 +506,9 @@
     background: var(--cq-ink);
   }
 }
+
+.cq-keys dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
