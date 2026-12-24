@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import { GAME_HEIGHT, GAME_WIDTH, TILE } from "../config";
+import { GAME_WIDTH, TILE } from "../config";
 
 type Context = CanvasRenderingContext2D;
 
