@@ -73,6 +73,11 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         .setOrigin(0.5, 1)
         .setDepth(-8);
     }
+    if (ruins && segment.w > 5) {
+      for (let tile = segment.x + 3; tile < segment.x + segment.w - 2; tile += 7) {
+        scene.add.image(tile * TILE + 8, level.groundRow * TILE + 1, "ruins_moss").setOrigin(0.5, 1).setDepth(-5);
+      }
+    }
     if (!cave && !ruins) {
       for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
         const useBush = (tile + index) % 2 === 0;
