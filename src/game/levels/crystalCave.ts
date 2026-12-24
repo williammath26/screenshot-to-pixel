@@ -45,9 +45,9 @@ export const crystalCave: LevelData = {
     { x: 176, y: 10, w: 4, axis: "x", distance: 5, speed: 52 },
   ],
   spikes: [
-    { x: 48, y: 14, w: 4 }, { x: 74, y: 14, w: 4 },
-    { x: 124, y: 14, w: 4 }, { x: 148, y: 14, w: 4 },
-    { x: 196, y: 14, w: 4 },
+    { x: 34, y: 14, w: 3 }, { x: 58, y: 14, w: 3 },
+    { x: 108, y: 14, w: 3 }, { x: 158, y: 14, w: 3 },
+    { x: 206, y: 14, w: 3 },
   ],
   portal: { x: 225 },
 };

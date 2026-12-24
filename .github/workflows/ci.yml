@@ -32,16 +32,23 @@ jobs:
             src/components/game/CrystalQuest.tsx \
             src/components/game/PixelArt.tsx \
             src/components/game/Screens.tsx \
+            src/game/audio/SoundManager.ts \
             src/game/assets/textures.ts \
+            src/game/entities/Enemy.ts \
+            src/game/entities/Player.ts \
+            src/game/levels/crystalCave.ts \
             src/game/levels/index.ts \
+            src/game/levels/types.ts \
             src/game/progression/ProgressManager.test.ts \
             src/game/progression/ProgressManager.ts \
             src/game/progression/SaveSystem.ts \
             src/game/progression/worlds.ts \
             src/game/scenes/LevelScene.ts \
             src/game/scenes/MenuScene.ts \
+            src/game/systems/CollisionSystem.ts \
             src/game/world/LevelBuilder.ts \
             src/game/world/ParallaxBackground.ts \
+            src/styles.css \
             src/routes/__root.tsx
       - name: Commit formatting fixes
         run: |

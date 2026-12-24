@@ -113,6 +113,7 @@ export function CrystalQuest() {
   }, []);
 
   const startCurrentLevel = useCallback(() => {
+    setNewRecord(false);
     SoundManager.unlock();
     SoundManager.startMusic(activeLevelIdRef.current);
     controllerRef.current?.startLevel(activeLevelIdRef.current);
