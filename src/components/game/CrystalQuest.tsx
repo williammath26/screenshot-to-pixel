@@ -83,8 +83,7 @@ export function CrystalQuest() {
             });
             setProgress(updatedProgress);
             setNewDoubleJumpUpgrade(
-              !hadDoubleJump &&
-                (updatedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false),
+              !hadDoubleJump && (updatedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false),
             );
             controllerRef.current?.setDoubleJumpUnlocked(
               updatedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
@@ -140,17 +139,20 @@ export function CrystalQuest() {
     controllerRef.current?.startLevel(activeLevelIdRef.current);
     setScreen("playing");
   }, [progress]);
-  const chooseLevel = useCallback((levelId: string) => {
-    activeLevelIdRef.current = levelId;
-    setNewRecord(false);
-    SoundManager.unlock();
-    SoundManager.startMusic(levelId);
-    controllerRef.current?.setDoubleJumpUnlocked(
-      progress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
-    );
-    controllerRef.current?.startLevel(levelId);
-    setScreen("playing");
-  }, [progress]);
+  const chooseLevel = useCallback(
+    (levelId: string) => {
+      activeLevelIdRef.current = levelId;
+      setNewRecord(false);
+      SoundManager.unlock();
+      SoundManager.startMusic(levelId);
+      controllerRef.current?.setDoubleJumpUnlocked(
+        progress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
+      );
+      controllerRef.current?.startLevel(levelId);
+      setScreen("playing");
+    },
+    [progress],
+  );
   const pause = useCallback(() => {
     if (controllerRef.current?.pause()) {
       SoundManager.stopMusic();
