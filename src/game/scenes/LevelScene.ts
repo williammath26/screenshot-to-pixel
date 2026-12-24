@@ -6,7 +6,7 @@ import { Crystal } from "../entities/Crystal";
 import { Enemy } from "../entities/Enemy";
 import { Player } from "../entities/Player";
 import { Portal } from "../entities/Portal";
-import { getLevel, type LevelData } from "../levels";
+import { getLevel, normalizeReachablePlatforms, type LevelData } from "../levels";
 import { setupCollisions } from "../systems/CollisionSystem";
 import { Controls, type VirtualInput } from "../systems/Controls";
 import { LivesSystem } from "../systems/LivesSystem";
@@ -41,7 +41,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   init(data: { levelId?: string }): void {
-    this.level = getLevel(data.levelId);
+    this.level = normalizeReachablePlatforms(getLevel(data.levelId));
   }
 
   get isPlaying(): boolean {
