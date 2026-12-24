@@ -14,7 +14,14 @@ export interface LevelData {
   blocks: { x: number; y: number; w: number; h: number }[];
   crystals: { x: number; y: number }[];
   enemies: { kind: "slime" | "bat"; x: number; y: number; patrolFrom: number; patrolTo: number }[];
-  movingPlatforms?: { x: number; y: number; w: number; axis: "x" | "y"; distance: number; speed: number }[];
+  movingPlatforms?: {
+    x: number;
+    y: number;
+    w: number;
+    axis: "x" | "y";
+    distance: number;
+    speed: number;
+  }[];
   spikes?: { x: number; y: number; w: number }[];
   portal: { x: number };
 }

@@ -21,7 +21,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setDepth(5);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setSize(kind === "bat" ? 14 : 12, kind === "bat" ? 10 : 9)
+    body
+      .setSize(kind === "bat" ? 14 : 12, kind === "bat" ? 10 : 9)
       .setOffset(kind === "bat" ? 1 : 2, kind === "bat" ? 3 : 3);
     body.setVelocityX(-this.speed);
     if (kind === "slime") this.anims.play(ANIM.slimeWalk);
@@ -45,7 +46,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.anims.stop();
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
     this.scene.tweens.add({
-      targets: this, scaleY: 0.15, scaleX: 1.4, alpha: 0, duration: 260,
+      targets: this,
+      scaleY: 0.15,
+      scaleX: 1.4,
+      alpha: 0,
+      duration: 260,
       onComplete: () => this.destroy(),
     });
   }

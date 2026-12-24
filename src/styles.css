@@ -507,7 +507,6 @@
   }
 }
 
-
 /* World and level selection */
 .cq-selection {
   font-size: clamp(8px, 1.5vmin, 14px);
@@ -535,11 +534,15 @@
   color: var(--cq-cream);
   background: oklch(0.38 0.09 160);
   border: 0.22em solid var(--cq-ink);
-  box-shadow: inset 0 0 0 0.12em oklch(1 0 0 / 18%), 0 0.25em 0 var(--cq-ink);
+  box-shadow:
+    inset 0 0 0 0.12em oklch(1 0 0 / 18%),
+    0 0.25em 0 var(--cq-ink);
   font: inherit;
   text-align: center;
   cursor: pointer;
-  transition: transform 120ms ease, filter 120ms ease;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
 }
 .cq-world-card:hover:not(:disabled),
 .cq-level-card:hover:not(:disabled) {
@@ -594,12 +597,20 @@
   cursor: not-allowed;
 }
 @media (max-width: 620px) {
-  .cq-world-grid { grid-template-columns: 1fr; }
-  .cq-world-card { gap: 0.45em; padding: 0.8em; }
-  .cq-level-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cq-selection-panel { padding: 1.2em 0.9em; }
+  .cq-world-grid {
+    grid-template-columns: 1fr;
+  }
+  .cq-world-card {
+    gap: 0.45em;
+    padding: 0.8em;
+  }
+  .cq-level-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cq-selection-panel {
+    padding: 1.2em 0.9em;
+  }
 }
-
 
 .cq-keys dt {
   display: flex;

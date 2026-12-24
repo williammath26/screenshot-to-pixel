@@ -27,13 +27,16 @@ export function setupCollisions(
   handlers: CollisionHandlers,
 ): void {
   scene.physics.add.collider(player, solids);
-  scene.physics.add.overlap(player, crystals, (_player, crystal) => handlers.onCrystal(crystal as Crystal));
+  scene.physics.add.overlap(player, crystals, (_player, crystal) =>
+    handlers.onCrystal(crystal as Crystal),
+  );
   scene.physics.add.overlap(player, enemies, (_player, object) => {
     const enemy = object as Enemy;
     if (enemy.dead) return;
     const playerBody = player.arcadeBody;
     const enemyBody = enemy.body as Phaser.Physics.Arcade.Body;
-    if (playerBody.velocity.y > 0 && playerBody.bottom - enemyBody.top <= STOMP_TOLERANCE) handlers.onStomp(enemy);
+    if (playerBody.velocity.y > 0 && playerBody.bottom - enemyBody.top <= STOMP_TOLERANCE)
+      handlers.onStomp(enemy);
     else handlers.onEnemyHit(enemy);
   });
   if (hazards.length) scene.physics.add.overlap(player, hazards, () => handlers.onHazard?.());
