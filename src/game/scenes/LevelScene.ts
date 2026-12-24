@@ -33,6 +33,7 @@ export class LevelScene extends Phaser.Scene {
   private lives!: LivesSystem;
   private portal!: Portal;
   private movingPlatforms: MovingPlatformState[] = [];
+  private movingHazards: Phaser.GameObjects.Zone[] = [];
   private safePoint = { x: 0, y: 0 };
   private state: LevelState = "playing";
   private doubleJumpUnlocked = false;
@@ -60,6 +61,7 @@ export class LevelScene extends Phaser.Scene {
     this.score = new ScoreSystem(level.crystals.length);
     this.lives = new LivesSystem();
     this.movingPlatforms = [];
+    this.movingHazards = [];
 
     this.physics.world.setBounds(0, 0, worldWidth, GAME_HEIGHT);
     this.physics.world.setBoundsCollision(true, true, false, false);
@@ -199,6 +201,153 @@ export class LevelScene extends Phaser.Scene {
       this.time.delayedCall(vent.delayMs ?? 0, scheduleEruption);
     }
 
+    // Falling stalactites: a dust warning is followed by a short falling hitbox.
+    for (const definition of level.fallingStalactites ?? []) {
+      const x = definition.x * TILE + TILE / 2;
+      const startY = definition.y * TILE;
+      const endY = groundY - 10;
+      const rock = this.add.triangle(x, startY, 0, 0, 14, 0, 7, 18, 0x9aa4b5)
+        .setOrigin(0.5, 0)
+        .setDepth(5);
+      const zone = this.add.zone(x, startY + 9, 14, 18);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = false;
+      hazards.push(zone);
+      this.movingHazards.push(zone);
+      const drop = () => {
+        if (!this.sys.isActive() || this.state !== "playing") return;
+        rock.setFillStyle(0xffd166);
+        this.time.delayedCall(550, () => {
+          if (!this.sys.isActive() || this.state !== "playing") return;
+          rock.setFillStyle(0x9aa4b5);
+          body.enable = true;
+          this.tweens.add({
+            targets: [rock, zone],
+            y: endY,
+            duration: 420,
+            ease: "Quad.easeIn",
+            onUpdate: () => body.updateFromGameObject(),
+            onComplete: () => {
+              body.enable = false;
+              rock.setPosition(x, startY);
+              zone.setPosition(x, startY + 9);
+              this.time.delayedCall(1600, drop);
+            },
+          });
+        });
+      };
+      this.time.delayedCall(definition.delayMs ?? 0, drop);
+    }
+
+    // Rolling boulders patrol a short stretch of the cave floor.
+    for (const definition of level.rollingBoulders ?? []) {
+      const x = definition.x * TILE;
+      const y = definition.y * TILE;
+      const direction = definition.direction ?? 1;
+      const distance = TILE * 5 * direction;
+      const radius = 11;
+      const visual = this.add.circle(x, y, radius, 0x777b86).setStrokeStyle(3, 0x454957).setDepth(5);
+      const zone = this.add.zone(x, y, radius * 1.7, radius * 1.7);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = true;
+      hazards.push(zone);
+      this.movingHazards.push(zone);
+      this.tweens.add({
+        targets: [visual, zone],
+        x: x + distance,
+        duration: (Math.abs(distance) * 1000) / (definition.speed ?? 60),
+        yoyo: true,
+        repeat: -1,
+        ease: "Linear",
+        onUpdate: () => body.updateFromGameObject(),
+      });
+    }
+
+    // Forest thorn vines retract periodically, giving the player a clear crossing window.
+    for (const definition of level.thornVines ?? []) {
+      const x = definition.x * TILE;
+      const y = definition.y * TILE;
+      const width = definition.w * TILE;
+      const visual = this.add.rectangle(x + width / 2, y + 8, width, 16, 0x477b36)
+        .setStrokeStyle(2, 0x244d2b)
+        .setDepth(5);
+      const zone = this.add.zone(x + width / 2, y + 8, width, 16);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = false;
+      hazards.push(zone);
+      const cycle = () => {
+        if (!this.sys.isActive() || this.state !== "playing") return;
+        visual.setVisible(true);
+        body.enable = true;
+        this.time.delayedCall(1250, () => {
+          body.enable = false;
+          visual.setVisible(false);
+          this.time.delayedCall(1100, cycle);
+        });
+      };
+      this.time.delayedCall(definition.delayMs ?? 0, cycle);
+    }
+
+    // Carnivorous plants rise from the grass, bite, then retreat underground.
+    for (const definition of level.carnivorousPlants ?? []) {
+      const x = definition.x * TILE;
+      const y = groundY - 5;
+      const visual = this.add.rectangle(x, y + 22, 22, 34, 0x5b9a45)
+        .setStrokeStyle(2, 0x285b31)
+        .setDepth(5);
+      const zone = this.add.zone(x, y + 22, 22, 30);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = false;
+      hazards.push(zone);
+      this.movingHazards.push(zone);
+      visual.setVisible(false);
+      const cycle = () => {
+        if (!this.sys.isActive() || this.state !== "playing") return;
+        visual.setVisible(true);
+        visual.setY(y - 5);
+        zone.setPosition(x, y - 5);
+        body.enable = true;
+        body.updateFromGameObject();
+        this.time.delayedCall(900, () => {
+          body.enable = false;
+          visual.setVisible(false);
+          this.time.delayedCall(1700, cycle);
+        });
+      };
+      this.time.delayedCall(definition.delayMs ?? 0, cycle);
+    }
+
+    // Swinging forest logs sweep sideways across elevated paths.
+    for (const definition of level.swingingLogs ?? []) {
+      const x = definition.x * TILE;
+      const y = definition.y * TILE;
+      const visual = this.add.rectangle(x, y, TILE * 2.2, 10, 0x80512f)
+        .setStrokeStyle(2, 0x4e321f)
+        .setDepth(5);
+      const zone = this.add.zone(x, y, TILE * 2, 12);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = true;
+      hazards.push(zone);
+      this.movingHazards.push(zone);
+      this.time.delayedCall(definition.delayMs ?? 0, () => {
+        this.tweens.add({
+          targets: [visual, zone],
+          x: x + TILE * 2.5,
+          y: y + TILE * 0.6,
+          duration: 1100,
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+          onUpdate: () => body.updateFromGameObject(),
+        });
+      });
+    }
+
     this.portal = new Portal(this, level.portal.x * TILE, groundY);
     setupCollisions(
       this,
@@ -241,6 +390,10 @@ export class LevelScene extends Phaser.Scene {
   override update(time: number): void {
     this.background.update(this.cameras.main.scrollX, time);
     if (this.state !== "playing") return;
+
+    for (const hazard of this.movingHazards) {
+      (hazard.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
+    }
 
     for (const platform of this.movingPlatforms) {
       const dx = platform.sprite.x - platform.lastX;
