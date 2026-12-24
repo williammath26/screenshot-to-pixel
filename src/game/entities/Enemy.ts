@@ -6,6 +6,8 @@ export type EnemyKind = "slime" | "bat" | "zombie" | "beast";
 /** Reusable ground and flying enemies. Bats provide a stronger bounce. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   dead = false;
+  private health = 2;
+  private hitLocked = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -56,6 +58,19 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
     if (this.kind === "zombie") this.setAngle(Math.sin(time / 170) * 3);
     if (this.kind === "beast") this.setAngle(Math.sin(time / 95) * 2);
+  }
+
+  takeWeaponHit(direction: number): void {
+    if (this.dead || this.hitLocked) return;
+    this.health -= 1;
+    this.hitLocked = true;
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    body.setVelocity(direction * 105, -95);
+    this.setTint(0xffffff);
+    this.scene.time.delayedCall(120, () => this.clearTint());
+    this.scene.time.delayedCall(260, () => { this.hitLocked = false; });
+    this.scene.tweens.add({ targets: this, x: this.x + direction * 5, duration: 80, yoyo: true });
+    if (this.health <= 0) this.defeat();
   }
 
   defeat(): void {
