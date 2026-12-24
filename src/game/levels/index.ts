@@ -17,6 +17,7 @@ const levelNames = [
 
 function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   const seed = worldIndex * 17 + levelIndex * 11;
+  const darkForest = worldIndex === 0 && levelIndex === 0;
   const ground = [{ x: 0, w: 18 }];
   const platforms: LevelData["platforms"] = [];
   const blocks: LevelData["blocks"] = [];
@@ -35,7 +36,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     if (section % 2 === 0) {
       const enemyX = start + gap + 8;
       enemies.push({
-        kind: "slime",
+        kind: darkForest ? (section % 4 === 0 ? "zombie" : "beast") : "slime",
         x: enemyX,
         y: 14,
         patrolFrom: enemyX - 3,
@@ -48,7 +49,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   return {
     id,
     name: levelNames[worldIndex]![levelIndex]!,
-    theme: worldIndex === 0 ? "forest" : worldIndex === 1 ? "caves" : "ice",
+    theme: darkForest ? "darkForest" : worldIndex === 0 ? "forest" : worldIndex === 1 ? "caves" : "ice",
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
@@ -57,6 +58,13 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     blocks,
     crystals,
     enemies,
+    thornVines: darkForest
+      ? [
+          { x: 47, y: 12, w: 3, delayMs: 500 },
+          { x: 107, y: 12, w: 3, delayMs: 1500 },
+          { x: 167, y: 12, w: 3, delayMs: 2500 },
+        ]
+      : undefined,
     portal: { x: 194 },
   };
 }
