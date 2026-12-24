@@ -13,7 +13,7 @@ export class ParallaxBackground {
   constructor(
     scene: Phaser.Scene,
     groundY: number,
-    theme: "forest" | "darkForest" | "caves" | "ice" = "forest",
+    theme: "forest" | "darkForest" | "ruins" | "caves" | "ice" = "forest",
   ) {
     if (theme === "caves") {
       scene.add
@@ -26,6 +26,22 @@ export class ParallaxBackground {
       this.add(scene, "cave_mid_layer", groundY + 2, 118, 0.28, 0, -70, true);
       scene.add
         .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x111326)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(-50);
+      return;
+    }
+    if (theme === "ruins") {
+      scene.add
+        .image(0, 0, "ruins_backdrop")
+        .setOrigin(0)
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setScrollFactor(0)
+        .setDepth(-100);
+      this.add(scene, "ruins_far", groundY + 7, 132, 0.1, 0, -82, true);
+      this.add(scene, "ruins_mid", groundY + 2, 124, 0.26, 0, -72, true);
+      scene.add
+        .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x28291f)
         .setOrigin(0)
         .setScrollFactor(0)
         .setDepth(-50);

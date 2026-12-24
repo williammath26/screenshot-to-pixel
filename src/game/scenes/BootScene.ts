@@ -3,6 +3,7 @@ import { createGameTextures } from "../assets/textures";
 import { createForestArt } from "../assets/forestArt";
 import { createCaveArt } from "../assets/caveArt";
 import { createDarkForestArt } from "../assets/darkForestArt";
+import { createMossyRuinsArt } from "../assets/mossyRuinsArt";
 import { SCENES } from "../config";
 import { REGISTRY_KEYS, type GameBus } from "../core/events";
 
@@ -17,6 +18,7 @@ export class BootScene extends Phaser.Scene {
     createForestArt(this);
     createCaveArt(this);
     createDarkForestArt(this);
+    createMossyRuinsArt(this);
     this.scene.start(SCENES.menu);
     (this.registry.get(REGISTRY_KEYS.bus) as GameBus).emit("ready", null);
   }

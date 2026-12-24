@@ -5,7 +5,7 @@
 export interface LevelData {
   id: string;
   name: string;
-  theme?: "forest" | "darkForest" | "caves" | "ice";
+  theme?: "forest" | "darkForest" | "ruins" | "caves" | "ice";
   widthTiles: number;
   groundRow: number;
   spawn: { x: number };
