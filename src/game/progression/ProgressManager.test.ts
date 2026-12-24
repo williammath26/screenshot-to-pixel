@@ -41,6 +41,14 @@ describe("ProgressManager", () => {
     const { manager } = createManager();
     expect(manager.getProgress().unlockedLevels).toEqual(["enchanted-forest"]);
   });
+  it("unlocks and persists the double-jump upgrade after the first stage", () => {
+    const { manager, storage } = createManager();
+    expect(manager.hasUpgrade("double-jump")).toBe(false);
+    manager.completeLevel({ levelId: "enchanted-forest", score: 120, crystals: 8 });
+    expect(manager.hasUpgrade("double-jump")).toBe(true);
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.hasUpgrade("double-jump")).toBe(true);
+  });
   it("unlocks the cave only after completing the forest", () => {
     const { manager } = createManager();
     expect(manager.isLevelUnlocked("crystal-cave")).toBe(false);
