@@ -18,6 +18,7 @@ const levelNames = [
 function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   const seed = worldIndex * 17 + levelIndex * 11;
   const darkForest = worldIndex === 0 && levelIndex === 0;
+  const mossyRuins = worldIndex === 0 && levelIndex === 1;
   const ground = [{ x: 0, w: 18 }];
   const platforms: LevelData["platforms"] = [];
   const blocks: LevelData["blocks"] = [];
@@ -36,7 +37,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     if (section % 2 === 0) {
       const enemyX = start + gap + 8;
       enemies.push({
-        kind: darkForest ? (section % 4 === 0 ? "zombie" : "beast") : "slime",
+        kind: darkForest ? (section % 4 === 0 ? "zombie" : "beast") : mossyRuins ? (section % 4 === 0 ? "bat" : "slime") : "slime",
         x: enemyX,
         y: 14,
         patrolFrom: enemyX - 3,
@@ -51,7 +52,9 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     name: levelNames[worldIndex]![levelIndex]!,
     theme: darkForest
       ? "darkForest"
-      : worldIndex === 0
+      : mossyRuins
+        ? "ruins"
+        : worldIndex === 0
         ? "forest"
         : worldIndex === 1
           ? "caves"
