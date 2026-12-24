@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 
-/** A small monster that walks back and forth between two x positions. */
+/** Reusable ground slime or fixed-height flying bat patrol. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   dead = false;
 
@@ -12,17 +12,20 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private minX: number,
     private maxX: number,
     private speed = 28,
+    kind: "slime" | "bat" = "slime",
   ) {
-    super(scene, x, surfaceY, TEX.slimeA);
-    this.setOrigin(0.5, 1);
+    super(scene, x, surfaceY, kind === "bat" ? TEX.bat : TEX.slimeA);
+    this.setOrigin(0.5, kind === "bat" ? 0.5 : 1);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(5);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setSize(12, 9).setOffset(2, 3);
+    body
+      .setSize(kind === "bat" ? 14 : 12, kind === "bat" ? 10 : 9)
+      .setOffset(kind === "bat" ? 1 : 2, kind === "bat" ? 3 : 3);
     body.setVelocityX(-this.speed);
-    this.anims.play(ANIM.slimeWalk);
+    if (kind === "slime") this.anims.play(ANIM.slimeWalk);
   }
 
   override preUpdate(time: number, delta: number): void {
@@ -37,7 +40,6 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  /** Squashes the enemy flat and removes it. */
   defeat(): void {
     if (this.dead) return;
     this.dead = true;

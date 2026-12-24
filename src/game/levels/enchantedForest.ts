@@ -3,6 +3,7 @@ import type { LevelData } from "./types";
 export const enchantedForest: LevelData = {
   id: "enchanted-forest",
   name: "Floresta Encantada",
+  theme: "forest",
   widthTiles: 200,
   groundRow: 14,
   spawn: { x: 3 },

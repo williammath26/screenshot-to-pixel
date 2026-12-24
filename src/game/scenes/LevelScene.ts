@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { SoundManager } from "../audio/SoundManager";
 import { GAME_HEIGHT, SCENES, TILE } from "../config";
 import { REGISTRY_KEYS, type GameBus, type HudState } from "../core/events";
 import { Crystal } from "../entities/Crystal";
@@ -14,8 +15,14 @@ import { buildTerrain } from "../world/LevelBuilder";
 import { ParallaxBackground } from "../world/ParallaxBackground";
 
 type LevelState = "playing" | "finishing" | "over";
+interface MovingPlatformState {
+  sprite: Phaser.GameObjects.TileSprite;
+  body: Phaser.Physics.Arcade.Body;
+  lastX: number;
+  lastY: number;
+}
 
-/** Runs one level from its data: builds the world, then applies the game rules each frame. */
+/** Runs one data-driven level and wires reusable enemies, hazards and moving platforms. */
 export class LevelScene extends Phaser.Scene {
   player!: Player;
   private level!: LevelData;
@@ -25,6 +32,7 @@ export class LevelScene extends Phaser.Scene {
   private score!: ScoreSystem;
   private lives!: LivesSystem;
   private portal!: Portal;
+  private movingPlatforms: MovingPlatformState[] = [];
   private safePoint = { x: 0, y: 0 };
   private state: LevelState = "playing";
 
@@ -49,39 +57,101 @@ export class LevelScene extends Phaser.Scene {
     this.bus = this.registry.get(REGISTRY_KEYS.bus) as GameBus;
     this.score = new ScoreSystem(level.crystals.length);
     this.lives = new LivesSystem();
+    this.movingPlatforms = [];
 
     this.physics.world.setBounds(0, 0, worldWidth, GAME_HEIGHT);
     this.physics.world.setBoundsCollision(true, true, false, false);
 
-    this.background = new ParallaxBackground(this, groundY);
+    this.background = new ParallaxBackground(this, groundY, level.theme);
     const solids = buildTerrain(this, level);
-
     const crystals = level.crystals.map(
       (c, i) => new Crystal(this, c.x * TILE + TILE / 2, c.y * TILE + TILE / 2, i),
     );
     const enemies = level.enemies.map(
-      (e) =>
+      (enemy) =>
         new Enemy(
           this,
-          e.x * TILE + TILE / 2,
-          e.y * TILE,
-          e.patrolFrom * TILE + TILE / 2,
-          e.patrolTo * TILE - TILE / 2,
+          enemy.x * TILE + TILE / 2,
+          enemy.y * TILE,
+          enemy.patrolFrom * TILE + TILE / 2,
+          enemy.patrolTo * TILE - TILE / 2,
+          enemy.kind === "bat" ? 42 : 28,
+          enemy.kind,
         ),
     );
-    this.portal = new Portal(this, level.portal.x * TILE, groundY);
 
     const spawnX = level.spawn.x * TILE + TILE / 2;
     this.player = new Player(this, spawnX, groundY - 8);
     this.safePoint = { x: spawnX, y: groundY - 8 };
 
+    const movingBodies: Phaser.Physics.Arcade.Sprite[] = [];
+    for (const definition of level.movingPlatforms ?? []) {
+      const x = definition.x * TILE;
+      const y = definition.y * TILE;
+      const platform = this.add
+        .tileSprite(
+          x + (definition.w * TILE) / 2,
+          y + TILE / 2,
+          definition.w * TILE,
+          TILE,
+          "tile_stone",
+        )
+        .setDepth(2)
+        .setTint(0xaaa3c8);
+      this.physics.add.existing(platform);
+      const body = platform.body as Phaser.Physics.Arcade.Body;
+      body.setAllowGravity(false).setImmovable(true);
+      movingBodies.push(platform as unknown as Phaser.Physics.Arcade.Sprite);
+
+      const destination =
+        definition.axis === "x"
+          ? { x: platform.x + definition.distance * TILE }
+          : { y: platform.y - definition.distance * TILE };
+      this.tweens.add({
+        targets: platform,
+        ...destination,
+        duration: (definition.distance * TILE * 1000) / definition.speed,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+      this.movingPlatforms.push({ sprite: platform, body, lastX: platform.x, lastY: platform.y });
+    }
+
+    const hazards: Phaser.GameObjects.Zone[] = [];
+    for (const spike of level.spikes ?? []) {
+      const x = spike.x * TILE;
+      const y = spike.y * TILE;
+      const width = spike.w * TILE;
+      const graphic = this.add.graphics().setDepth(1);
+      graphic.fillStyle(0xd8e0ed, 1);
+      for (let index = 0; index < spike.w; index++) {
+        const left = x + index * TILE;
+        graphic.fillTriangle(left, y + TILE, left + TILE / 2, y - 7, left + TILE, y + TILE);
+      }
+      graphic.lineStyle(1, 0x596078, 1);
+      graphic.strokeRect(x, y + TILE - 2, width, 2);
+      const zone = this.add.zone(x + width / 2, y + TILE / 2 - 4, width, TILE + 8);
+      this.physics.add.existing(zone, true);
+      hazards.push(zone);
+    }
+
+    this.portal = new Portal(this, level.portal.x * TILE, groundY);
     setupCollisions(
       this,
-      { player: this.player, solids, crystals, enemies, portal: this.portal },
+      {
+        player: this.player,
+        solids: [...solids, ...movingBodies],
+        crystals,
+        enemies,
+        portal: this.portal,
+        hazards,
+      },
       {
         onCrystal: (crystal) => this.collect(crystal),
         onStomp: (enemy) => this.stomp(enemy),
         onEnemyHit: () => this.hurt(false),
+        onHazard: () => this.hurt(false),
         onPortal: () => this.finish(),
       },
     );
@@ -94,6 +164,7 @@ export class LevelScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      SoundManager.stopMusic();
     });
 
     const camera = this.cameras.main;
@@ -101,7 +172,6 @@ export class LevelScene extends Phaser.Scene {
     camera.setRoundPixels(true);
     camera.startFollow(this.player, true, 0.15, 0.15);
     camera.fadeIn(250);
-
     this.emitHud("hud");
   }
 
@@ -109,9 +179,27 @@ export class LevelScene extends Phaser.Scene {
     this.background.update(this.cameras.main.scrollX, time);
     if (this.state !== "playing") return;
 
+    for (const platform of this.movingPlatforms) {
+      const dx = platform.sprite.x - platform.lastX;
+      const dy = platform.sprite.y - platform.lastY;
+      const body = this.player.arcadeBody;
+      const platformLeft = platform.sprite.x - platform.sprite.displayWidth / 2;
+      const platformRight = platform.sprite.x + platform.sprite.displayWidth / 2;
+      const standingOnPlatform =
+        body.bottom >= platform.sprite.y - TILE / 2 - 3 &&
+        body.bottom <= platform.sprite.y + 4 &&
+        body.right > platformLeft &&
+        body.left < platformRight;
+      if (standingOnPlatform && this.player.onGround) {
+        this.player.setPosition(this.player.x + dx, this.player.y + dy);
+      }
+      platform.lastX = platform.sprite.x;
+      platform.lastY = platform.sprite.y;
+      platform.body.updateFromGameObject();
+    }
+
     const player = this.player;
     player.move(this.controls.read(), time);
-
     if (player.onGround && !player.invulnerable) {
       this.safePoint = { x: player.x, y: player.y };
     }
@@ -128,13 +216,16 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private emitHud(event: "hud" | "gameover" | "complete"): void {
-    this.bus.emit(event, this.snapshot());
+    const state = this.snapshot();
+    if (event === "complete") this.bus.emit("complete", { ...state, levelId: this.level.id });
+    else this.bus.emit(event, state);
   }
 
   private collect(crystal: Crystal): void {
     if (crystal.collected || this.state === "over") return;
     crystal.collect();
     this.score.collectCrystal();
+    SoundManager.play("crystal");
     this.emitHud("hud");
   }
 
@@ -143,21 +234,24 @@ export class LevelScene extends Phaser.Scene {
     enemy.defeat();
     this.player.bounce();
     this.score.defeatEnemy();
+    SoundManager.play("enemy");
     this.emitHud("hud");
   }
 
-  /** Costs one life. Falls always count; enemy touches are ignored while blinking. */
   private hurt(fell: boolean): void {
     if (this.state !== "playing") return;
     if (!fell && this.player.invulnerable) return;
 
     this.lives.lose();
+    SoundManager.play("damage");
     this.emitHud("hud");
     this.cameras.main.shake(160, 0.008);
 
     if (this.lives.isDead) {
       this.state = "over";
       this.player.freeze();
+      SoundManager.play("gameover");
+      SoundManager.stopMusic();
       this.tweens.add({
         targets: this.player,
         y: this.player.y - 28,
@@ -176,6 +270,8 @@ export class LevelScene extends Phaser.Scene {
     if (this.state !== "playing") return;
     this.state = "finishing";
     this.player.freeze();
+    SoundManager.play("complete");
+    SoundManager.stopMusic();
     this.cameras.main.flash(300, 207, 139, 255);
     this.tweens.add({
       targets: this.player,
@@ -186,7 +282,14 @@ export class LevelScene extends Phaser.Scene {
       duration: 900,
       ease: "Quad.easeIn",
     });
-    this.tweens.add({ targets: this.portal, scaleX: 1.15, scaleY: 1.15, duration: 300, yoyo: true, repeat: 1 });
+    this.tweens.add({
+      targets: this.portal,
+      scaleX: 1.15,
+      scaleY: 1.15,
+      duration: 300,
+      yoyo: true,
+      repeat: 1,
+    });
     this.time.delayedCall(1100, () => this.emitHud("complete"));
   }
 }

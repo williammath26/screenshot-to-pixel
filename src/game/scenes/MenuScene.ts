@@ -20,12 +20,21 @@ export class MenuScene extends Phaser.Scene {
     this.scroll = 0;
     this.background = new ParallaxBackground(this, GROUND_Y);
     this.ground = [
-      this.add.tileSprite(0, GROUND_Y + TILE, GAME_WIDTH, GAME_HEIGHT - GROUND_Y, TEX.dirt).setOrigin(0),
+      this.add
+        .tileSprite(0, GROUND_Y + TILE, GAME_WIDTH, GAME_HEIGHT - GROUND_Y, TEX.dirt)
+        .setOrigin(0),
       this.add.tileSprite(0, GROUND_Y, GAME_WIDTH, TILE, TEX.grass).setOrigin(0),
     ];
     this.add.sprite(96, GROUND_Y - 8, TEX.heroIdle).play(ANIM.heroRun);
     const crystal = this.add.image(GAME_WIDTH - 96, GROUND_Y - 40, TEX.crystal);
-    this.tweens.add({ targets: crystal, y: crystal.y - 6, duration: 800, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.tweens.add({
+      targets: crystal,
+      y: crystal.y - 6,
+      duration: 800,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
   }
 
   override update(_time: number, delta: number): void {

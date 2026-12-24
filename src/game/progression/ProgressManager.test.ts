@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { ProgressManager } from "./ProgressManager";
+import { SaveSystem, type KeyValueStorage } from "./SaveSystem";
+import { PROGRESS_STORAGE_KEY } from "./types";
+import { WORLDS } from "./worlds";
+import { LEVELS } from "../levels";
+
+class MemoryStorage implements KeyValueStorage {
+  private values = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.values.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.values.set(key, value);
+  }
+  removeItem(key: string): void {
+    this.values.delete(key);
+  }
+}
+function createManager(storage = new MemoryStorage()) {
+  return { manager: new ProgressManager(new SaveSystem(storage)), storage };
+}
+
+describe("ProgressManager", () => {
+  it("registers the two new stages and keeps the planned future levels", () => {
+    expect(LEVELS["enchanted-forest"]?.name).toBe("Floresta Encantada");
+    expect(LEVELS["crystal-cave"]?.name).toBe("Caverna dos Cristais");
+    expect(LEVELS["crystal-cave"]?.enemies).toHaveLength(5);
+    expect(WORLDS[0]!.levelIds.slice(0, 2)).toEqual(["enchanted-forest", "crystal-cave"]);
+  });
+  it("includes five cave enemies, bats, spikes and moving platforms", () => {
+    const cave = LEVELS["crystal-cave"]!;
+    expect(cave.widthTiles).toBeGreaterThan(LEVELS["enchanted-forest"]!.widthTiles);
+    expect(cave.enemies).toHaveLength(5);
+    expect(cave.enemies.filter((enemy) => enemy.kind === "bat")).toHaveLength(2);
+    expect(cave.spikes?.length).toBeGreaterThan(0);
+    expect(cave.movingPlatforms?.length).toBeGreaterThan(0);
+  });
+
+  it("unlocks only the first level on a new save", () => {
+    const { manager } = createManager();
+    expect(manager.getProgress().unlockedLevels).toEqual(["enchanted-forest"]);
+  });
+  it("unlocks the cave only after completing the forest", () => {
+    const { manager } = createManager();
+    expect(manager.isLevelUnlocked("crystal-cave")).toBe(false);
+    manager.completeLevel({ levelId: "enchanted-forest", score: 120, crystals: 8 });
+    expect(manager.isLevelUnlocked("crystal-cave")).toBe(true);
+  });
+  it("unlocks the next planned stage after completing the cave", () => {
+    const { manager } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 120, crystals: 8 });
+    manager.completeLevel({ levelId: "crystal-cave", score: 300, crystals: 20 });
+    expect(manager.isLevelUnlocked("forest-canopy")).toBe(true);
+  });
+  it("keeps the best score and crystal record", () => {
+    const { manager } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 500, crystals: 12 });
+    const progress = manager.completeLevel({
+      levelId: "enchanted-forest",
+      score: 100,
+      crystals: 2,
+    });
+    expect(progress.bestScores["enchanted-forest"]).toBe(500);
+    expect(progress.crystalsByLevel["enchanted-forest"]).toBe(12);
+  });
+  it("persists progress and restores it in a new manager", () => {
+    const { manager, storage } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 250, crystals: 9 });
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.isLevelUnlocked("crystal-cave")).toBe(true);
+    expect(restored.getProgress().bestScores["enchanted-forest"]).toBe(250);
+  });
+  it("persists cave completion, score and crystal record after a reload", () => {
+    const { manager, storage } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 180, crystals: 10 });
+    manager.completeLevel({ levelId: "crystal-cave", score: 420, crystals: 21 });
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().completedLevels).toContain("crystal-cave");
+    expect(restored.isLevelUnlocked("forest-canopy")).toBe(true);
+    expect(restored.getProgress().bestScores["crystal-cave"]).toBe(420);
+    expect(restored.getProgress().crystalsByLevel["crystal-cave"]).toBe(21);
+  });
+
+  it("clears saved progress and returns to the first stage", () => {
+    const { manager } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 300, crystals: 15 });
+    const reset = manager.reset();
+    expect(reset.unlockedLevels).toEqual(["enchanted-forest"]);
+    expect(reset.completedLevels).toEqual([]);
+    expect(reset.bestScores).toEqual({});
+    expect(reset.crystalsByLevel).toEqual({});
+  });
+
+  it("recovers from invalid JSON by starting a fresh save", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(PROGRESS_STORAGE_KEY, "{invalid");
+    const manager = new ProgressManager(new SaveSystem(storage));
+    expect(manager.isLevelUnlocked("enchanted-forest")).toBe(true);
+    expect(manager.getProgress().version).toBe(1);
+  });
+  it("does not unlock an unregistered level", () => {
+    const { manager } = createManager();
+    const progress = manager.completeLevel({ levelId: "missing-level", score: 999, crystals: 99 });
+    expect(progress.completedLevels).toHaveLength(0);
+  });
+});

@@ -3,6 +3,15 @@ import { START_LIVES } from "@/game/config";
 import type { HudState } from "@/game/core/events";
 import type { GameController } from "@/game/GameController";
 import type { VirtualInput } from "@/game/systems/Controls";
+import { ProgressManager } from "@/game/progression/ProgressManager";
+import {
+  SaveSystem,
+  type KeyValueStorage,
+  createInitialProgress,
+} from "@/game/progression/SaveSystem";
+import { getNextLevelId, WORLDS } from "@/game/progression/worlds";
+import type { GameProgress } from "@/game/progression/types";
+import { SoundManager } from "@/game/audio/SoundManager";
 import { Hud } from "./Hud";
 import {
   AboutPanel,
@@ -11,22 +20,33 @@ import {
   LevelCompleteScreen,
   MainMenu,
   PauseScreen,
+  LevelSelectScreen,
 } from "./Screens";
 import { TouchControls } from "./TouchControls";
 
-type Screen = "loading" | "menu" | "playing" | "paused" | "gameover" | "complete";
+type Screen =
+  "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
 type Panel = "controls" | "about" | null;
-
 const EMPTY_HUD: HudState = { lives: START_LIVES, score: 0, crystals: 0, totalCrystals: 0 };
+const FIRST_WORLD = WORLDS[0]!;
+const FIRST_LEVEL_ID = FIRST_WORLD.levelIds[0]!;
 
 export function CrystalQuest() {
   const hostRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<GameController | null>(null);
+  const progressManagerRef = useRef<ProgressManager | null>(null);
+  const activeLevelIdRef = useRef(FIRST_LEVEL_ID);
   const [screen, setScreen] = useState<Screen>("loading");
   const [panel, setPanel] = useState<Panel>(null);
   const [hud, setHud] = useState<HudState>(EMPTY_HUD);
+  const [progress, setProgress] = useState<GameProgress>(() =>
+    createInitialProgress(FIRST_LEVEL_ID, FIRST_WORLD.id),
+  );
+  const [selectedWorld] = useState(FIRST_WORLD);
+  const [nextLevelId, setNextLevelId] = useState<string | null>(null);
+  const [newRecord, setNewRecord] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => SoundManager.isEnabled());
 
-  // The game engine only works in the browser, so it is loaded after the page mounts.
   useEffect(() => {
     let cancelled = false;
     let controller: GameController | undefined;
@@ -43,37 +63,108 @@ export function CrystalQuest() {
       });
       controller.bus.on("complete", (state) => {
         setHud(state);
+        setNextLevelId(state.levelId ? (getNextLevelId(state.levelId) ?? null) : null);
+        if (state.levelId && progressManagerRef.current) {
+          try {
+            const previousBest =
+              progressManagerRef.current.getProgress().bestScores[state.levelId] ?? 0;
+            setNewRecord(state.score > previousBest);
+            setProgress(
+              progressManagerRef.current.completeLevel({
+                levelId: state.levelId,
+                score: state.score,
+                crystals: state.crystals,
+              }),
+            );
+          } catch {
+            /* Storage restrictions must not interrupt the result screen. */
+          }
+        }
         setScreen("complete");
       });
     });
     return () => {
       cancelled = true;
+      SoundManager.stopMusic();
       controller?.destroy();
       controllerRef.current = null;
     };
   }, []);
 
-  const play = useCallback(() => {
-    controllerRef.current?.startLevel();
+  useEffect(() => {
+    const memory = new Map<string, string>();
+    const fallbackStorage: KeyValueStorage = {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => {
+        memory.set(key, value);
+      },
+      removeItem: (key) => {
+        memory.delete(key);
+      },
+    };
+    let manager: ProgressManager;
+    try {
+      manager = new ProgressManager(new SaveSystem(window.localStorage));
+    } catch {
+      manager = new ProgressManager(new SaveSystem(fallbackStorage));
+    }
+    progressManagerRef.current = manager;
+    setProgress(manager.getProgress());
+  }, []);
+
+  const startCurrentLevel = useCallback(() => {
+    setNewRecord(false);
+    SoundManager.unlock();
+    SoundManager.startMusic(activeLevelIdRef.current);
+    controllerRef.current?.startLevel(activeLevelIdRef.current);
     setScreen("playing");
   }, []);
-
-  const pause = useCallback(() => {
-    if (controllerRef.current?.pause()) setScreen("paused");
+  const chooseLevel = useCallback((levelId: string) => {
+    activeLevelIdRef.current = levelId;
+    setNewRecord(false);
+    SoundManager.unlock();
+    SoundManager.startMusic(levelId);
+    controllerRef.current?.startLevel(levelId);
+    setScreen("playing");
   }, []);
-
+  const pause = useCallback(() => {
+    if (controllerRef.current?.pause()) {
+      SoundManager.stopMusic();
+      setScreen("paused");
+    }
+  }, []);
   const resume = useCallback(() => {
+    SoundManager.unlock();
+    SoundManager.startMusic(activeLevelIdRef.current);
     controllerRef.current?.resume();
     setScreen("playing");
   }, []);
-
   const backToMenu = useCallback(() => {
+    SoundManager.stopMusic();
     controllerRef.current?.goToMenu();
     setScreen("menu");
   }, []);
-
   const pressButton = useCallback((button: keyof VirtualInput, down: boolean) => {
     controllerRef.current?.setButton(button, down);
+  }, []);
+  const toggleSound = useCallback(() => {
+    if (!soundEnabled) SoundManager.unlock();
+    const enabled = SoundManager.toggle();
+    setSoundEnabled(enabled);
+    if (enabled && screen === "playing") SoundManager.startMusic(activeLevelIdRef.current);
+  }, [screen, soundEnabled]);
+  const clearProgress = useCallback(() => {
+    if (
+      !window.confirm("Tem certeza? Todo o progresso, recordes e cristais salvos serão apagados.")
+    )
+      return;
+    const next = progressManagerRef.current?.reset();
+    if (next) setProgress(next);
+    activeLevelIdRef.current = FIRST_LEVEL_ID;
+    setNewRecord(false);
+    setNextLevelId(null);
+    setPanel(null);
+    setScreen("menu");
   }, []);
 
   useEffect(() => {
@@ -86,8 +177,6 @@ export function CrystalQuest() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [panel, screen, pause, resume]);
-
-  // Pause automatically when the player switches to another tab or app.
   useEffect(() => {
     if (screen !== "playing") return;
     const onHide = () => {
@@ -97,15 +186,14 @@ export function CrystalQuest() {
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [screen, pause]);
 
-  const inLevel = screen !== "loading" && screen !== "menu";
-
+  const inLevel =
+    screen === "playing" || screen === "paused" || screen === "gameover" || screen === "complete";
   return (
     <main className="cq-root">
       <div className="cq-stage">
         <div ref={hostRef} className="cq-canvas" />
         {inLevel && <Hud hud={hud} onPause={pause} />}
       </div>
-
       {screen === "loading" && (
         <div className="cq-overlay">
           <p className="cq-text">CARREGANDO...</p>
@@ -113,18 +201,48 @@ export function CrystalQuest() {
       )}
       {screen === "menu" && panel === null && (
         <MainMenu
-          onPlay={play}
+          onPlay={() => setScreen("levels")}
           onControls={() => setPanel("controls")}
           onAbout={() => setPanel("about")}
+          soundEnabled={soundEnabled}
+          onToggleSound={toggleSound}
         />
       )}
-      {screen === "menu" && panel === "controls" && <ControlsPanel onClose={() => setPanel(null)} />}
-      {screen === "menu" && panel === "about" && <AboutPanel onClose={() => setPanel(null)} />}
+      {screen === "levels" && (
+        <LevelSelectScreen
+          world={selectedWorld}
+          progress={progress}
+          onSelect={chooseLevel}
+          onBack={() => setScreen("menu")}
+        />
+      )}
+      {screen === "menu" && panel === "controls" && (
+        <ControlsPanel onClose={() => setPanel(null)} />
+      )}
+      {screen === "menu" && panel === "about" && (
+        <AboutPanel onClose={() => setPanel(null)} onClearProgress={clearProgress} />
+      )}
       {screen === "playing" && <TouchControls onButton={pressButton} />}
-      {screen === "paused" && <PauseScreen onResume={resume} onRestart={play} onMenu={backToMenu} />}
-      {screen === "gameover" && <GameOverScreen hud={hud} onRetry={play} onMenu={backToMenu} />}
+      {screen === "paused" && (
+        <PauseScreen
+          onResume={resume}
+          onRestart={startCurrentLevel}
+          onMenu={backToMenu}
+          soundEnabled={soundEnabled}
+          onToggleSound={toggleSound}
+        />
+      )}
+      {screen === "gameover" && (
+        <GameOverScreen hud={hud} onRetry={startCurrentLevel} onMenu={backToMenu} />
+      )}
       {screen === "complete" && (
-        <LevelCompleteScreen hud={hud} onReplay={play} onMenu={backToMenu} />
+        <LevelCompleteScreen
+          hud={hud}
+          onReplay={startCurrentLevel}
+          onMenu={backToMenu}
+          newRecord={newRecord}
+          {...(nextLevelId ? { onNextLevel: () => chooseLevel(nextLevelId) } : {})}
+        />
       )}
     </main>
   );
