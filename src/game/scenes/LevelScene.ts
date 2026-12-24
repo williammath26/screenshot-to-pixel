@@ -167,8 +167,22 @@ export class LevelScene extends Phaser.Scene {
           graphics.fillStyle(0xb51f16, 1);
           graphics.fillRect(centerX - width * 0.32, topY + 12, width * 0.64, height - 12);
           graphics.fillStyle(0xff5a18, 1);
-          graphics.fillTriangle(centerX - width * 0.32, groundY, centerX - 3, topY, centerX + 2, groundY);
-          graphics.fillTriangle(centerX + 2, groundY, centerX + 5, topY + 8, centerX + width * 0.32, groundY);
+          graphics.fillTriangle(
+            centerX - width * 0.32,
+            groundY,
+            centerX - 3,
+            topY,
+            centerX + 2,
+            groundY,
+          );
+          graphics.fillTriangle(
+            centerX + 2,
+            groundY,
+            centerX + 5,
+            topY + 8,
+            centerX + width * 0.32,
+            groundY,
+          );
           graphics.fillStyle(0xffd34e, 1);
           graphics.fillRect(centerX - 5, topY + 10, 10, height - 10);
           body.enable = true;
