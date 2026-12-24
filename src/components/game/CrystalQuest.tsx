@@ -151,8 +151,7 @@ export function CrystalQuest() {
     if (!soundEnabled) SoundManager.unlock();
     const enabled = SoundManager.toggle();
     setSoundEnabled(enabled);
-    if (enabled && (screen === "playing" || screen === "paused"))
-      SoundManager.startMusic(activeLevelIdRef.current);
+    if (enabled && screen === "playing") SoundManager.startMusic(activeLevelIdRef.current);
   }, [screen, soundEnabled]);
   const clearProgress = useCallback(() => {
     if (

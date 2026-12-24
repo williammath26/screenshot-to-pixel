@@ -28,6 +28,15 @@ describe("ProgressManager", () => {
     expect(LEVELS["crystal-cave"]?.enemies).toHaveLength(5);
     expect(WORLDS[0]!.levelIds.slice(0, 2)).toEqual(["enchanted-forest", "crystal-cave"]);
   });
+  it("includes five cave enemies, bats, spikes and moving platforms", () => {
+    const cave = LEVELS["crystal-cave"]!;
+    expect(cave.widthTiles).toBeGreaterThan(LEVELS["enchanted-forest"]!.widthTiles);
+    expect(cave.enemies).toHaveLength(5);
+    expect(cave.enemies.filter((enemy) => enemy.kind === "bat")).toHaveLength(2);
+    expect(cave.spikes?.length).toBeGreaterThan(0);
+    expect(cave.movingPlatforms?.length).toBeGreaterThan(0);
+  });
+
   it("unlocks only the first level on a new save", () => {
     const { manager } = createManager();
     expect(manager.getProgress().unlockedLevels).toEqual(["enchanted-forest"]);
@@ -62,6 +71,27 @@ describe("ProgressManager", () => {
     expect(restored.isLevelUnlocked("crystal-cave")).toBe(true);
     expect(restored.getProgress().bestScores["enchanted-forest"]).toBe(250);
   });
+  it("persists cave completion, score and crystal record after a reload", () => {
+    const { manager, storage } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 180, crystals: 10 });
+    manager.completeLevel({ levelId: "crystal-cave", score: 420, crystals: 21 });
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().completedLevels).toContain("crystal-cave");
+    expect(restored.isLevelUnlocked("forest-canopy")).toBe(true);
+    expect(restored.getProgress().bestScores["crystal-cave"]).toBe(420);
+    expect(restored.getProgress().crystalsByLevel["crystal-cave"]).toBe(21);
+  });
+
+  it("clears saved progress and returns to the first stage", () => {
+    const { manager } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 300, crystals: 15 });
+    const reset = manager.reset();
+    expect(reset.unlockedLevels).toEqual(["enchanted-forest"]);
+    expect(reset.completedLevels).toEqual([]);
+    expect(reset.bestScores).toEqual({});
+    expect(reset.crystalsByLevel).toEqual({});
+  });
+
   it("recovers from invalid JSON by starting a fresh save", () => {
     const storage = new MemoryStorage();
     storage.setItem(PROGRESS_STORAGE_KEY, "{invalid");
