@@ -17,9 +17,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     readonly kind: EnemyKind = "slime",
   ) {
     const texture =
-      kind === "bat" ? TEX.bat :
-      kind === "zombie" ? "dark_zombie" :
-      kind === "beast" ? "dark_beast" : TEX.slimeA;
+      kind === "bat"
+        ? TEX.bat
+        : kind === "zombie"
+          ? "dark_zombie"
+          : kind === "beast"
+            ? "dark_beast"
+            : TEX.slimeA;
     super(scene, x, surfaceY, texture);
     this.setOrigin(0.5, kind === "bat" ? 0.5 : 1);
     scene.add.existing(this);
@@ -28,9 +32,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     const size =
-      kind === "bat" ? [14, 10, 1, 3] :
-      kind === "zombie" ? [15, 24, 4, 3] :
-      kind === "beast" ? [24, 15, 3, 4] : [12, 9, 2, 3];
+      kind === "bat"
+        ? [14, 10, 1, 3]
+        : kind === "zombie"
+          ? [15, 24, 4, 3]
+          : kind === "beast"
+            ? [24, 15, 3, 4]
+            : [12, 9, 2, 3];
     body.setSize(size[0], size[1]).setOffset(size[2], size[3]);
     body.setVelocityX(-this.speed);
     if (kind === "slime") this.anims.play(ANIM.slimeWalk);

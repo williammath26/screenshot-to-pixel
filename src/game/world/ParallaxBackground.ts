@@ -10,7 +10,11 @@ interface Layer {
 
 export class ParallaxBackground {
   private layers: Layer[] = [];
-  constructor(scene: Phaser.Scene, groundY: number, theme: "forest" | "darkForest" | "caves" | "ice" = "forest") {
+  constructor(
+    scene: Phaser.Scene,
+    groundY: number,
+    theme: "forest" | "darkForest" | "caves" | "ice" = "forest",
+  ) {
     if (theme === "caves") {
       scene.add
         .image(0, 0, "cave_backdrop")

@@ -79,7 +79,13 @@ export class LevelScene extends Phaser.Scene {
           enemy.y * TILE,
           enemy.patrolFrom * TILE + TILE / 2,
           enemy.patrolTo * TILE - TILE / 2,
-          enemy.kind === "bat" ? 42 : enemy.kind === "beast" ? 40 : enemy.kind === "zombie" ? 20 : 28,
+          enemy.kind === "bat"
+            ? 42
+            : enemy.kind === "beast"
+              ? 40
+              : enemy.kind === "zombie"
+                ? 20
+                : 28,
           enemy.kind,
         ),
     );
