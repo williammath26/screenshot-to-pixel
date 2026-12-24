@@ -19,7 +19,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
     const w = segment.w * TILE;
     const depthBelow = GAME_HEIGHT - level.groundRow * TILE;
     scene.add
-      .tileSprite(x, level.groundRow * TILE + TILE, w, depthBelow, cave ? TEX.stone : TEX.dirt)
+      .tileSprite(x, level.groundRow * TILE + TILE, w, depthBelow, cave ? "cave_stone_fill" : TEX.dirt)
       .setOrigin(0)
       .setDepth(-10)
       .setTint(tint);
@@ -29,7 +29,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         level.groundRow * TILE,
         w,
         TILE,
-        cave ? TEX.stone : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
+        cave ? "cave_ground_top" : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -53,7 +53,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         p.y * TILE,
         p.w * TILE,
         TILE,
-        cave ? TEX.stone : level.theme === "forest" ? "forest_platform" : TEX.platform,
+        cave ? "cave_platform" : level.theme === "forest" ? "forest_platform" : TEX.platform,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -62,7 +62,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   }
   for (const b of level.blocks) {
     scene.add
-      .tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, TEX.stone)
+      .tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, cave ? "cave_stone_fill" : TEX.stone)
       .setOrigin(0)
       .setDepth(-4)
       .setTint(tint);
