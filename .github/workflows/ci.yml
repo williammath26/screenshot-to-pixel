@@ -32,10 +32,13 @@ jobs:
             src/components/game/CrystalQuest.tsx \
             src/components/game/PixelArt.tsx \
             src/components/game/Screens.tsx \
+            src/components/game/TouchControls.tsx \
             src/game/audio/SoundManager.ts \
             src/game/assets/textures.ts \
+            src/game/assets/moonlitArt.ts \
             src/game/entities/Enemy.ts \
             src/game/entities/Player.ts \
+            src/game/GameController.ts \
             src/game/levels/crystalCave.ts \
             src/game/levels/index.ts \
             src/game/levels/types.ts \
@@ -44,6 +47,8 @@ jobs:
             src/game/progression/SaveSystem.ts \
             src/game/progression/worlds.ts \
             src/game/scenes/LevelScene.ts \
+            src/game/scenes/BootScene.ts \
+            src/game/systems/Controls.ts \
             src/game/scenes/MenuScene.ts \
             src/game/systems/CollisionSystem.ts \
             src/game/world/LevelBuilder.ts \
