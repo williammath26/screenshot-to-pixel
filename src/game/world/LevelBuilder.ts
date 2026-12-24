@@ -12,21 +12,21 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   const tint = ruins
     ? 0xb2aa82
     : cave
-    ? 0xaaa3c8
-    : darkForest
-      ? 0x9a9a7a
-      : level.theme === "ice"
-        ? 0xa8dff5
-        : 0xffffff;
+      ? 0xaaa3c8
+      : darkForest
+        ? 0x9a9a7a
+        : level.theme === "ice"
+          ? 0xa8dff5
+          : 0xffffff;
   const groundTint = ruins
     ? 0xc0b58a
     : cave
-    ? 0xaaa3c8
-    : darkForest
-      ? 0x9a9a78
-      : level.theme === "ice"
-        ? 0xb4eaff
-        : 0xffffff;
+      ? 0xaaa3c8
+      : darkForest
+        ? 0x9a9a78
+        : level.theme === "ice"
+          ? 0xb4eaff
+          : 0xffffff;
   const solid = (x: number, y: number, w: number, h: number) => {
     const zone = scene.add.zone(x + w / 2, y + h / 2, w, h);
     scene.physics.add.existing(zone, true);
@@ -58,10 +58,10 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
           : ruins
             ? "ruins_ground_top"
             : darkForest
-            ? "dark_forest_ground"
-            : level.theme === "forest"
-              ? "forest_ground_top"
-              : TEX.grass,
+              ? "dark_forest_ground"
+              : level.theme === "forest"
+                ? "forest_ground_top"
+                : TEX.grass,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -75,7 +75,10 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
     }
     if (ruins && segment.w > 5) {
       for (let tile = segment.x + 3; tile < segment.x + segment.w - 2; tile += 7) {
-        scene.add.image(tile * TILE + 8, level.groundRow * TILE + 1, "ruins_moss").setOrigin(0.5, 1).setDepth(-5);
+        scene.add
+          .image(tile * TILE + 8, level.groundRow * TILE + 1, "ruins_moss")
+          .setOrigin(0.5, 1)
+          .setDepth(-5);
       }
     }
     if (!cave && !ruins) {
@@ -105,10 +108,10 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
           : ruins
             ? "ruins_platform"
             : darkForest
-            ? "dark_forest_platform"
-            : level.theme === "forest"
-              ? "forest_platform"
-              : TEX.platform,
+              ? "dark_forest_platform"
+              : level.theme === "forest"
+                ? "forest_platform"
+                : TEX.platform,
       )
       .setOrigin(0)
       .setDepth(-10)

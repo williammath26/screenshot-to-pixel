@@ -37,7 +37,15 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     if (section % 2 === 0) {
       const enemyX = start + gap + 8;
       enemies.push({
-        kind: darkForest ? (section % 4 === 0 ? "zombie" : "beast") : mossyRuins ? (section % 4 === 0 ? "bat" : "slime") : "slime",
+        kind: darkForest
+          ? section % 4 === 0
+            ? "zombie"
+            : "beast"
+          : mossyRuins
+            ? section % 4 === 0
+              ? "bat"
+              : "slime"
+            : "slime",
         x: enemyX,
         y: 14,
         patrolFrom: enemyX - 3,
@@ -55,10 +63,10 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
       : mossyRuins
         ? "ruins"
         : worldIndex === 0
-        ? "forest"
-        : worldIndex === 1
-          ? "caves"
-          : "ice",
+          ? "forest"
+          : worldIndex === 1
+            ? "caves"
+            : "ice",
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
