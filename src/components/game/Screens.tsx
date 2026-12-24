@@ -103,12 +103,20 @@ export function ControlsPanel({ onClose }: { onClose: () => void }) {
         </dt>
         <dd>Pular (após o upgrade, pressione novamente no ar para o salto duplo)</dd>
         <dt>
+          <kbd>J</kbd>
+        </dt>
+        <dd>Atacar com a arma equipada (na quinta fase)</dd>
+        <dt>
+          <kbd>1</kbd> <kbd>2</kbd>
+        </dt>
+        <dd>Escolher espada ou arco no baú</dd>
+        <dt>
           <kbd>ESC</kbd>
         </dt>
         <dd>Pausar</dd>
       </dl>
       <p className="cq-text">
-        No celular, use os botões na tela para andar e pular. Após desbloquear o upgrade, toque em
+        No celular, use os botões na tela para andar e pular. Na quinta fase, escolha espada ou arco no baú e use o botão de ataque. Após desbloquear o upgrade, toque em
         pular novamente no ar.
       </p>
       <div className="cq-buttons">
