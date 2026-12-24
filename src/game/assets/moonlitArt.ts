@@ -57,7 +57,7 @@ function makeBackdrop(scene: Phaser.Scene) {
       [235, 74, 29],
       [253, 102, 22],
       [188, 111, 19],
-    ] as number[][]) {
+    ] as [number, number, number][]) {
       ctx.fillStyle = "#284638";
       ctx.beginPath();
       ctx.arc(x, y, rad, 0, Math.PI * 2);
