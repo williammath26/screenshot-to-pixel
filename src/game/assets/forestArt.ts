@@ -30,6 +30,33 @@ function canopy(ctx: Context, x: number, y: number, radius: number, base: string
 }
 
 function drawForestLayers(scene: Phaser.Scene): void {
+  makeTexture(scene, "forest_ground_top", TILE, TILE, (ctx) => {
+    for (let y = 0; y < TILE; y++) {
+      for (let x = 0; x < TILE; x++) {
+        const n = (x * 13 + y * 7 + (x * y) % 11) % 9;
+        const color = y < 3
+          ? (n < 2 ? "#9bd66a" : n < 5 ? "#5fae49" : "#3d873d")
+          : y < 6 ? (n < 3 ? "#3d873d" : "#815438")
+          : n < 2 ? "#b17b4c" : n < 5 ? "#895b37" : "#70472f";
+        pixel(ctx, x, y, color);
+      }
+    }
+    for (let x = 1; x < TILE; x += 5) {
+      pixel(ctx, x, 0, "#c2ed83", 1, 2);
+      pixel(ctx, x + 1, 2, "#2f7437", 1, 2);
+    }
+  });
+  makeTexture(scene, "forest_platform", TILE, TILE, (ctx) => {
+    pixel(ctx, 0, 1, "#244c2e", TILE, 3);
+    pixel(ctx, 0, 4, "#5d9c48", TILE, 3);
+    pixel(ctx, 0, 7, "#70482e", TILE, 9);
+    pixel(ctx, 0, 7, "#9a6940", TILE, 2);
+    pixel(ctx, 2, 11, "#513725", 4, 2);
+    pixel(ctx, 10, 9, "#513725", 3, 2);
+    pixel(ctx, 5, 14, "#b17b4c", 2, 2);
+    pixel(ctx, 13, 13, "#b17b4c", 2, 2);
+  });
+
   makeTexture(scene, "forest_mist_layer", GAME_WIDTH, 118, (ctx) => {
     ctx.clearRect(0, 0, GAME_WIDTH, 118);
     for (let i = 0; i < 8; i++) {
