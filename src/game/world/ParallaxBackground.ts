@@ -32,10 +32,19 @@ export class ParallaxBackground {
       return;
     }
     if (theme === "moonlit") {
-      scene.add.image(0, 0, "moonlit_backdrop").setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setScrollFactor(0).setDepth(-100);
+      scene.add
+        .image(0, 0, "moonlit_backdrop")
+        .setOrigin(0)
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setScrollFactor(0)
+        .setDepth(-100);
       this.add(scene, "moonlit_far", groundY + 7, 132, 0.1, 0, -82, true);
       this.add(scene, "moonlit_mid", groundY + 2, 124, 0.26, 0, -72, true);
-      scene.add.rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x14251f).setOrigin(0).setScrollFactor(0).setDepth(-50);
+      scene.add
+        .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x14251f)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(-50);
       const glow = scene.add.graphics().setScrollFactor(0.2).setDepth(-58);
       glow.fillStyle(0xa8d879, 0.12);
       for (let x = 35; x < GAME_WIDTH * 4; x += 150) glow.fillCircle(x, groundY - 34, 24);
