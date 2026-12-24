@@ -65,7 +65,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.health -= 1;
     this.hitLocked = true;
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setVelocity(direction * 105, -95);
+    body.setVelocity(direction * 105, 0);
     this.setTint(0xffffff);
     this.scene.time.delayedCall(120, () => this.clearTint());
     this.scene.time.delayedCall(260, () => { this.hitLocked = false; });
