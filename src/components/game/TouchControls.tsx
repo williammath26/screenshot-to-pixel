@@ -50,6 +50,8 @@ export function TouchControls({ onButton }: { onButton: (button: Button, down: b
         </PadButton>
       </div>
       <div className="cq-touch-side">
+        <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>ESPADA</PadButton>
+        <PadButton label="Arco" onChange={(down) => onButton("bow", down)}>ARCO</PadButton>
         <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>⚔</PadButton>
         <PadButton label="Pular" large onChange={(down) => onButton("jump", down)}>
           <JumpGlyph />
