@@ -38,7 +38,13 @@ function PadButton({
 }
 
 /** On-screen buttons for phones and tablets; hidden on devices with a mouse. */
-export function TouchControls({ onButton, showWeapons = false }: { onButton: (button: Button, down: boolean) => void; showWeapons?: boolean }) {
+export function TouchControls({
+  onButton,
+  showWeapons = false,
+}: {
+  onButton: (button: Button, down: boolean) => void;
+  showWeapons?: boolean;
+}) {
   return (
     <div className="cq-touch">
       <div className="cq-touch-side">
@@ -50,11 +56,19 @@ export function TouchControls({ onButton, showWeapons = false }: { onButton: (bu
         </PadButton>
       </div>
       <div className="cq-touch-side">
-        {showWeapons && <>
-          <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>ESPADA</PadButton>
-          <PadButton label="Arco" onChange={(down) => onButton("bow", down)}>ARCO</PadButton>
-          <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>⚔</PadButton>
-        </>}
+        {showWeapons && (
+          <>
+            <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>
+              ESPADA
+            </PadButton>
+            <PadButton label="Arco" onChange={(down) => onButton("bow", down)}>
+              ARCO
+            </PadButton>
+            <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>
+              ⚔
+            </PadButton>
+          </>
+        )}
         <PadButton label="Pular" large onChange={(down) => onButton("jump", down)}>
           <JumpGlyph />
         </PadButton>

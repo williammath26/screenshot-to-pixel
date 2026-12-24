@@ -63,7 +63,14 @@ export class Controls {
     this.wasAttackHeld = attackHeld;
     this.wasSwordHeld = swordHeld;
     this.wasBowHeld = bowHeld;
-    return { direction: left === right ? 0 : left ? -1 : 1, jumpHeld, jumpPressed, attackPressed, swordPressed, bowPressed };
+    return {
+      direction: left === right ? 0 : left ? -1 : 1,
+      jumpHeld,
+      jumpPressed,
+      attackPressed,
+      swordPressed,
+      bowPressed,
+    };
   }
 
   /** Forget held keys, e.g. after a pause during which a key was released. */
