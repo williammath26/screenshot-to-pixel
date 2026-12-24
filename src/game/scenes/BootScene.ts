@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { createGameTextures } from "../assets/textures";
 import { createForestArt } from "../assets/forestArt";
+import { createCaveArt } from "../assets/caveArt";
 import { SCENES } from "../config";
 import { REGISTRY_KEYS, type GameBus } from "../core/events";
 
@@ -13,6 +14,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     createGameTextures(this);
     createForestArt(this);
+    createCaveArt(this);
     this.scene.start(SCENES.menu);
     (this.registry.get(REGISTRY_KEYS.bus) as GameBus).emit("ready", null);
   }
