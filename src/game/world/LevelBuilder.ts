@@ -7,8 +7,10 @@ import type { LevelData } from "../levels/types";
 export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.GameObjects.Zone[] {
   const solids: Phaser.GameObjects.Zone[] = [];
   const cave = level.theme === "caves";
-  const tint = cave ? 0xaaa3c8 : level.theme === "ice" ? 0xa8dff5 : 0xffffff;
-  const groundTint = cave ? 0xaaa3c8 : level.theme === "ice" ? 0xb4eaff : 0xffffff;
+  const darkForest = level.theme === "darkForest";
+  const forest = level.theme === "forest" || darkForest;
+  const tint = cave ? 0xaaa3c8 : darkForest ? 0x9a9a7a : level.theme === "ice" ? 0xa8dff5 : 0xffffff;
+  const groundTint = cave ? 0xaaa3c8 : darkForest ? 0x9a9a78 : level.theme === "ice" ? 0xb4eaff : 0xffffff;
   const solid = (x: number, y: number, w: number, h: number) => {
     const zone = scene.add.zone(x + w / 2, y + h / 2, w, h);
     scene.physics.add.existing(zone, true);
@@ -35,7 +37,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         level.groundRow * TILE,
         w,
         TILE,
-        cave ? "cave_ground_top" : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
+        cave ? "cave_ground_top" : darkForest ? "dark_forest_ground" : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -51,10 +53,14 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
       for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
         const useBush = (tile + index) % 2 === 0;
         scene.add
-          .image(tile * TILE + 8, level.groundRow * TILE + 1, useBush ? TEX.bush : TEX.flower)
+          .image(
+            tile * TILE + 8,
+            level.groundRow * TILE + 1,
+            darkForest && tile % 3 === 0 ? "dark_mushroom" : useBush ? TEX.bush : TEX.flower,
+          )
           .setOrigin(0.5, 1)
           .setDepth(-5)
-          .setTint(groundTint);
+          .setTint(darkForest ? 0xb0b58b : groundTint);
       }
     }
   });
@@ -65,7 +71,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         p.y * TILE,
         p.w * TILE,
         TILE,
-        cave ? "cave_platform" : level.theme === "forest" ? "forest_platform" : TEX.platform,
+        cave ? "cave_platform" : darkForest ? "dark_forest_platform" : level.theme === "forest" ? "forest_platform" : TEX.platform,
       )
       .setOrigin(0)
       .setDepth(-10)
