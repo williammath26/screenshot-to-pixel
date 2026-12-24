@@ -31,5 +31,15 @@ export interface LevelData {
     activeMs?: number;
     cycleMs?: number;
   }[];
+  /** Falling ceiling hazards in tile coordinates. */
+  fallingStalactites?: { x: number; y: number; delayMs?: number }[];
+  /** Rolling hazards move horizontally along the ground. */
+  rollingBoulders?: { x: number; y: number; direction?: -1 | 1; speed?: number }[];
+  /** Timed thorn barriers; y is their top row. */
+  thornVines?: { x: number; y: number; w: number; delayMs?: number }[];
+  /** Plants that periodically rise from the ground. */
+  carnivorousPlants?: { x: number; delayMs?: number }[];
+  /** Swinging logs represented by a moving horizontal hazard. */
+  swingingLogs?: { x: number; y: number; delayMs?: number }[];
   portal: { x: number };
 }
