@@ -250,7 +250,7 @@ export function CrystalQuest() {
       {screen === "menu" && panel === "about" && (
         <AboutPanel onClose={() => setPanel(null)} onClearProgress={clearProgress} />
       )}
-      {screen === "playing" && <TouchControls onButton={pressButton} />}
+      {screen === "playing" && <TouchControls onButton={pressButton} showWeapons={activeLevelIdRef.current === "moonlit-grove"} />}
       {screen === "paused" && (
         <PauseScreen
           onResume={resume}
