@@ -23,5 +23,7 @@ export interface LevelData {
     speed: number;
   }[];
   spikes?: { x: number; y: number; w: number }[];
+  /** Timed lava jets that erupt from floor cracks; x is the center in tile units. */
+  lavaVents?: { x: number; delayMs?: number; warningMs?: number; activeMs?: number; cycleMs?: number }[];
   portal: { x: number };
 }
