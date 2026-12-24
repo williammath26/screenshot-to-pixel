@@ -85,5 +85,21 @@ export const crystalCave: LevelData = {
     { x: 158, y: 14, w: 3 },
     { x: 206, y: 14, w: 3 },
   ],
+  lavaVents: [
+    { x: 26, delayMs: 0 },
+    { x: 76, delayMs: 650 },
+    { x: 126, delayMs: 1300 },
+    { x: 176, delayMs: 1950 },
+  ],
+  fallingStalactites: [
+    { x: 47, y: 4, delayMs: 400 },
+    { x: 98, y: 3, delayMs: 1100 },
+    { x: 148, y: 4, delayMs: 1800 },
+    { x: 196, y: 3, delayMs: 2500 },
+  ],
+  rollingBoulders: [
+    { x: 80, y: 13.2, direction: 1, speed: 62 },
+    { x: 182, y: 13.2, direction: -1, speed: 70 },
+  ],
   portal: { x: 225 },
 };
