@@ -27,38 +27,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Apply Prettier formatting
-        run: |
-          bunx prettier --write \
-            src/components/game/CrystalQuest.tsx \
-            src/components/game/PixelArt.tsx \
-            src/components/game/Screens.tsx \
-            src/game/audio/SoundManager.ts \
-            src/game/assets/textures.ts \
-            src/game/entities/Enemy.ts \
-            src/game/entities/Player.ts \
-            src/game/levels/crystalCave.ts \
-            src/game/levels/index.ts \
-            src/game/levels/types.ts \
-            src/game/progression/ProgressManager.test.ts \
-            src/game/progression/ProgressManager.ts \
-            src/game/progression/SaveSystem.ts \
-            src/game/progression/worlds.ts \
-            src/game/scenes/LevelScene.ts \
-            src/game/scenes/MenuScene.ts \
-            src/game/systems/CollisionSystem.ts \
-            src/game/world/LevelBuilder.ts \
-            src/game/world/ParallaxBackground.ts \
-            src/styles.css \
-            src/routes/__root.tsx
-      - name: Commit formatting fixes
-        run: |
-          if ! git diff --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add src
-            git commit -m "style: apply Prettier formatting"
-            git push origin HEAD:${{ github.event.pull_request.head.ref || github.ref_name }}
-          fi
+        run: bunx prettier --write src
+      - name: Keep formatting in validation workspace
+        run: echo "Prettier formatting applied before validation."
       - name: Run tests
         run: bun run test
       - name: Lint

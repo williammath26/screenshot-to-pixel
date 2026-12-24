@@ -39,7 +39,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
           : kind === "beast"
             ? [24, 15, 3, 4]
             : [12, 9, 2, 3];
-    body.setSize(size[0], size[1]).setOffset(size[2], size[3]);
+    body.setSize(size[0]!, size[1]!).setOffset(size[2]!, size[3]!);
     body.setVelocityX(-this.speed);
     if (kind === "slime") this.anims.play(ANIM.slimeWalk);
   }

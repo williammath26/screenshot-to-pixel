@@ -57,7 +57,7 @@ export function CrystalQuest() {
       controller = new GameController(host);
       controllerRef.current = controller;
       controller.bus.on("ready", () => {
-        controller.setDoubleJumpUnlocked(
+        controllerRef.current?.setDoubleJumpUnlocked(
           progressManagerRef.current?.hasUpgrade(DOUBLE_JUMP_UPGRADE) ?? false,
         );
         setScreen("menu");
@@ -250,7 +250,12 @@ export function CrystalQuest() {
       {screen === "menu" && panel === "about" && (
         <AboutPanel onClose={() => setPanel(null)} onClearProgress={clearProgress} />
       )}
-      {screen === "playing" && <TouchControls onButton={pressButton} />}
+      {screen === "playing" && (
+        <TouchControls
+          onButton={pressButton}
+          showWeapons={activeLevelIdRef.current === "moonlit-grove"}
+        />
+      )}
       {screen === "paused" && (
         <PauseScreen
           onResume={resume}

@@ -24,7 +24,7 @@ function canopy(ctx: Context, x: number, y: number, radius: number, base: string
     const half = Math.floor(Math.sqrt(radius * radius - row * row));
     for (let col = -half; col <= half; col += 3) {
       const shade = Math.abs((col * 7 + row * 11 + x) % colors.length);
-      pixel(ctx, x + col, y + row, colors[shade], 3, 3);
+      pixel(ctx, x + col, y + row, colors[shade]!, 3, 3);
     }
   }
 }

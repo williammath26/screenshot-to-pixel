@@ -4,7 +4,7 @@ import type { LevelData } from "./types";
 import { WORLDS } from "../progression/worlds";
 
 const levelNames = [
-  ["Trilha dos Cogumelos", "Copas Antigas", "Ruínas Musgosas", "Árvore Ancestral"],
+  ["Trilha dos Cogumelos", "Ruínas Musgosas", "Bosque Enluarado", "Árvore Ancestral"],
   [
     "Galeria Azul",
     "Abismo de Cristal",
@@ -19,6 +19,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   const seed = worldIndex * 17 + levelIndex * 11;
   const darkForest = worldIndex === 0 && levelIndex === 0;
   const mossyRuins = worldIndex === 0 && levelIndex === 1;
+  const moonlitGrove = worldIndex === 0 && levelIndex === 2;
   const ground = [{ x: 0, w: 18 }];
   const platforms: LevelData["platforms"] = [];
   const blocks: LevelData["blocks"] = [];
@@ -58,15 +59,17 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   return {
     id,
     name: levelNames[worldIndex]![levelIndex]!,
-    theme: darkForest
-      ? "darkForest"
-      : mossyRuins
-        ? "ruins"
-        : worldIndex === 0
-          ? "forest"
-          : worldIndex === 1
-            ? "caves"
-            : "ice",
+    theme: moonlitGrove
+      ? "moonlit"
+      : darkForest
+        ? "darkForest"
+        : mossyRuins
+          ? "ruins"
+          : worldIndex === 0
+            ? "forest"
+            : worldIndex === 1
+              ? "caves"
+              : "ice",
     widthTiles: 200,
     groundRow: 14,
     spawn: { x: 3 },
@@ -75,13 +78,21 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     blocks,
     crystals,
     enemies,
-    thornVines: darkForest
-      ? [
-          { x: 47, y: 12, w: 3, delayMs: 500 },
-          { x: 107, y: 12, w: 3, delayMs: 1500 },
-          { x: 167, y: 12, w: 3, delayMs: 2500 },
-        ]
-      : undefined,
+    ...(darkForest
+      ? {
+          thornVines: [
+            { x: 47, y: 12, w: 3, delayMs: 500 },
+            { x: 107, y: 12, w: 3, delayMs: 1500 },
+            { x: 167, y: 12, w: 3, delayMs: 2500 },
+          ],
+        }
+      : {}),
+    ...(moonlitGrove
+      ? {
+          weaponChest: { x: 12, y: 13 },
+          boss: { x: 184, y: 14, health: 6 },
+        }
+      : {}),
     portal: { x: 194 },
   };
 }

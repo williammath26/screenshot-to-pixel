@@ -5,6 +5,9 @@ export interface VirtualInput {
   left: boolean;
   right: boolean;
   jump: boolean;
+  attack: boolean;
+  sword: boolean;
+  bow: boolean;
 }
 
 export interface InputState {
@@ -12,12 +15,18 @@ export interface InputState {
   jumpHeld: boolean;
   /** True only on the frame the jump button went down. */
   jumpPressed: boolean;
+  attackPressed: boolean;
+  swordPressed: boolean;
+  bowPressed: boolean;
 }
 
 /** Merges keyboard (A/D, arrows, space) and on-screen buttons into one input state. */
 export class Controls {
   private keys: Phaser.Input.Keyboard.Key[][] = [[], [], []];
   private wasJumpHeld = false;
+  private wasAttackHeld = false;
+  private wasSwordHeld = false;
+  private wasBowHeld = false;
 
   constructor(
     private scene: Phaser.Scene,
@@ -30,6 +39,7 @@ export class Controls {
         [keyboard.addKey(K.LEFT), keyboard.addKey(K.A)],
         [keyboard.addKey(K.RIGHT), keyboard.addKey(K.D)],
         [keyboard.addKey(K.SPACE)],
+        [keyboard.addKey(K.J), keyboard.addKey(K.K)],
       ];
     }
   }
@@ -42,14 +52,33 @@ export class Controls {
     const left = this.down(0) || this.virtual.left;
     const right = this.down(1) || this.virtual.right;
     const jumpHeld = this.down(2) || this.virtual.jump;
+    const attackHeld = this.down(3) || this.virtual.attack;
+    const swordHeld = this.virtual.sword;
+    const bowHeld = this.virtual.bow;
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
+    const attackPressed = attackHeld && !this.wasAttackHeld;
+    const swordPressed = swordHeld && !this.wasSwordHeld;
+    const bowPressed = bowHeld && !this.wasBowHeld;
     this.wasJumpHeld = jumpHeld;
-    return { direction: left === right ? 0 : left ? -1 : 1, jumpHeld, jumpPressed };
+    this.wasAttackHeld = attackHeld;
+    this.wasSwordHeld = swordHeld;
+    this.wasBowHeld = bowHeld;
+    return {
+      direction: left === right ? 0 : left ? -1 : 1,
+      jumpHeld,
+      jumpPressed,
+      attackPressed,
+      swordPressed,
+      bowPressed,
+    };
   }
 
   /** Forget held keys, e.g. after a pause during which a key was released. */
   reset(): void {
     this.scene.input.keyboard?.resetKeys();
     this.wasJumpHeld = false;
+    this.wasAttackHeld = false;
+    this.wasSwordHeld = false;
+    this.wasBowHeld = false;
   }
 }

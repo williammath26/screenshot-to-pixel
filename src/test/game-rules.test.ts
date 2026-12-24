@@ -29,8 +29,8 @@ describe("Crystal Quest rules", () => {
 });
 
 describe("Floresta Encantada", () => {
-  it("has three patrolling enemies and a portal at the end", () => {
-    expect(enchantedForest.enemies).toHaveLength(3);
+  it("has six patrolling enemies and a portal at the end", () => {
+    expect(enchantedForest.enemies).toHaveLength(6);
     const lastGround = enchantedForest.ground.at(-1);
     expect(lastGround).toBeDefined();
     expect(enchantedForest.portal.x).toBeGreaterThan(lastGround?.x ?? Infinity);

@@ -13,7 +13,7 @@ export class ParallaxBackground {
   constructor(
     scene: Phaser.Scene,
     groundY: number,
-    theme: "forest" | "darkForest" | "ruins" | "caves" | "ice" = "forest",
+    theme: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice" = "forest",
   ) {
     if (theme === "caves") {
       scene.add
@@ -29,6 +29,25 @@ export class ParallaxBackground {
         .setOrigin(0)
         .setScrollFactor(0)
         .setDepth(-50);
+      return;
+    }
+    if (theme === "moonlit") {
+      scene.add
+        .image(0, 0, "moonlit_backdrop")
+        .setOrigin(0)
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setScrollFactor(0)
+        .setDepth(-100);
+      this.add(scene, "moonlit_far", groundY + 7, 132, 0.1, 0, -82, true);
+      this.add(scene, "moonlit_mid", groundY + 2, 124, 0.26, 0, -72, true);
+      scene.add
+        .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x14251f)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(-50);
+      const glow = scene.add.graphics().setScrollFactor(0.2).setDepth(-58);
+      glow.fillStyle(0xa8d879, 0.12);
+      for (let x = 35; x < GAME_WIDTH * 4; x += 150) glow.fillCircle(x, groundY - 34, 24);
       return;
     }
     if (theme === "ruins") {
@@ -70,16 +89,7 @@ export class ParallaxBackground {
       return;
     }
     const palette =
-      theme === "caves"
-        ? {
-            sky: 0x171528,
-            clouds: 0x29243e,
-            hills: 0x302842,
-            far: 0x292238,
-            near: 0x1e1a30,
-            pit: 0x100e20,
-          }
-        : theme === "ice"
+      theme === "ice"
           ? {
               sky: 0xc2eaff,
               clouds: 0xffffff,
@@ -115,22 +125,6 @@ export class ParallaxBackground {
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(-50);
-    if (theme === "caves") {
-      const caveArt = scene.add.graphics().setScrollFactor(0.12).setDepth(-85);
-      for (let x = 12; x < GAME_WIDTH * 4; x += 76) {
-        const length = 12 + ((x * 7) % 30);
-        caveArt.fillStyle(0x302b48, 1);
-        caveArt.fillTriangle(x, 0, x + 10, 0, x + 5, length);
-        caveArt.fillStyle(0x1d1930, 1);
-        caveArt.fillTriangle(x + 32, 0, x + 46, 0, x + 39, length + 14);
-        const crystalY = 65 + ((x * 3) % 85);
-        caveArt.fillStyle(0x39d8f2, 0.16);
-        caveArt.fillCircle(x + 22, crystalY + 5, 12);
-        caveArt.fillStyle(0x66f2ff, 0.9);
-        caveArt.fillTriangle(x + 22, crystalY - 8, x + 15, crystalY + 4, x + 22, crystalY + 13);
-        caveArt.fillTriangle(x + 22, crystalY - 8, x + 29, crystalY + 4, x + 22, crystalY + 13);
-      }
-    }
   }
   private add(
     scene: Phaser.Scene,

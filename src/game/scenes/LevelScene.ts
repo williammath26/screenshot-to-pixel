@@ -37,6 +37,17 @@ export class LevelScene extends Phaser.Scene {
   private safePoint = { x: 0, y: 0 };
   private state: LevelState = "playing";
   private doubleJumpUnlocked = false;
+  private weapon: "sword" | "bow" | null = null;
+  private weaponChest: Phaser.GameObjects.Image | undefined;
+  private weaponPrompt: Phaser.GameObjects.Text | undefined;
+  private boss: Phaser.Physics.Arcade.Sprite | undefined;
+  private bossHealth = 0;
+  private bossMaxHealth = 0;
+  private bossBar: Phaser.GameObjects.Graphics | undefined;
+  private bossLabel: Phaser.GameObjects.Text | undefined;
+  private swordKey: Phaser.Input.Keyboard.Key | undefined;
+  private bowKey: Phaser.Input.Keyboard.Key | undefined;
+  private bossLastHit = 0;
 
   constructor() {
     super(SCENES.level);
@@ -57,6 +68,17 @@ export class LevelScene extends Phaser.Scene {
     const groundY = level.groundRow * TILE;
 
     this.state = "playing";
+    this.weapon = null;
+    this.boss = undefined;
+    this.bossBar = undefined;
+    this.bossLabel = undefined;
+    this.weaponChest = undefined;
+    this.weaponPrompt = undefined;
+    this.bossLastHit = 0;
+    this.swordKey = undefined;
+    this.bowKey = undefined;
+    this.bossHealth = 0;
+    this.bossMaxHealth = 0;
     this.bus = this.registry.get(REGISTRY_KEYS.bus) as GameBus;
     this.score = new ScoreSystem(level.crystals.length);
     this.lives = new LivesSystem();
@@ -94,6 +116,57 @@ export class LevelScene extends Phaser.Scene {
     this.player = new Player(this, spawnX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
     this.safePoint = { x: spawnX, y: groundY - 8 };
+
+    if (level.weaponChest) {
+      const chestX = level.weaponChest.x * TILE + TILE / 2;
+      this.weaponChest = this.add
+        .image(chestX, groundY + 1, "weapon_chest")
+        .setOrigin(0.5, 1)
+        .setDepth(8);
+      this.weaponPrompt = this.add
+        .text(chestX, groundY - 35, "ESCOLHA SUA ARMA", {
+          fontFamily: "monospace",
+          fontSize: "8px",
+          color: "#f3edc6",
+          backgroundColor: "#182a2acc",
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(20)
+        .setVisible(false);
+      this.swordKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
+      this.bowKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
+    }
+
+    if (level.boss) {
+      this.bossHealth = level.boss.health;
+      this.bossMaxHealth = level.boss.health;
+      const bossX = level.boss.x * TILE;
+      this.boss = this.physics.add
+        .sprite(bossX, groundY, "corrupted_boss")
+        .setOrigin(0.5, 1)
+        .setDepth(8);
+      this.boss.setImmovable(true);
+      const bossBody = this.boss.body as Phaser.Physics.Arcade.Body;
+      bossBody.setAllowGravity(false).setSize(34, 46).setOffset(11, 8);
+      this.bossBar = this.add.graphics().setScrollFactor(0).setDepth(30);
+      this.bossLabel = this.add
+        .text(12, 32, "GUARDIÃO DA ÁRVORE", {
+          fontFamily: "monospace",
+          fontSize: "8px",
+          color: "#e6e8c4",
+        })
+        .setScrollFactor(0)
+        .setDepth(30);
+      this.tweens.add({
+        targets: this.boss,
+        x: bossX - 46,
+        duration: 1700,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    }
 
     const movingBodies: Phaser.Physics.Arcade.Sprite[] = [];
     for (const definition of level.movingPlatforms ?? []) {
@@ -393,6 +466,11 @@ export class LevelScene extends Phaser.Scene {
     }
 
     this.portal = new Portal(this, level.portal.x * TILE, groundY);
+    if (this.boss) {
+      (this.portal.trigger.body as Phaser.Physics.Arcade.StaticBody).enable = false;
+      this.portal.setAlpha(0.35);
+      this.physics.add.overlap(this.player, this.boss, () => this.hurt(false));
+    }
     setupCollisions(
       this,
       {
@@ -459,11 +537,122 @@ export class LevelScene extends Phaser.Scene {
     }
 
     const player = this.player;
-    player.move(this.controls.read(), time);
+    const input = this.controls.read();
+    player.move(input, time);
+    this.updateWeaponChest(input);
+    if (input.attackPressed) this.attackBoss(time);
+    this.updateBossBar();
     if (player.onGround && !player.invulnerable) {
       this.safePoint = { x: player.x, y: player.y };
     }
     if (player.y > GAME_HEIGHT + 32) this.hurt(true);
+  }
+
+  private updateWeaponChest(input: ReturnType<Controls["read"]>): void {
+    if (!this.weaponChest || !this.weaponPrompt) return;
+    const close =
+      Math.abs(this.player.x - this.weaponChest.x) < 38 &&
+      Math.abs(this.player.y - this.weaponChest.y) < 52;
+    this.weaponPrompt.setVisible(close);
+    if (!close || this.weapon) return;
+    if (input.swordPressed || (this.swordKey && Phaser.Input.Keyboard.JustDown(this.swordKey)))
+      this.equipWeapon("sword");
+    if (input.bowPressed || (this.bowKey && Phaser.Input.Keyboard.JustDown(this.bowKey)))
+      this.equipWeapon("bow");
+  }
+
+  private equipWeapon(weapon: "sword" | "bow"): void {
+    this.weapon = weapon;
+    this.weaponChest?.setTint(0x9fce8b);
+    this.weaponPrompt?.setText(weapon === "sword" ? "ESPADA EQUIPADA  [J]" : "ARCO EQUIPADO  [J]");
+    this.weaponPrompt?.setVisible(true);
+    this.cameras.main.flash(120, 150, 210, 120);
+  }
+
+  private attackBoss(time: number): void {
+    if (!this.weapon || !this.boss || this.bossHealth <= 0 || time - this.bossLastHit < 420) return;
+    this.bossLastHit = time;
+    const direction = this.player.flipX ? -1 : 1;
+    if (this.weapon === "sword") {
+      const slashX = this.player.x + direction * 19;
+      const slash = this.add
+        .arc(slashX, this.player.y - 9, 17, -70, 70, false, 0xe9e7a8, 0.8)
+        .setStrokeStyle(3, 0xffffff)
+        .setDepth(15);
+      this.tweens.add({
+        targets: slash,
+        alpha: 0,
+        scale: 1.5,
+        duration: 170,
+        onComplete: () => slash.destroy(),
+      });
+      if (Math.abs(this.boss.x - this.player.x) < 43 && Math.abs(this.boss.y - this.player.y) < 55)
+        this.damageBoss();
+      return;
+    }
+    const arrow = this.add
+      .image(this.player.x + direction * 12, this.player.y - 10, "bow_icon")
+      .setDisplaySize(18, 18)
+      .setDepth(15)
+      .setFlipX(direction < 0);
+    let hit = false;
+    this.tweens.add({
+      targets: arrow,
+      x: arrow.x + direction * 190,
+      duration: 480,
+      ease: "Linear",
+      onUpdate: () => {
+        if (
+          !hit &&
+          this.boss &&
+          Math.abs(arrow.x - this.boss.x) < 23 &&
+          Math.abs(arrow.y - (this.boss.y - 28)) < 34
+        ) {
+          hit = true;
+          this.damageBoss();
+          arrow.destroy();
+        }
+      },
+      onComplete: () => {
+        if (arrow.active) arrow.destroy();
+      },
+    });
+  }
+
+  private damageBoss(): void {
+    if (!this.boss || this.bossHealth <= 0) return;
+    this.bossHealth -= 1;
+    this.boss.setTint(0xffffff);
+    this.time.delayedCall(110, () => this.boss?.clearTint());
+    this.cameras.main.shake(90, 0.003);
+    if (this.bossHealth <= 0) {
+      this.bossHealth = 0;
+      this.boss.disableBody(true, true);
+      this.bossLabel?.setText("GUARDIÃO DERROTADO!");
+      const portalBody = this.portal.trigger.body as Phaser.Physics.Arcade.StaticBody;
+      portalBody.enable = true;
+      this.portal.setAlpha(1);
+      this.cameras.main.flash(250, 160, 210, 130);
+      this.add
+        .text(this.player.x, this.player.y - 42, "PORTAL LIBERADO!", {
+          fontFamily: "monospace",
+          fontSize: "9px",
+          color: "#e8f4b4",
+          backgroundColor: "#1c3428",
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(25);
+    }
+  }
+
+  private updateBossBar(): void {
+    if (!this.bossBar || !this.bossLabel || this.bossHealth <= 0) return;
+    this.bossBar.clear();
+    this.bossBar.fillStyle(0x17231d, 0.9).fillRoundedRect(12, 43, 112, 7, 2);
+    this.bossBar
+      .fillStyle(0x9bc46c, 1)
+      .fillRoundedRect(13, 44, 110 * (this.bossHealth / this.bossMaxHealth), 5, 2);
   }
 
   private snapshot(): HudState {
