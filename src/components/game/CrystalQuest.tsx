@@ -186,8 +186,10 @@ export function CrystalQuest() {
       return;
     const next = progressManagerRef.current?.reset();
     if (next) setProgress(next);
+    controllerRef.current?.setDoubleJumpUnlocked(false);
     activeLevelIdRef.current = FIRST_LEVEL_ID;
     setNewRecord(false);
+    setNewDoubleJumpUpgrade(false);
     setNextLevelId(null);
     setPanel(null);
     setScreen("menu");
