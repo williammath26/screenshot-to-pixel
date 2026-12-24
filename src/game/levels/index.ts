@@ -78,15 +78,21 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
     blocks,
     crystals,
     enemies,
-    thornVines: darkForest
-      ? [
-          { x: 47, y: 12, w: 3, delayMs: 500 },
-          { x: 107, y: 12, w: 3, delayMs: 1500 },
-          { x: 167, y: 12, w: 3, delayMs: 2500 },
-        ]
-      : undefined,
-    weaponChest: moonlitGrove ? { x: 12, y: 13 } : undefined,
-    boss: moonlitGrove ? { x: 184, y: 14, health: 6 } : undefined,
+    ...(darkForest
+      ? {
+          thornVines: [
+            { x: 47, y: 12, w: 3, delayMs: 500 },
+            { x: 107, y: 12, w: 3, delayMs: 1500 },
+            { x: 167, y: 12, w: 3, delayMs: 2500 },
+          ],
+        }
+      : {}),
+    ...(moonlitGrove
+      ? {
+          weaponChest: { x: 12, y: 13 },
+          boss: { x: 184, y: 14, health: 6 },
+        }
+      : {}),
     portal: { x: 194 },
   };
 }
