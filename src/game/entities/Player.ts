@@ -8,6 +8,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   invulnerable = false;
   private lastGroundedAt = -Infinity;
   private jumpQueuedAt = -Infinity;
+  private jumpsUsed = 0;
+  private doubleJumpUnlocked = false;
   private blink: Phaser.Tweens.Tween | undefined;
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, TEX.heroIdle);
@@ -24,20 +26,38 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   get onGround(): boolean {
     return this.arcadeBody.blocked.down || this.arcadeBody.touching.down;
   }
+  setDoubleJumpUnlocked(unlocked: boolean): void {
+    this.doubleJumpUnlocked = unlocked;
+  }
   move(input: InputState, time: number): void {
     const body = this.arcadeBody;
     body.setVelocityX(input.direction * PHYSICS.playerSpeed);
     if (input.direction !== 0) this.setFlipX(input.direction < 0);
-    if (this.onGround) this.lastGroundedAt = time;
+    if (this.onGround) {
+      this.lastGroundedAt = time;
+      this.jumpsUsed = 0;
+    }
     if (input.jumpPressed) this.jumpQueuedAt = time;
-    const canJump = time - this.lastGroundedAt <= PHYSICS.coyoteMs;
-    if (canJump && time - this.jumpQueuedAt <= PHYSICS.jumpBufferMs) {
+    const canGroundJump = time - this.lastGroundedAt <= PHYSICS.coyoteMs;
+    if (canGroundJump && time - this.jumpQueuedAt <= PHYSICS.jumpBufferMs) {
       body.setVelocityY(PHYSICS.jumpVelocity);
+      this.jumpsUsed = 1;
       this.lastGroundedAt = -Infinity;
       this.jumpQueuedAt = -Infinity;
       SoundManager.play("jump");
-    } else if (!input.jumpHeld && body.velocity.y < PHYSICS.jumpCutVelocity)
+    } else if (
+      input.jumpPressed &&
+      !this.onGround &&
+      this.doubleJumpUnlocked &&
+      this.jumpsUsed === 1
+    ) {
+      body.setVelocityY(PHYSICS.jumpVelocity);
+      this.jumpsUsed = 2;
+      this.jumpQueuedAt = -Infinity;
+      SoundManager.play("jump");
+    } else if (!input.jumpHeld && body.velocity.y < PHYSICS.jumpCutVelocity) {
       body.setVelocityY(PHYSICS.jumpCutVelocity);
+    }
     if (!this.onGround) {
       this.anims.stop();
       this.setTexture(TEX.heroJump);
@@ -50,10 +70,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   bounce(velocity = PHYSICS.stompBounce): void {
     this.arcadeBody.setVelocityY(velocity);
     this.lastGroundedAt = -Infinity;
+    this.jumpsUsed = 1;
   }
   respawnAt(x: number, y: number): void {
     this.setPosition(x, y);
     this.arcadeBody.reset(x, y);
+    this.jumpsUsed = 0;
     this.invulnerable = true;
     this.blink?.stop();
     this.blink = this.scene.tweens.add({
