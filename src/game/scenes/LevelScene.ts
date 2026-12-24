@@ -99,7 +99,7 @@ export class LevelScene extends Phaser.Scene {
           y + TILE / 2,
           definition.w * TILE,
           TILE,
-          "tile_stone",
+          level.theme === "caves" ? "cave_moving_platform" : "tile_stone",
         )
         .setDepth(2)
         .setTint(0xaaa3c8);
@@ -128,14 +128,20 @@ export class LevelScene extends Phaser.Scene {
       const x = spike.x * TILE;
       const y = spike.y * TILE;
       const width = spike.w * TILE;
-      const graphic = this.add.graphics().setDepth(1);
-      graphic.fillStyle(0xd8e0ed, 1);
-      for (let index = 0; index < spike.w; index++) {
-        const left = x + index * TILE;
-        graphic.fillTriangle(left, y + TILE, left + TILE / 2, y - 7, left + TILE, y + TILE);
+      if (level.theme === "caves") {
+        this.add
+          .tileSprite(x + width / 2, y + TILE / 2 - 3, width, TILE, "cave_spike")
+          .setDepth(1);
+      } else {
+        const graphic = this.add.graphics().setDepth(1);
+        graphic.fillStyle(0xd8e0ed, 1);
+        for (let index = 0; index < spike.w; index++) {
+          const left = x + index * TILE;
+          graphic.fillTriangle(left, y + TILE, left + TILE / 2, y - 7, left + TILE, y + TILE);
+        }
+        graphic.lineStyle(1, 0x596078, 1);
+        graphic.strokeRect(x, y + TILE - 2, width, 2);
       }
-      graphic.lineStyle(1, 0x596078, 1);
-      graphic.strokeRect(x, y + TILE - 2, width, 2);
       const zone = this.add.zone(x + width / 2, y + TILE / 2 - 4, width, TILE + 8);
       this.physics.add.existing(zone, true);
       hazards.push(zone);
@@ -150,6 +156,13 @@ export class LevelScene extends Phaser.Scene {
       const warningMs = vent.warningMs ?? 1000;
       const activeMs = vent.activeMs ?? 850;
       const cycleMs = vent.cycleMs ?? 1700;
+      if (level.theme === "caves") {
+        this.add
+          .image(centerX, groundY + 2, "cave_vent_crack")
+          .setOrigin(0.5, 1)
+          .setDisplaySize(width + 8, 16)
+          .setDepth(3);
+      }
       const graphics = this.add.graphics().setDepth(4);
       const zone = this.add.zone(centerX, topY + height / 2, width * 0.8, height);
       this.physics.add.existing(zone, true);
@@ -206,10 +219,24 @@ export class LevelScene extends Phaser.Scene {
       const x = definition.x * TILE + TILE / 2;
       const startY = definition.y * TILE;
       const endY = groundY - 10;
-      const rock = this.add
-        .triangle(x, startY, 0, 0, 14, 0, 7, 18, 0x9aa4b5)
-        .setOrigin(0.5, 0)
-        .setDepth(5);
+      if (level.theme === "caves") {
+        this.add
+          .image(x, 0, "cave_stalactite")
+          .setOrigin(0.5, 0)
+          .setDisplaySize(20, Math.max(18, startY))
+          .setDepth(-2);
+      }
+      const rock =
+        level.theme === "caves"
+          ? this.add
+              .image(x, startY, "cave_stalactite")
+              .setOrigin(0.5, 0)
+              .setDisplaySize(14, 22)
+              .setDepth(5)
+          : this.add
+              .triangle(x, startY, 0, 0, 14, 0, 7, 18, 0x9aa4b5)
+              .setOrigin(0.5, 0)
+              .setDepth(5);
       const zone = this.add.zone(x, startY + 9, 14, 18);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;
@@ -218,10 +245,12 @@ export class LevelScene extends Phaser.Scene {
       this.movingHazards.push(zone);
       const drop = () => {
         if (!this.sys.isActive() || this.state !== "playing") return;
-        rock.setFillStyle(0xffd166);
+        if (level.theme === "caves") (rock as Phaser.GameObjects.Image).setTint(0xffd166);
+        else (rock as Phaser.GameObjects.Triangle).setFillStyle(0xffd166);
         this.time.delayedCall(550, () => {
           if (!this.sys.isActive() || this.state !== "playing") return;
-          rock.setFillStyle(0x9aa4b5);
+          if (level.theme === "caves") (rock as Phaser.GameObjects.Image).setTint(0xffffff);
+          else (rock as Phaser.GameObjects.Triangle).setFillStyle(0x9aa4b5);
           body.enable = true;
           this.tweens.add({
             targets: [rock, zone],
@@ -248,10 +277,16 @@ export class LevelScene extends Phaser.Scene {
       const direction = definition.direction ?? 1;
       const distance = TILE * 5 * direction;
       const radius = 11;
-      const visual = this.add
-        .circle(x, y, radius, 0x777b86)
-        .setStrokeStyle(3, 0x454957)
-        .setDepth(5);
+      const visual =
+        level.theme === "caves"
+          ? this.add
+              .image(x, y, "cave_boulder")
+              .setDisplaySize(radius * 2.5, radius * 2.5)
+              .setDepth(5)
+          : this.add
+              .circle(x, y, radius, 0x777b86)
+              .setStrokeStyle(3, 0x454957)
+              .setDepth(5);
       const zone = this.add.zone(x, y, radius * 1.7, radius * 1.7);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;

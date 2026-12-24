@@ -19,7 +19,13 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
     const w = segment.w * TILE;
     const depthBelow = GAME_HEIGHT - level.groundRow * TILE;
     scene.add
-      .tileSprite(x, level.groundRow * TILE + TILE, w, depthBelow, cave ? TEX.stone : TEX.dirt)
+      .tileSprite(
+        x,
+        level.groundRow * TILE + TILE,
+        w,
+        depthBelow,
+        cave ? "cave_stone_fill" : TEX.dirt,
+      )
       .setOrigin(0)
       .setDepth(-10)
       .setTint(tint);
@@ -29,12 +35,18 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         level.groundRow * TILE,
         w,
         TILE,
-        cave ? TEX.stone : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
+        cave ? "cave_ground_top" : level.theme === "forest" ? "forest_ground_top" : TEX.grass,
       )
       .setOrigin(0)
       .setDepth(-10)
       .setTint(groundTint);
     solid(x, level.groundRow * TILE, w, GAME_HEIGHT - level.groundRow * TILE + 64);
+    if (cave && index % 2 === 0 && segment.w > 8) {
+      scene.add
+        .image((segment.x + 4) * TILE, level.groundRow * TILE + 1, "cave_stalagmite")
+        .setOrigin(0.5, 1)
+        .setDepth(-8);
+    }
     if (!cave) {
       for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
         const useBush = (tile + index) % 2 === 0;
@@ -53,7 +65,7 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
         p.y * TILE,
         p.w * TILE,
         TILE,
-        cave ? TEX.stone : level.theme === "forest" ? "forest_platform" : TEX.platform,
+        cave ? "cave_platform" : level.theme === "forest" ? "forest_platform" : TEX.platform,
       )
       .setOrigin(0)
       .setDepth(-10)
@@ -62,7 +74,13 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   }
   for (const b of level.blocks) {
     scene.add
-      .tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, TEX.stone)
+      .tileSprite(
+        b.x * TILE,
+        b.y * TILE,
+        b.w * TILE,
+        b.h * TILE,
+        cave ? "cave_stone_fill" : TEX.stone,
+      )
       .setOrigin(0)
       .setDepth(-4)
       .setTint(tint);

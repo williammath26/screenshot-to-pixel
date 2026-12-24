@@ -11,6 +11,22 @@ interface Layer {
 export class ParallaxBackground {
   private layers: Layer[] = [];
   constructor(scene: Phaser.Scene, groundY: number, theme: "forest" | "caves" | "ice" = "forest") {
+    if (theme === "caves") {
+      scene.add
+        .image(0, 0, "cave_backdrop")
+        .setOrigin(0)
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setScrollFactor(0)
+        .setDepth(-100);
+      this.add(scene, "cave_far_layer", groundY + 8, 130, 0.12, 0, -80, true);
+      this.add(scene, "cave_mid_layer", groundY + 2, 118, 0.28, 0, -70, true);
+      scene.add
+        .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x111326)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(-50);
+      return;
+    }
     const palette =
       theme === "caves"
         ? {
