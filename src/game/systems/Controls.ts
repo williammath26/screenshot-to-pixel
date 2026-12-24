@@ -18,6 +18,7 @@ export interface InputState {
   attackPressed: boolean;
   swordPressed: boolean;
   bowPressed: boolean;
+  interactPressed: boolean;
 }
 
 /** Merges keyboard (A/D, arrows, space) and on-screen buttons into one input state. */
@@ -27,6 +28,7 @@ export class Controls {
   private wasAttackHeld = false;
   private wasSwordHeld = false;
   private wasBowHeld = false;
+  private wasInteractHeld = false;
 
   constructor(
     private scene: Phaser.Scene,
@@ -40,6 +42,7 @@ export class Controls {
         [keyboard.addKey(K.RIGHT), keyboard.addKey(K.D)],
         [keyboard.addKey(K.SPACE)],
         [keyboard.addKey(K.J), keyboard.addKey(K.K)],
+        [keyboard.addKey(K.E)],
       ];
     }
   }
@@ -55,14 +58,17 @@ export class Controls {
     const attackHeld = this.down(3) || this.virtual.attack;
     const swordHeld = this.virtual.sword;
     const bowHeld = this.virtual.bow;
+    const interactHeld = this.down(4);
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
     const attackPressed = attackHeld && !this.wasAttackHeld;
     const swordPressed = swordHeld && !this.wasSwordHeld;
     const bowPressed = bowHeld && !this.wasBowHeld;
+    const interactPressed = interactHeld && !this.wasInteractHeld;
     this.wasJumpHeld = jumpHeld;
     this.wasAttackHeld = attackHeld;
     this.wasSwordHeld = swordHeld;
     this.wasBowHeld = bowHeld;
+    this.wasInteractHeld = interactHeld;
     return {
       direction: left === right ? 0 : left ? -1 : 1,
       jumpHeld,
@@ -70,6 +76,7 @@ export class Controls {
       attackPressed,
       swordPressed,
       bowPressed,
+      interactPressed,
     };
   }
 
@@ -80,5 +87,6 @@ export class Controls {
     this.wasAttackHeld = false;
     this.wasSwordHeld = false;
     this.wasBowHeld = false;
+    this.wasInteractHeld = false;
   }
 }

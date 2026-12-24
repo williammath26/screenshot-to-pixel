@@ -38,6 +38,11 @@ export class LevelScene extends Phaser.Scene {
   private state: LevelState = "playing";
   private doubleJumpUnlocked = false;
   private weapon: "sword" | "bow" | null = null;
+  private weaponSprite: Phaser.GameObjects.Image | undefined;
+  private enemies: Enemy[] = [];
+  private chestOpen = false;
+  private interactKey: Phaser.Input.Keyboard.Key | undefined;
+  private weaponChoiceObjects: Phaser.GameObjects.GameObject[] = [];
   private weaponChest: Phaser.GameObjects.Image | undefined;
   private weaponPrompt: Phaser.GameObjects.Text | undefined;
   private boss: Phaser.Physics.Arcade.Sprite | undefined;
@@ -69,6 +74,11 @@ export class LevelScene extends Phaser.Scene {
 
     this.state = "playing";
     this.weapon = null;
+    this.chestOpen = false;
+    this.enemies = [];
+    this.weaponSprite = undefined;
+    this.interactKey = undefined;
+    this.weaponChoiceObjects = [];
     this.boss = undefined;
     this.bossBar = undefined;
     this.bossLabel = undefined;
@@ -112,6 +122,7 @@ export class LevelScene extends Phaser.Scene {
         ),
     );
 
+    this.enemies = enemies;
     const spawnX = level.spawn.x * TILE + TILE / 2;
     this.player = new Player(this, spawnX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
@@ -124,7 +135,7 @@ export class LevelScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setDepth(8);
       this.weaponPrompt = this.add
-        .text(chestX, groundY - 35, "ESCOLHA SUA ARMA", {
+        .text(chestX, groundY - 35, "E  ABRIR BAU", {
           fontFamily: "monospace",
           fontSize: "8px",
           color: "#f3edc6",
@@ -134,6 +145,7 @@ export class LevelScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(20)
         .setVisible(false);
+      this.interactKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E);
       this.swordKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
       this.bowKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
     }
@@ -540,7 +552,8 @@ export class LevelScene extends Phaser.Scene {
     const input = this.controls.read();
     player.move(input, time);
     this.updateWeaponChest(input);
-    if (input.attackPressed) this.attackBoss(time);
+    this.updateWeaponSprite();
+    if (input.attackPressed) this.attackTargets(time);
     this.updateBossBar();
     if (player.onGround && !player.invulnerable) {
       this.safePoint = { x: player.x, y: player.y };
@@ -550,79 +563,149 @@ export class LevelScene extends Phaser.Scene {
 
   private updateWeaponChest(input: ReturnType<Controls["read"]>): void {
     if (!this.weaponChest || !this.weaponPrompt) return;
-    const close =
-      Math.abs(this.player.x - this.weaponChest.x) < 38 &&
+    const close = Math.abs(this.player.x - this.weaponChest.x) < 38 &&
       Math.abs(this.player.y - this.weaponChest.y) < 52;
-    this.weaponPrompt.setVisible(close);
-    if (!close || this.weapon) return;
-    if (input.swordPressed || (this.swordKey && Phaser.Input.Keyboard.JustDown(this.swordKey)))
-      this.equipWeapon("sword");
-    if (input.bowPressed || (this.bowKey && Phaser.Input.Keyboard.JustDown(this.bowKey)))
-      this.equipWeapon("bow");
+    if (!close && this.chestOpen) {
+      this.chestOpen = false;
+      this.weaponChoiceObjects.forEach((object) => object.destroy());
+      this.weaponChoiceObjects = [];
+    }
+    if (!this.weapon && close && !this.chestOpen) {
+      this.weaponPrompt.setText("E  ABRIR BAU").setVisible(true);
+    } else if (!this.chestOpen && !this.weapon) {
+      this.weaponPrompt.setVisible(false);
+    }
+    if (!this.weapon && close && (input.interactPressed ||
+      (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)))) {
+      this.chestOpen = true;
+      this.showWeaponChoices();
+    }
+    if (!this.chestOpen) return;
+    if (input.swordPressed || (this.swordKey && Phaser.Input.Keyboard.JustDown(this.swordKey))) this.equipWeapon("sword");
+    if (input.bowPressed || (this.bowKey && Phaser.Input.Keyboard.JustDown(this.bowKey))) this.equipWeapon("bow");
+  }
+
+  private showWeaponChoices(): void {
+    if (!this.weaponPrompt || !this.weaponChest) return;
+    this.weaponPrompt.setVisible(false);
+    this.weaponChoiceObjects.forEach((object) => object.destroy());
+    this.weaponChoiceObjects = [];
+    const x = this.weaponChest.x;
+    const y = this.weaponChest.y - 42;
+    const panel = this.add.graphics().setDepth(24);
+    panel.fillStyle(0x101b25, 0.96).fillRoundedRect(x - 48, y - 20, 96, 38, 4);
+    panel.lineStyle(2, 0xd7bd72, 1).strokeRoundedRect(x - 48, y - 20, 96, 38, 4);
+    const sword = this.add.image(x - 23, y - 5, "sword_icon").setDisplaySize(16, 16).setDepth(25);
+    const bow = this.add.image(x + 23, y - 5, "bow_icon").setDisplaySize(16, 16).setDepth(25);
+    const swordLabel = this.add.text(x - 23, y + 9, "1 ESPADA", { fontFamily: "monospace", fontSize: "5px", color: "#fff0bd" }).setOrigin(0.5).setDepth(25);
+    const bowLabel = this.add.text(x + 23, y + 9, "2 ARCO", { fontFamily: "monospace", fontSize: "5px", color: "#fff0bd" }).setOrigin(0.5).setDepth(25);
+    this.weaponChoiceObjects = [panel, sword, bow, swordLabel, bowLabel];
+    this.cameras.main.flash(90, 180, 210, 150);
   }
 
   private equipWeapon(weapon: "sword" | "bow"): void {
     this.weapon = weapon;
+    this.chestOpen = false;
+    this.weaponChoiceObjects.forEach((object) => object.destroy());
+    this.weaponChoiceObjects = [];
     this.weaponChest?.setTint(0x9fce8b);
     this.weaponPrompt?.setText(weapon === "sword" ? "ESPADA EQUIPADA  [J]" : "ARCO EQUIPADO  [J]");
     this.weaponPrompt?.setVisible(true);
+    this.weaponSprite?.destroy();
+    this.weaponSprite = this.add.image(this.player.x, this.player.y, weapon === "sword" ? "sword_icon" : "bow_icon")
+      .setDisplaySize(20, 20).setDepth(14);
     this.cameras.main.flash(120, 150, 210, 120);
   }
 
-  private attackBoss(time: number): void {
-    if (!this.weapon || !this.boss || this.bossHealth <= 0 || time - this.bossLastHit < 420) return;
+  private updateWeaponSprite(): void {
+    if (!this.weaponSprite || !this.weapon) return;
+    const direction = this.player.flipX ? -1 : 1;
+    this.weaponSprite.setPosition(this.player.x + direction * 9, this.player.y - 7);
+    this.weaponSprite.setFlipX(direction < 0);
+    if (this.weapon === "sword") this.weaponSprite.setAngle(direction < 0 ? -28 : 28);
+  }
+
+  private attackTargets(time: number): void {
+    if (!this.weapon || time - this.bossLastHit < 420) return;
     this.bossLastHit = time;
     const direction = this.player.flipX ? -1 : 1;
     if (this.weapon === "sword") {
-      const slashX = this.player.x + direction * 19;
-      const slash = this.add
-        .arc(slashX, this.player.y - 9, 17, -70, 70, false, 0xe9e7a8, 0.8)
-        .setStrokeStyle(3, 0xffffff)
-        .setDepth(15);
-      this.tweens.add({
-        targets: slash,
-        alpha: 0,
-        scale: 1.5,
-        duration: 170,
-        onComplete: () => slash.destroy(),
-      });
-      if (Math.abs(this.boss.x - this.player.x) < 43 && Math.abs(this.boss.y - this.player.y) < 55)
+      const slashX = this.player.x + direction * 20;
+      const slash = this.add.graphics().setDepth(18);
+      slash.lineStyle(4, 0xfff1a8, 1);
+      slash.beginPath();
+      slash.arc(slashX, this.player.y - 8, 19, direction < 0 ? Math.PI * 0.65 : -Math.PI * 0.65,
+        direction < 0 ? Math.PI * 1.35 : Math.PI * 0.65, false);
+      slash.strokePath();
+      slash.fillStyle(0xffffff, 0.85).fillCircle(slashX, this.player.y - 8, 3);
+      this.tweens.add({ targets: slash, alpha: 0, scale: 1.45, duration: 150, onComplete: () => slash.destroy() });
+      if (this.weaponSprite) {
+        this.weaponSprite.setVisible(false);
+        this.time.delayedCall(150, () => this.weaponSprite?.setVisible(true));
+        this.tweens.add({ targets: this.weaponSprite, angle: direction < 0 ? -150 : 150, duration: 100, yoyo: true });
+      }
+      let hitSomething = false;
+      for (const enemy of this.enemies) {
+        if (!enemy.active || enemy.dead) continue;
+        const dx = enemy.x - this.player.x;
+        const dy = Math.abs(enemy.y - this.player.y);
+        if (dx * direction > 0 && dx * direction < 38 && dy < 30) {
+          enemy.takeWeaponHit(direction);
+          this.spawnImpact(enemy.x, enemy.y - 10);
+          hitSomething = true;
+        }
+      }
+      if (this.boss && this.bossHealth > 0 &&
+          (this.boss.x - this.player.x) * direction > 0 &&
+          Math.abs(this.boss.x - this.player.x) < 48 &&
+          Math.abs(this.boss.y - this.player.y) < 58) {
         this.damageBoss();
+        this.spawnImpact(this.boss.x, this.boss.y - 28);
+        hitSomething = true;
+      }
+      if (hitSomething) this.cameras.main.shake(65, 0.0025);
       return;
     }
-    const arrow = this.add
-      .image(this.player.x + direction * 12, this.player.y - 10, "bow_icon")
-      .setDisplaySize(18, 18)
-      .setDepth(15)
-      .setFlipX(direction < 0);
+    const arrow = this.add.image(this.player.x + direction * 12, this.player.y - 10, "bow_icon")
+      .setDisplaySize(18, 18).setDepth(15).setFlipX(direction < 0);
     let hit = false;
     this.tweens.add({
-      targets: arrow,
-      x: arrow.x + direction * 190,
-      duration: 480,
-      ease: "Linear",
+      targets: arrow, x: arrow.x + direction * 190, duration: 480, ease: "Linear",
       onUpdate: () => {
-        if (
-          !hit &&
-          this.boss &&
-          Math.abs(arrow.x - this.boss.x) < 23 &&
-          Math.abs(arrow.y - (this.boss.y - 28)) < 34
-        ) {
-          hit = true;
-          this.damageBoss();
-          arrow.destroy();
+        if (hit) return;
+        const target = this.enemies.find((enemy) => enemy.active && !enemy.dead &&
+          Math.abs(arrow.x - enemy.x) < 15 && Math.abs(arrow.y - (enemy.y - 10)) < 20);
+        if (target) {
+          hit = true; target.takeWeaponHit(direction); this.spawnImpact(target.x, target.y - 10); arrow.destroy(); return;
+        }
+        if (this.boss && this.bossHealth > 0 &&
+          Math.abs(arrow.x - this.boss.x) < 23 && Math.abs(arrow.y - (this.boss.y - 28)) < 34) {
+          hit = true; this.damageBoss(); this.spawnImpact(this.boss.x, this.boss.y - 28); arrow.destroy();
         }
       },
-      onComplete: () => {
-        if (arrow.active) arrow.destroy();
-      },
+      onComplete: () => { if (arrow.active) arrow.destroy(); },
     });
+  }
+
+  private spawnImpact(x: number, y: number): void {
+    const burst = this.add.graphics().setDepth(22);
+    burst.lineStyle(2, 0xffe7a0, 1);
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8;
+      burst.lineBetween(x, y, x + Math.cos(angle) * 9, y + Math.sin(angle) * 9);
+    }
+    burst.fillStyle(0xffffff, 1).fillCircle(x, y, 2);
+    this.tweens.add({ targets: burst, alpha: 0, scale: 1.8, duration: 190, onComplete: () => burst.destroy() });
+    const spark = this.add.text(x, y - 14, "✦", { fontFamily: "monospace", fontSize: "12px", color: "#fff0a6" })
+      .setOrigin(0.5).setDepth(23);
+    this.tweens.add({ targets: spark, y: y - 25, alpha: 0, duration: 240, onComplete: () => spark.destroy() });
   }
 
   private damageBoss(): void {
     if (!this.boss || this.bossHealth <= 0) return;
     this.bossHealth -= 1;
     this.boss.setTint(0xffffff);
+    this.tweens.add({ targets: this.boss, x: this.boss.x + (this.player.flipX ? 7 : -7), duration: 55, yoyo: true });
     this.time.delayedCall(110, () => this.boss?.clearTint());
     this.cameras.main.shake(90, 0.003);
     if (this.bossHealth <= 0) {
@@ -633,16 +716,10 @@ export class LevelScene extends Phaser.Scene {
       portalBody.enable = true;
       this.portal.setAlpha(1);
       this.cameras.main.flash(250, 160, 210, 130);
-      this.add
-        .text(this.player.x, this.player.y - 42, "PORTAL LIBERADO!", {
-          fontFamily: "monospace",
-          fontSize: "9px",
-          color: "#e8f4b4",
-          backgroundColor: "#1c3428",
-          padding: { x: 4, y: 3 },
-        })
-        .setOrigin(0.5)
-        .setDepth(25);
+      this.add.text(this.player.x, this.player.y - 42, "PORTAL LIBERADO!", {
+        fontFamily: "monospace", fontSize: "9px", color: "#e8f4b4",
+        backgroundColor: "#1c3428", padding: { x: 4, y: 3 },
+      }).setOrigin(0.5).setDepth(25);
     }
   }
 
