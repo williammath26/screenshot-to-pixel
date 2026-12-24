@@ -8,7 +8,7 @@ function make(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx
   if (!canvas) return;
   const ctx = canvas.getContext(); ctx.imageSmoothingEnabled = false; draw(ctx); canvas.refresh();
 }
-function r(ctx: Ctx,x:number,y:number,w:number,h:number,c:string){ctx.fillStyle=c;ctx.fillRect(x,y,w,h,c);}
+function r(ctx: Ctx,x:number,y:number,w:number,h:number,c:string){ctx.fillStyle=c;ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 function makeBackdrop(scene: Phaser.Scene) {
   make(scene,"moonlit_backdrop",GAME_WIDTH,270,ctx=>{
     const g=ctx.createLinearGradient(0,0,0,270);g.addColorStop(0,"#101b39");g.addColorStop(.48,"#29365b");g.addColorStop(1,"#526044");ctx.fillStyle=g;ctx.fillRect(0,0,GAME_WIDTH,270);
