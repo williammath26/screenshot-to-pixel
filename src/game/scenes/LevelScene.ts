@@ -1,295 +1,89 @@
-import * as Phaser from "phaser";
-import { SoundManager } from "../audio/SoundManager";
-import { GAME_HEIGHT, SCENES, TILE } from "../config";
-import { REGISTRY_KEYS, type GameBus, type HudState } from "../core/events";
-import { Crystal } from "../entities/Crystal";
-import { Enemy } from "../entities/Enemy";
-import { Player } from "../entities/Player";
-import { Portal } from "../entities/Portal";
-import { getLevel, type LevelData } from "../levels";
-import { setupCollisions } from "../systems/CollisionSystem";
-import { Controls, type VirtualInput } from "../systems/Controls";
-import { LivesSystem } from "../systems/LivesSystem";
-import { ScoreSystem } from "../systems/ScoreSystem";
-import { buildTerrain } from "../world/LevelBuilder";
-import { ParallaxBackground } from "../world/ParallaxBackground";
+import type { LevelData } from "./types";
 
-type LevelState = "playing" | "finishing" | "over";
-interface MovingPlatformState {
-  sprite: Phaser.GameObjects.TileSprite;
-  body: Phaser.Physics.Arcade.Body;
-  lastX: number;
-  lastY: number;
-}
-
-/** Runs one data-driven level and wires reusable enemies, hazards and moving platforms. */
-export class LevelScene extends Phaser.Scene {
-  player!: Player;
-  private level!: LevelData;
-  private bus!: GameBus;
-  private controls!: Controls;
-  private background!: ParallaxBackground;
-  private score!: ScoreSystem;
-  private lives!: LivesSystem;
-  private portal!: Portal;
-  private movingPlatforms: MovingPlatformState[] = [];
-  private safePoint = { x: 0, y: 0 };
-  private state: LevelState = "playing";
-
-  constructor() {
-    super(SCENES.level);
-  }
-
-  init(data: { levelId?: string }): void {
-    this.level = getLevel(data.levelId);
-  }
-
-  get isPlaying(): boolean {
-    return this.state === "playing";
-  }
-
-  create(): void {
-    const level = this.level;
-    const worldWidth = level.widthTiles * TILE;
-    const groundY = level.groundRow * TILE;
-
-    this.state = "playing";
-    this.bus = this.registry.get(REGISTRY_KEYS.bus) as GameBus;
-    this.score = new ScoreSystem(level.crystals.length);
-    this.lives = new LivesSystem();
-    this.movingPlatforms = [];
-
-    this.physics.world.setBounds(0, 0, worldWidth, GAME_HEIGHT);
-    this.physics.world.setBoundsCollision(true, true, false, false);
-
-    this.background = new ParallaxBackground(this, groundY, level.theme);
-    const solids = buildTerrain(this, level);
-    const crystals = level.crystals.map(
-      (c, i) => new Crystal(this, c.x * TILE + TILE / 2, c.y * TILE + TILE / 2, i),
-    );
-    const enemies = level.enemies.map(
-      (enemy) =>
-        new Enemy(
-          this,
-          enemy.x * TILE + TILE / 2,
-          enemy.y * TILE,
-          enemy.patrolFrom * TILE + TILE / 2,
-          enemy.patrolTo * TILE - TILE / 2,
-          enemy.kind === "bat" ? 42 : 28,
-          enemy.kind,
-        ),
-    );
-
-    const spawnX = level.spawn.x * TILE + TILE / 2;
-    this.player = new Player(this, spawnX, groundY - 8);
-    this.safePoint = { x: spawnX, y: groundY - 8 };
-
-    const movingBodies: Phaser.Physics.Arcade.Sprite[] = [];
-    for (const definition of level.movingPlatforms ?? []) {
-      const x = definition.x * TILE;
-      const y = definition.y * TILE;
-      const platform = this.add
-        .tileSprite(
-          x + (definition.w * TILE) / 2,
-          y + TILE / 2,
-          definition.w * TILE,
-          TILE,
-          "tile_stone",
-        )
-        .setDepth(2)
-        .setTint(0xaaa3c8);
-      this.physics.add.existing(platform);
-      const body = platform.body as Phaser.Physics.Arcade.Body;
-      body.setAllowGravity(false).setImmovable(true);
-      movingBodies.push(platform as unknown as Phaser.Physics.Arcade.Sprite);
-
-      const destination =
-        definition.axis === "x"
-          ? { x: platform.x + definition.distance * TILE }
-          : { y: platform.y - definition.distance * TILE };
-      this.tweens.add({
-        targets: platform,
-        ...destination,
-        duration: (definition.distance * TILE * 1000) / definition.speed,
-        yoyo: true,
-        repeat: -1,
-        ease: "Sine.easeInOut",
-      });
-      this.movingPlatforms.push({ sprite: platform, body, lastX: platform.x, lastY: platform.y });
-    }
-
-    const hazards: Phaser.GameObjects.Zone[] = [];
-    for (const spike of level.spikes ?? []) {
-      const x = spike.x * TILE;
-      const y = spike.y * TILE;
-      const width = spike.w * TILE;
-      const graphic = this.add.graphics().setDepth(1);
-      graphic.fillStyle(0xd8e0ed, 1);
-      for (let index = 0; index < spike.w; index++) {
-        const left = x + index * TILE;
-        graphic.fillTriangle(left, y + TILE, left + TILE / 2, y + 3, left + TILE, y + TILE);
-      }
-      graphic.lineStyle(1, 0x596078, 1);
-      graphic.strokeRect(x, y + TILE - 2, width, 2);
-      const zone = this.add.zone(x + width / 2, y + TILE / 2 - 4, width, TILE + 8);
-      this.physics.add.existing(zone, true);
-      hazards.push(zone);
-    }
-
-    this.portal = new Portal(this, level.portal.x * TILE, groundY);
-    setupCollisions(
-      this,
-      {
-        player: this.player,
-        solids: [...solids, ...movingBodies],
-        crystals,
-        enemies,
-        portal: this.portal,
-        hazards,
-      },
-      {
-        onCrystal: (crystal) => this.collect(crystal),
-        onStomp: (enemy) => this.stomp(enemy),
-        onEnemyHit: () => this.hurt(false),
-        onHazard: () => this.hurt(false),
-        onPortal: () => this.finish(),
-      },
-    );
-
-    this.controls = new Controls(
-      this,
-      this.registry.get(REGISTRY_KEYS.virtualInput) as VirtualInput,
-    );
-    const onResume = () => this.controls.reset();
-    this.events.on(Phaser.Scenes.Events.RESUME, onResume);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.events.off(Phaser.Scenes.Events.RESUME, onResume);
-      SoundManager.stopMusic();
-    });
-
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, worldWidth, GAME_HEIGHT);
-    camera.setRoundPixels(true);
-    camera.startFollow(this.player, true, 0.15, 0.15);
-    camera.fadeIn(250);
-    this.emitHud("hud");
-  }
-
-  override update(time: number): void {
-    this.background.update(this.cameras.main.scrollX, time);
-    if (this.state !== "playing") return;
-
-    for (const platform of this.movingPlatforms) {
-      const dx = platform.sprite.x - platform.lastX;
-      const dy = platform.sprite.y - platform.lastY;
-      const body = this.player.arcadeBody;
-      const platformLeft = platform.sprite.x - platform.sprite.displayWidth / 2;
-      const platformRight = platform.sprite.x + platform.sprite.displayWidth / 2;
-      const standingOnPlatform =
-        body.bottom >= platform.sprite.y - TILE / 2 - 3 &&
-        body.bottom <= platform.sprite.y + 4 &&
-        body.right > platformLeft &&
-        body.left < platformRight;
-      if (standingOnPlatform && this.player.onGround) {
-        this.player.setPosition(this.player.x + dx, this.player.y + dy);
-      }
-      platform.lastX = platform.sprite.x;
-      platform.lastY = platform.sprite.y;
-      platform.body.updateFromGameObject();
-    }
-
-    const player = this.player;
-    player.move(this.controls.read(), time);
-    if (player.onGround && !player.invulnerable) {
-      this.safePoint = { x: player.x, y: player.y };
-    }
-    if (player.y > GAME_HEIGHT + 32) this.hurt(true);
-  }
-
-  private snapshot(): HudState {
-    return {
-      lives: this.lives.lives,
-      score: this.score.score,
-      crystals: this.score.crystals,
-      totalCrystals: this.score.totalCrystals,
-    };
-  }
-
-  private emitHud(event: "hud" | "gameover" | "complete"): void {
-    const state = this.snapshot();
-    if (event === "complete") this.bus.emit("complete", { ...state, levelId: this.level.id });
-    else this.bus.emit(event, state);
-  }
-
-  private collect(crystal: Crystal): void {
-    if (crystal.collected || this.state === "over") return;
-    crystal.collect();
-    this.score.collectCrystal();
-    SoundManager.play("crystal");
-    this.emitHud("hud");
-  }
-
-  private stomp(enemy: Enemy): void {
-    if (this.state !== "playing") return;
-    enemy.defeat();
-    this.player.bounce();
-    this.score.defeatEnemy();
-    SoundManager.play("enemy");
-    this.emitHud("hud");
-  }
-
-  private hurt(fell: boolean): void {
-    if (this.state !== "playing") return;
-    if (!fell && this.player.invulnerable) return;
-
-    this.lives.lose();
-    SoundManager.play("damage");
-    this.emitHud("hud");
-    this.cameras.main.shake(160, 0.008);
-
-    if (this.lives.isDead) {
-      this.state = "over";
-      this.player.freeze();
-      SoundManager.play("gameover");
-      SoundManager.stopMusic();
-      this.tweens.add({
-        targets: this.player,
-        y: this.player.y - 28,
-        angle: 180,
-        alpha: 0,
-        duration: 600,
-        ease: "Quad.easeOut",
-      });
-      this.time.delayedCall(800, () => this.emitHud("gameover"));
-      return;
-    }
-    this.player.respawnAt(this.safePoint.x, this.safePoint.y);
-  }
-
-  private finish(): void {
-    if (this.state !== "playing") return;
-    this.state = "finishing";
-    this.player.freeze();
-    SoundManager.play("complete");
-    SoundManager.stopMusic();
-    this.cameras.main.flash(300, 207, 139, 255);
-    this.tweens.add({
-      targets: this.player,
-      x: this.portal.x,
-      y: this.portal.centerY,
-      scale: 0,
-      angle: 720,
-      duration: 900,
-      ease: "Quad.easeIn",
-    });
-    this.tweens.add({
-      targets: this.portal,
-      scaleX: 1.15,
-      scaleY: 1.15,
-      duration: 300,
-      yoyo: true,
-      repeat: 1,
-    });
-    this.time.delayedCall(1100, () => this.emitHud("complete"));
-  }
-}
+/** The second stage: longer cave route with moving stone lifts, spikes and bats. */
+export const crystalCave: LevelData = {
+  id: "crystal-cave",
+  name: "Caverna dos Cristais",
+  theme: "caves",
+  widthTiles: 230,
+  groundRow: 14,
+  spawn: { x: 3 },
+  ground: [
+    { x: 0, w: 24 },
+    { x: 28, w: 20 },
+    { x: 52, w: 22 },
+    { x: 78, w: 18 },
+    { x: 100, w: 24 },
+    { x: 128, w: 20 },
+    { x: 152, w: 22 },
+    { x: 178, w: 18 },
+    { x: 200, w: 30 },
+  ],
+  platforms: [
+    { x: 12, y: 10, w: 4 },
+    { x: 34, y: 10, w: 4 },
+    { x: 43, y: 8, w: 3 },
+    { x: 58, y: 10, w: 4 },
+    { x: 68, y: 8, w: 3 },
+    { x: 84, y: 10, w: 4 },
+    { x: 108, y: 10, w: 4 },
+    { x: 118, y: 8, w: 3 },
+    { x: 136, y: 10, w: 4 },
+    { x: 160, y: 10, w: 4 },
+    { x: 170, y: 8, w: 3 },
+    { x: 184, y: 10, w: 4 },
+    { x: 208, y: 10, w: 4 },
+    { x: 218, y: 8, w: 4 },
+  ],
+  blocks: [
+    { x: 39, y: 13, w: 2, h: 1 },
+    { x: 91, y: 12, w: 2, h: 2 },
+    { x: 145, y: 13, w: 2, h: 1 },
+    { x: 193, y: 12, w: 2, h: 2 },
+  ],
+  crystals: [
+    { x: 12, y: 8.5 },
+    { x: 13, y: 8.5 },
+    { x: 35, y: 8.5 },
+    { x: 36, y: 8.5 },
+    { x: 44, y: 6.5 },
+    { x: 59, y: 8.5 },
+    { x: 60, y: 8.5 },
+    { x: 69, y: 6.5 },
+    { x: 85, y: 8.5 },
+    { x: 86, y: 8.5 },
+    { x: 109, y: 8.5 },
+    { x: 110, y: 8.5 },
+    { x: 119, y: 6.5 },
+    { x: 137, y: 8.5 },
+    { x: 138, y: 8.5 },
+    { x: 161, y: 8.5 },
+    { x: 171, y: 6.5 },
+    { x: 185, y: 8.5 },
+    { x: 186, y: 8.5 },
+    { x: 209, y: 8.5 },
+    { x: 219, y: 6.5 },
+    { x: 220, y: 6.5 },
+    { x: 224, y: 12.5 },
+  ],
+  enemies: [
+    { kind: "slime", x: 42, y: 14, patrolFrom: 38, patrolTo: 46 },
+    { kind: "bat", x: 66, y: 7, patrolFrom: 62, patrolTo: 73 },
+    { kind: "slime", x: 112, y: 14, patrolFrom: 106, patrolTo: 119 },
+    { kind: "bat", x: 166, y: 6, patrolFrom: 158, patrolTo: 174 },
+    { kind: "slime", x: 207, y: 14, patrolFrom: 203, patrolTo: 214 },
+  ],
+  movingPlatforms: [
+    { x: 25, y: 11, w: 4, axis: "x", distance: 5, speed: 48 },
+    { x: 96, y: 9, w: 4, axis: "y", distance: 3, speed: 42 },
+    { x: 176, y: 10, w: 4, axis: "x", distance: 5, speed: 52 },
+  ],
+  spikes: [
+    { x: 34, y: 14, w: 3 },
+    { x: 58, y: 14, w: 3 },
+    { x: 108, y: 14, w: 3 },
+    { x: 158, y: 14, w: 3 },
+    { x: 206, y: 14, w: 3 },
+  ],
+  portal: { x: 225 },
+};

@@ -163,12 +163,13 @@ function drawBackgrounds(scene: Phaser.Scene): void {
     });
   });
   canvasTexture(scene, TEX.clouds, GAME_WIDTH, 80, (ctx) => {
-    for (const [cx, cy, r] of [
+    const clouds: [number, number, number][] = [
       [50, 26, 9],
       [190, 48, 7],
       [300, 20, 10],
       [420, 54, 8],
-    ])
+    ];
+    for (const [cx, cy, r] of clouds)
       wrapped(cx, (x) => {
         disc(ctx, x - r, cy + 3, r - 2, "#cfe8fb");
         disc(ctx, x + r, cy + 3, r - 3, "#cfe8fb");
