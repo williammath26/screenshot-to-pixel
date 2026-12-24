@@ -67,7 +67,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setTexture(TEX.heroIdle);
     }
   }
-  bounce(velocity = PHYSICS.stompBounce): void {
+  bounce(velocity: number = PHYSICS.stompBounce): void {
     this.arcadeBody.setVelocityY(velocity);
     this.lastGroundedAt = -Infinity;
     this.jumpsUsed = 1;
