@@ -129,9 +129,7 @@ export class LevelScene extends Phaser.Scene {
       const y = spike.y * TILE;
       const width = spike.w * TILE;
       if (level.theme === "caves") {
-        this.add
-          .tileSprite(x + width / 2, y + TILE / 2 - 3, width, TILE, "cave_spike")
-          .setDepth(1);
+        this.add.tileSprite(x + width / 2, y + TILE / 2 - 3, width, TILE, "cave_spike").setDepth(1);
       } else {
         const graphic = this.add.graphics().setDepth(1);
         graphic.fillStyle(0xd8e0ed, 1);
@@ -283,10 +281,7 @@ export class LevelScene extends Phaser.Scene {
               .image(x, y, "cave_boulder")
               .setDisplaySize(radius * 2.5, radius * 2.5)
               .setDepth(5)
-          : this.add
-              .circle(x, y, radius, 0x777b86)
-              .setStrokeStyle(3, 0x454957)
-              .setDepth(5);
+          : this.add.circle(x, y, radius, 0x777b86).setStrokeStyle(3, 0x454957).setDepth(5);
       const zone = this.add.zone(x, y, radius * 1.7, radius * 1.7);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;
