@@ -206,7 +206,8 @@ export class LevelScene extends Phaser.Scene {
       const x = definition.x * TILE + TILE / 2;
       const startY = definition.y * TILE;
       const endY = groundY - 10;
-      const rock = this.add.triangle(x, startY, 0, 0, 14, 0, 7, 18, 0x9aa4b5)
+      const rock = this.add
+        .triangle(x, startY, 0, 0, 14, 0, 7, 18, 0x9aa4b5)
         .setOrigin(0.5, 0)
         .setDepth(5);
       const zone = this.add.zone(x, startY + 9, 14, 18);
@@ -247,7 +248,10 @@ export class LevelScene extends Phaser.Scene {
       const direction = definition.direction ?? 1;
       const distance = TILE * 5 * direction;
       const radius = 11;
-      const visual = this.add.circle(x, y, radius, 0x777b86).setStrokeStyle(3, 0x454957).setDepth(5);
+      const visual = this.add
+        .circle(x, y, radius, 0x777b86)
+        .setStrokeStyle(3, 0x454957)
+        .setDepth(5);
       const zone = this.add.zone(x, y, radius * 1.7, radius * 1.7);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;
@@ -270,7 +274,8 @@ export class LevelScene extends Phaser.Scene {
       const x = definition.x * TILE;
       const y = definition.y * TILE;
       const width = definition.w * TILE;
-      const visual = this.add.rectangle(x + width / 2, y + 8, width, 16, 0x477b36)
+      const visual = this.add
+        .rectangle(x + width / 2, y + 8, width, 16, 0x477b36)
         .setStrokeStyle(2, 0x244d2b)
         .setDepth(5);
       const zone = this.add.zone(x + width / 2, y + 8, width, 16);
@@ -295,7 +300,8 @@ export class LevelScene extends Phaser.Scene {
     for (const definition of level.carnivorousPlants ?? []) {
       const x = definition.x * TILE;
       const y = groundY - 5;
-      const visual = this.add.rectangle(x, y + 22, 22, 34, 0x5b9a45)
+      const visual = this.add
+        .rectangle(x, y + 22, 22, 34, 0x5b9a45)
         .setStrokeStyle(2, 0x285b31)
         .setDepth(5);
       const zone = this.add.zone(x, y + 22, 22, 30);
@@ -325,7 +331,8 @@ export class LevelScene extends Phaser.Scene {
     for (const definition of level.swingingLogs ?? []) {
       const x = definition.x * TILE;
       const y = definition.y * TILE;
-      const visual = this.add.rectangle(x, y, TILE * 2.2, 10, 0x80512f)
+      const visual = this.add
+        .rectangle(x, y, TILE * 2.2, 10, 0x80512f)
         .setStrokeStyle(2, 0x4e321f)
         .setDepth(5);
       const zone = this.add.zone(x, y, TILE * 2, 12);
