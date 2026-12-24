@@ -38,15 +38,15 @@ export class LevelScene extends Phaser.Scene {
   private state: LevelState = "playing";
   private doubleJumpUnlocked = false;
   private weapon: "sword" | "bow" | null = null;
-  private weaponChest?: Phaser.GameObjects.Image;
-  private weaponPrompt?: Phaser.GameObjects.Text;
-  private boss?: Phaser.Physics.Arcade.Sprite;
+  private weaponChest: Phaser.GameObjects.Image | undefined;
+  private weaponPrompt: Phaser.GameObjects.Text | undefined;
+  private boss: Phaser.Physics.Arcade.Sprite | undefined;
   private bossHealth = 0;
   private bossMaxHealth = 0;
-  private bossBar?: Phaser.GameObjects.Graphics;
-  private bossLabel?: Phaser.GameObjects.Text;
-  private swordKey?: Phaser.Input.Keyboard.Key;
-  private bowKey?: Phaser.Input.Keyboard.Key;
+  private bossBar: Phaser.GameObjects.Graphics | undefined;
+  private bossLabel: Phaser.GameObjects.Text | undefined;
+  private swordKey: Phaser.Input.Keyboard.Key | undefined;
+  private bowKey: Phaser.Input.Keyboard.Key | undefined;
   private bossLastHit = 0;
 
   constructor() {
