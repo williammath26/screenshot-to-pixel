@@ -139,6 +139,52 @@ export class LevelScene extends Phaser.Scene {
       hazards.push(zone);
     }
 
+    // Cave lava vents warn the player before erupting, then become temporary hazards.
+    for (const vent of level.lavaVents ?? []) {
+      const width = TILE * 2;
+      const height = TILE * 3.5;
+      const centerX = vent.x * TILE;
+      const topY = groundY - height;
+      const warningMs = vent.warningMs ?? 1000;
+      const activeMs = vent.activeMs ?? 850;
+      const cycleMs = vent.cycleMs ?? 1700;
+      const graphics = this.add.graphics().setDepth(4);
+      const zone = this.add.zone(centerX, topY + height / 2, width * 0.8, height);
+      this.physics.add.existing(zone, true);
+      const body = zone.body as Phaser.Physics.Arcade.StaticBody;
+      body.enable = false;
+      hazards.push(zone);
+
+      const scheduleEruption = () => {
+        if (!this.sys.isActive() || this.state !== "playing") return;
+        graphics.clear();
+        graphics.fillStyle(0xff6b1a, 0.45);
+        graphics.fillEllipse(centerX, groundY - 3, width * 0.9, 9);
+
+        this.time.delayedCall(warningMs, () => {
+          if (!this.sys.isActive() || this.state !== "playing") return;
+          graphics.clear();
+          graphics.fillStyle(0xb51f16, 1);
+          graphics.fillRect(centerX - width * 0.32, topY + 12, width * 0.64, height - 12);
+          graphics.fillStyle(0xff5a18, 1);
+          graphics.fillTriangle(centerX - width * 0.32, groundY, centerX - 3, topY, centerX + 2, groundY);
+          graphics.fillTriangle(centerX + 2, groundY, centerX + 5, topY + 8, centerX + width * 0.32, groundY);
+          graphics.fillStyle(0xffd34e, 1);
+          graphics.fillRect(centerX - 5, topY + 10, 10, height - 10);
+          body.enable = true;
+          body.updateFromGameObject();
+
+          this.time.delayedCall(activeMs, () => {
+            body.enable = false;
+            graphics.clear();
+            this.time.delayedCall(cycleMs, scheduleEruption);
+          });
+        });
+      };
+
+      this.time.delayedCall(vent.delayMs ?? 0, scheduleEruption);
+    }
+
     this.portal = new Portal(this, level.portal.x * TILE, groundY);
     setupCollisions(
       this,
