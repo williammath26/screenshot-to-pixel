@@ -95,5 +95,19 @@ export const enchantedForest: LevelData = {
     { kind: "bat", x: 56, y: 11.5, patrolFrom: 55, patrolTo: 57 },
     { kind: "bat", x: 102, y: 10.5, patrolFrom: 101, patrolTo: 103 },
   ],
+  thornVines: [
+    { x: 40, y: 12, w: 3, delayMs: 300 },
+    { x: 88, y: 12, w: 3, delayMs: 1200 },
+    { x: 138, y: 12, w: 3, delayMs: 2100 },
+  ],
+  carnivorousPlants: [
+    { x: 66, delayMs: 500 },
+    { x: 112, delayMs: 1500 },
+    { x: 172, delayMs: 2500 },
+  ],
+  swingingLogs: [
+    { x: 85, y: 8.5, delayMs: 700 },
+    { x: 145, y: 8.5, delayMs: 1900 },
+  ],
   portal: { x: 190 },
 };
