@@ -166,8 +166,6 @@ export class LevelScene extends Phaser.Scene {
         repeat: -1,
         ease: "Sine.easeInOut",
       });
-      const portalBody = this.portal?.trigger.body as Phaser.Physics.Arcade.StaticBody | undefined;
-      if (portalBody) portalBody.enable = false;
     }
 
     const movingBodies: Phaser.Physics.Arcade.Sprite[] = [];
