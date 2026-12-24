@@ -100,10 +100,7 @@ export function normalizeReachablePlatforms(level: LevelData): LevelData {
           crystal.y <= platform.y &&
           crystal.y >= platform.y - 3.5,
       )
-      .sort(
-        (a, b) =>
-          Math.abs(crystal.y - (a.y - 1.5)) - Math.abs(crystal.y - (b.y - 1.5)),
-      )[0];
+      .sort((a, b) => Math.abs(crystal.y - (a.y - 1.5)) - Math.abs(crystal.y - (b.y - 1.5)))[0];
 
     if (!attached) return { ...crystal };
     const movedPlatform = platforms[level.platforms.indexOf(attached)]!;
