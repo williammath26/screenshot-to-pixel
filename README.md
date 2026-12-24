@@ -1,15 +1,16 @@
 # Crystal Quest
 
-Crystal Quest é um jogo de plataforma 2D em pixel art, feito com React, TypeScript, Phaser 3 e Vite. A aventura é jogada diretamente no navegador.
+Crystal Quest é um jogo de plataforma 2D em pixel art 16 bits, feito com React, TypeScript, Phaser 3 e Vite. A aventura é jogada diretamente no navegador.
 
-## Conteúdo
+## Conteúdo atual
 
-- 3 mundos com 5 fases cada (15 fases no total).
-- Floresta Encantada, Cavernas Cristalinas e Montanhas Congeladas.
-- Cristais colecionáveis, slimes, plataformas, obstáculos e portais.
-- Desbloqueio progressivo de fases e mundos.
-- Pontuação e recordes por fase.
-- Salvamento local no navegador usando `localStorage`.
+- Floresta Encantada e Caverna dos Cristais como primeiras fases da aventura.
+- Seleção de fases com bloqueio progressivo.
+- Cristais colecionáveis, slimes e morcegos que podem ser derrotados pulando sobre eles.
+- Plataformas móveis, espinhos, obstáculos e portais.
+- Pontuação, melhores recordes e maior quantidade de cristais por fase.
+- Salvamento local no navegador usando `localStorage`, sem conta ou banco de dados.
+- Efeitos sonoros e música sintetizados pelo próprio jogo, com opção para ligar/desligar.
 - Controles por teclado e botões de toque para dispositivos móveis.
 
 ## Como jogar
@@ -45,13 +46,14 @@ bun run build
 - `src/game/scenes`: cenas Phaser e ciclo de jogo.
 - `src/game/entities`: jogador, inimigos, cristais e portal.
 - `src/game/levels`: dados e catálogo das fases.
-- `src/game/progression`: mundos, desbloqueios e persistência local.
-- `src/game/world`: construção do terreno e cenários em paralaxe.
+- `src/game/progression`: desbloqueios, recordes e persistência local.
+- `src/game/audio`: efeitos e música sintetizados com Web Audio.
+- `src/game/world`: construção do terreno, obstáculos e cenários em paralaxe.
 
-## Salvamento
+## Salvamento e áudio
 
-O progresso fica no armazenamento local do navegador. Não há conta, servidor ou banco de dados. Limpar os dados do site no navegador também apaga o progresso salvo.
+O progresso e a preferência de áudio ficam no armazenamento local do navegador. Não há conta, servidor ou banco de dados. A reprodução de áudio só é iniciada depois de uma interação do jogador. Limpar os dados do site no navegador também apaga o progresso e a preferência de áudio salvos.
 
 ## Tecnologias
 
-React 19 · TypeScript · Phaser 3 · Vite · Vitest · Tailwind CSS
+React 19 · TypeScript · Phaser 3 · Web Audio API · Vite · Vitest · Tailwind CSS

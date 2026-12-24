@@ -3,63 +3,43 @@ import { TEX } from "../assets/textures";
 import { GAME_HEIGHT, TILE } from "../config";
 import type { LevelData } from "../levels/types";
 
-/** Draws a level's terrain and returns the solid bodies the player collides with. */
+/** Draws stage terrain as reusable tile-based geometry and returns solid bodies. */
 export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.GameObjects.Zone[] {
   const solids: Phaser.GameObjects.Zone[] = [];
-  const groundY = level.groundRow * TILE;
-  const tint = level.theme === "caves" ? 0x9b8bb5 : level.theme === "ice" ? 0xa8dff5 : 0xffffff;
-  const groundTint =
-    level.theme === "caves" ? 0x9b8bb5 : level.theme === "ice" ? 0xb4eaff : 0xffffff;
-
+  const cave = level.theme === "caves";
+  const tint = cave ? 0xaaa3c8 : level.theme === "ice" ? 0xa8dff5 : 0xffffff;
+  const groundTint = cave ? 0xaaa3c8 : level.theme === "ice" ? 0xb4eaff : 0xffffff;
   const solid = (x: number, y: number, w: number, h: number) => {
     const zone = scene.add.zone(x + w / 2, y + h / 2, w, h);
     scene.physics.add.existing(zone, true);
     solids.push(zone);
   };
-
   level.ground.forEach((segment, index) => {
     const x = segment.x * TILE;
     const w = segment.w * TILE;
-    const depthBelow = GAME_HEIGHT - groundY;
-    scene.add
-      .tileSprite(x, groundY + TILE, w, depthBelow, TEX.dirt)
-      .setOrigin(0)
-      .setDepth(-10)
-      .setTint(tint);
-    scene.add
-      .tileSprite(x, groundY, w, TILE, TEX.grass)
-      .setOrigin(0)
-      .setDepth(-10)
-      .setTint(groundTint);
-    solid(x, groundY, w, GAME_HEIGHT - groundY + 64);
-
-    for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
-      const useBush = (tile + index) % 2 === 0;
-      scene.add
-        .image(tile * TILE + 8, groundY + 1, useBush ? TEX.bush : TEX.flower)
-        .setOrigin(0.5, 1)
-        .setDepth(-5)
-        .setTint(groundTint);
+    const depthBelow = GAME_HEIGHT - level.groundRow * TILE;
+    scene.add.tileSprite(x, level.groundRow * TILE + TILE, w, depthBelow, cave ? TEX.stone : TEX.dirt)
+      .setOrigin(0).setDepth(-10).setTint(tint);
+    scene.add.tileSprite(x, level.groundRow * TILE, w, TILE, cave ? TEX.stone : TEX.grass)
+      .setOrigin(0).setDepth(-10).setTint(groundTint);
+    solid(x, level.groundRow * TILE, w, GAME_HEIGHT - level.groundRow * TILE + 64);
+    if (!cave) {
+      for (let tile = segment.x + 2; tile < segment.x + segment.w - 2; tile += 5) {
+        const useBush = (tile + index) % 2 === 0;
+        scene.add.image(tile * TILE + 8, level.groundRow * TILE + 1, useBush ? TEX.bush : TEX.flower)
+          .setOrigin(0.5, 1).setDepth(-5).setTint(groundTint);
+      }
     }
   });
-
   for (const p of level.platforms) {
-    scene.add
-      .tileSprite(p.x * TILE, p.y * TILE, p.w * TILE, TILE, TEX.platform)
-      .setOrigin(0)
-      .setDepth(-10)
-      .setTint(groundTint);
+    scene.add.tileSprite(p.x * TILE, p.y * TILE, p.w * TILE, TILE, cave ? TEX.stone : TEX.platform)
+      .setOrigin(0).setDepth(-10).setTint(groundTint);
     solid(p.x * TILE, p.y * TILE, p.w * TILE, TILE);
   }
-
   for (const b of level.blocks) {
-    scene.add
-      .tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, TEX.stone)
-      .setOrigin(0)
-      .setDepth(-4)
-      .setTint(tint);
+    scene.add.tileSprite(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, TEX.stone)
+      .setOrigin(0).setDepth(-4).setTint(tint);
     solid(b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE);
   }
-
   return solids;
 }

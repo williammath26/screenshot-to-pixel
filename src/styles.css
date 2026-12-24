@@ -599,3 +599,10 @@
   .cq-level-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cq-selection-panel { padding: 1.2em 0.9em; }
 }
+
+
+.cq-keys dt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
