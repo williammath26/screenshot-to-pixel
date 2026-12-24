@@ -85,5 +85,11 @@ export const crystalCave: LevelData = {
     { x: 158, y: 14, w: 3 },
     { x: 206, y: 14, w: 3 },
   ],
+  lavaVents: [
+    { x: 26, delayMs: 0 },
+    { x: 76, delayMs: 650 },
+    { x: 126, delayMs: 1300 },
+    { x: 176, delayMs: 1950 },
+  ],
   portal: { x: 225 },
 };
