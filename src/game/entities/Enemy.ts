@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 
-/** Reusable ground slime or fixed-height flying bat patrol. */
+/** Reusable ground slime or flying bat patrol. Bats provide a stronger bounce. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   dead = false;
 
@@ -12,7 +12,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private minX: number,
     private maxX: number,
     private speed = 28,
-    kind: "slime" | "bat" = "slime",
+    readonly kind: "slime" | "bat" = "slime",
   ) {
     super(scene, x, surfaceY, kind === "bat" ? TEX.bat : TEX.slimeA);
     this.setOrigin(0.5, kind === "bat" ? 0.5 : 1);
