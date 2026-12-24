@@ -2,6 +2,8 @@ import { findWorldForLevel, getNextLevelId, WORLDS } from "./worlds";
 import { createInitialProgress, SaveSystem } from "./SaveSystem";
 import type { GameProgress, LevelResult } from "./types";
 
+export const DOUBLE_JUMP_UPGRADE = "double-jump";
+
 export class ProgressManager {
   private progress: GameProgress;
 
@@ -9,12 +11,17 @@ export class ProgressManager {
     const firstWorld = WORLDS[0]!;
     const firstLevelId = firstWorld.levelIds[0]!;
     this.progress = saveSystem.load() ?? createInitialProgress(firstLevelId, firstWorld.id);
+    this.progress.upgrades ??= [];
     this.normalize();
     this.persist();
   }
 
   getProgress(): GameProgress {
     return structuredClone(this.progress);
+  }
+
+  hasUpgrade(upgrade: string): boolean {
+    return (this.progress.upgrades ?? []).includes(upgrade);
   }
 
   isWorldUnlocked(worldId: string): boolean {
@@ -41,6 +48,12 @@ export class ProgressManager {
       this.progress.crystalsByLevel[result.levelId] ?? 0,
       Math.max(0, Math.floor(result.crystals)),
     );
+
+    // Completing the very first stage permanently unlocks the double jump.
+    if (result.levelId === WORLDS[0]!.levelIds[0] && !this.hasUpgrade(DOUBLE_JUMP_UPGRADE)) {
+      this.progress.upgrades ??= [];
+      this.progress.upgrades.push(DOUBLE_JUMP_UPGRADE);
+    }
 
     const nextLevelId = getNextLevelId(result.levelId);
     if (nextLevelId && !this.progress.unlockedLevels.includes(nextLevelId)) {
@@ -79,6 +92,7 @@ export class ProgressManager {
       this.progress.unlockedLevels.unshift(firstLevelId);
     if (!this.progress.unlockedWorlds.includes(firstWorld.id))
       this.progress.unlockedWorlds.unshift(firstWorld.id);
+    this.progress.upgrades = [...new Set(this.progress.upgrades ?? [])];
   }
 
   private persist(): void {
