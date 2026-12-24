@@ -245,7 +245,8 @@ export class LevelScene extends Phaser.Scene {
       this.movingHazards.push(zone);
       const drop = () => {
         if (!this.sys.isActive() || this.state !== "playing") return;
-        if (level.theme === "caves") (rock as Phaser.GameObjects.Image).setTint(0xffd166);\n        else (rock as Phaser.GameObjects.Triangle).setFillStyle(0xffd166);
+        if (level.theme === "caves") (rock as Phaser.GameObjects.Image).setTint(0xffd166);
+        else (rock as Phaser.GameObjects.Triangle).setFillStyle(0xffd166);
         this.time.delayedCall(550, () => {
           if (!this.sys.isActive() || this.state !== "playing") return;
           if (level.theme === "caves") (rock as Phaser.GameObjects.Image).setTint(0xffffff);\n          else (rock as Phaser.GameObjects.Triangle).setFillStyle(0x9aa4b5);
