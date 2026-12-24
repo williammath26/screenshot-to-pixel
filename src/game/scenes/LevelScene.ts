@@ -6,7 +6,7 @@ import { Crystal } from "../entities/Crystal";
 import { Enemy } from "../entities/Enemy";
 import { Player } from "../entities/Player";
 import { Portal } from "../entities/Portal";
-import { getLevel, normalizeReachablePlatforms, type LevelData } from "../levels";
+import { getLevel, type LevelData } from "../levels";
 import { setupCollisions } from "../systems/CollisionSystem";
 import { Controls, type VirtualInput } from "../systems/Controls";
 import { LivesSystem } from "../systems/LivesSystem";
@@ -41,7 +41,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   init(data: { levelId?: string }): void {
-    this.level = normalizeReachablePlatforms(getLevel(data.levelId));
+    this.level = getLevel(data.levelId);
   }
 
   get isPlaying(): boolean {
@@ -232,7 +232,7 @@ export class LevelScene extends Phaser.Scene {
   private stomp(enemy: Enemy): void {
     if (this.state !== "playing") return;
     enemy.defeat();
-    this.player.bounce();
+    this.player.bounce(enemy.kind === "bat" ? -430 : undefined);
     this.score.defeatEnemy();
     SoundManager.play("enemy");
     this.emitHud("hud");
