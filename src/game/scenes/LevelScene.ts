@@ -42,6 +42,7 @@ export class LevelScene extends Phaser.Scene {
   private enemies: Enemy[] = [];
   private chestOpen = false;
   private interactKey: Phaser.Input.Keyboard.Key | undefined;
+  private weaponChoiceObjects: Phaser.GameObjects.GameObject[] = [];
   private weaponChest: Phaser.GameObjects.Image | undefined;
   private weaponPrompt: Phaser.GameObjects.Text | undefined;
   private boss: Phaser.Physics.Arcade.Sprite | undefined;
@@ -77,6 +78,7 @@ export class LevelScene extends Phaser.Scene {
     this.enemies = [];
     this.weaponSprite = undefined;
     this.interactKey = undefined;
+    this.weaponChoiceObjects = [];
     this.boss = undefined;
     this.bossBar = undefined;
     this.bossLabel = undefined;
@@ -581,14 +583,27 @@ export class LevelScene extends Phaser.Scene {
 
   private showWeaponChoices(): void {
     if (!this.weaponPrompt || !this.weaponChest) return;
-    this.weaponPrompt.setText("1  ESPADA     2  ARCO").setVisible(true);
-    this.weaponPrompt.setPosition(this.weaponChest.x, this.weaponChest.y - 48);
+    this.weaponPrompt.setVisible(false);
+    this.weaponChoiceObjects.forEach((object) => object.destroy());
+    this.weaponChoiceObjects = [];
+    const x = this.weaponChest.x;
+    const y = this.weaponChest.y - 42;
+    const panel = this.add.graphics().setDepth(24);
+    panel.fillStyle(0x101b25, 0.96).fillRoundedRect(x - 48, y - 20, 96, 38, 4);
+    panel.lineStyle(2, 0xd7bd72, 1).strokeRoundedRect(x - 48, y - 20, 96, 38, 4);
+    const sword = this.add.image(x - 23, y - 5, "sword_icon").setDisplaySize(16, 16).setDepth(25);
+    const bow = this.add.image(x + 23, y - 5, "bow_icon").setDisplaySize(16, 16).setDepth(25);
+    const swordLabel = this.add.text(x - 23, y + 9, "1 ESPADA", { fontFamily: "monospace", fontSize: "5px", color: "#fff0bd" }).setOrigin(0.5).setDepth(25);
+    const bowLabel = this.add.text(x + 23, y + 9, "2 ARCO", { fontFamily: "monospace", fontSize: "5px", color: "#fff0bd" }).setOrigin(0.5).setDepth(25);
+    this.weaponChoiceObjects = [panel, sword, bow, swordLabel, bowLabel];
     this.cameras.main.flash(90, 180, 210, 150);
   }
 
   private equipWeapon(weapon: "sword" | "bow"): void {
     this.weapon = weapon;
     this.chestOpen = false;
+    this.weaponChoiceObjects.forEach((object) => object.destroy());
+    this.weaponChoiceObjects = [];
     this.weaponChest?.setTint(0x9fce8b);
     this.weaponPrompt?.setText(weapon === "sword" ? "ESPADA EQUIPADA  [J]" : "ARCO EQUIPADO  [J]");
     this.weaponPrompt?.setVisible(true);
@@ -677,8 +692,9 @@ export class LevelScene extends Phaser.Scene {
     }
     burst.fillStyle(0xffffff, 1).fillCircle(x, y, 2);
     this.tweens.add({ targets: burst, alpha: 0, scale: 1.8, duration: 190, onComplete: () => burst.destroy() });
-    this.add.text(x, y - 14, "✦", { fontFamily: "monospace", fontSize: "12px", color: "#fff0a6" })
-      .setOrigin(0.5).setDepth(23).setAlpha(1);
+    const spark = this.add.text(x, y - 14, "✦", { fontFamily: "monospace", fontSize: "12px", color: "#fff0a6" })
+      .setOrigin(0.5).setDepth(23);
+    this.tweens.add({ targets: spark, y: y - 25, alpha: 0, duration: 240, onComplete: () => spark.destroy() });
   }
 
   private damageBoss(): void {
