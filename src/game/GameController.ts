@@ -10,7 +10,7 @@ import type { VirtualInput } from "./systems/Controls";
 export class GameController {
   readonly bus = new EventBus<GameEvents>();
   readonly game: Phaser.Game;
-  private readonly virtualInput: VirtualInput = { left: false, right: false, jump: false };
+  private readonly virtualInput: VirtualInput = { left: false, right: false, jump: false, attack: false };
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
 
@@ -29,6 +29,7 @@ export class GameController {
     this.virtualInput.left = false;
     this.virtualInput.right = false;
     this.virtualInput.jump = false;
+    this.virtualInput.attack = false;
   }
 
   setDoubleJumpUnlocked(unlocked: boolean): void {
