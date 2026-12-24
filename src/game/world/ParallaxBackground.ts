@@ -51,7 +51,7 @@ export class ParallaxBackground {
     this.add(scene, TEX.treesNear, groundY + 2, 140, 0.5, 0, -60, true, palette.near);
     if (theme === "forest") {
       this.add(scene, "forest_mist_layer", groundY + 1, 118, 0.22, 1.5, -55, true);
-      this.add(scene, "forest_front_layer", GAME_HEIGHT + 18, 150, 0.62, 0, 8, true);
+      this.add(scene, "forest_front_layer", GAME_HEIGHT + 8, 82, 0.62, 0, -6, true);
     }
     scene.add
       .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, palette.pit)
