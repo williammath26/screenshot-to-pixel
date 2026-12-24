@@ -90,6 +90,10 @@ export const enchantedForest: LevelData = {
     { kind: "slime", x: 54, y: 14, patrolFrom: 49, patrolTo: 58 },
     { kind: "slime", x: 74, y: 11, patrolFrom: 72, patrolTo: 77 },
     { kind: "slime", x: 150, y: 9, patrolFrom: 147, patrolTo: 152 },
+    // Friendly traversal opportunities: stomp these bats to reach the higher ledges.
+    { kind: "bat", x: 12, y: 11.5, patrolFrom: 11, patrolTo: 13 },
+    { kind: "bat", x: 56, y: 11.5, patrolFrom: 55, patrolTo: 57 },
+    { kind: "bat", x: 102, y: 10.5, patrolFrom: 101, patrolTo: 103 },
   ],
   portal: { x: 190 },
 };
