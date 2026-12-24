@@ -79,7 +79,13 @@ export class LevelScene extends Phaser.Scene {
           enemy.y * TILE,
           enemy.patrolFrom * TILE + TILE / 2,
           enemy.patrolTo * TILE - TILE / 2,
-          enemy.kind === "bat" ? 42 : 28,
+          enemy.kind === "bat"
+            ? 42
+            : enemy.kind === "beast"
+              ? 40
+              : enemy.kind === "zombie"
+                ? 20
+                : 28,
           enemy.kind,
         ),
     );
@@ -307,7 +313,8 @@ export class LevelScene extends Phaser.Scene {
       const visual = this.add
         .image(x + width / 2, y + 8, "forest_thorn_vine")
         .setDisplaySize(width, 20)
-        .setDepth(5);
+        .setDepth(5)
+        .setTint(level.theme === "darkForest" ? 0x9a8b65 : 0xffffff);
       const zone = this.add.zone(x + width / 2, y + 8, width, 16);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;

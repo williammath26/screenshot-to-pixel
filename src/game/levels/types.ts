@@ -5,7 +5,7 @@
 export interface LevelData {
   id: string;
   name: string;
-  theme?: "forest" | "caves" | "ice";
+  theme?: "forest" | "darkForest" | "caves" | "ice";
   widthTiles: number;
   groundRow: number;
   spawn: { x: number };
@@ -13,7 +13,13 @@ export interface LevelData {
   platforms: { x: number; y: number; w: number }[];
   blocks: { x: number; y: number; w: number; h: number }[];
   crystals: { x: number; y: number }[];
-  enemies: { kind: "slime" | "bat"; x: number; y: number; patrolFrom: number; patrolTo: number }[];
+  enemies: {
+    kind: "slime" | "bat" | "zombie" | "beast";
+    x: number;
+    y: number;
+    patrolFrom: number;
+    patrolTo: number;
+  }[];
   movingPlatforms?: {
     x: number;
     y: number;

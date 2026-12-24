@@ -10,7 +10,11 @@ interface Layer {
 
 export class ParallaxBackground {
   private layers: Layer[] = [];
-  constructor(scene: Phaser.Scene, groundY: number, theme: "forest" | "caves" | "ice" = "forest") {
+  constructor(
+    scene: Phaser.Scene,
+    groundY: number,
+    theme: "forest" | "darkForest" | "caves" | "ice" = "forest",
+  ) {
     if (theme === "caves") {
       scene.add
         .image(0, 0, "cave_backdrop")
@@ -25,6 +29,28 @@ export class ParallaxBackground {
         .setOrigin(0)
         .setScrollFactor(0)
         .setDepth(-50);
+      return;
+    }
+    if (theme === "darkForest") {
+      scene.add
+        .image(0, 0, "dark_forest_backdrop")
+        .setOrigin(0)
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setScrollFactor(0)
+        .setDepth(-100);
+      this.add(scene, "dark_forest_far", groundY + 5, 126, 0.12, 0, -80, true);
+      this.add(scene, "dark_forest_mid", groundY + 2, 118, 0.3, 0, -70, true);
+      scene.add
+        .rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x101914)
+        .setOrigin(0)
+        .setScrollFactor(0)
+        .setDepth(-50);
+      const fog = scene.add.graphics().setScrollFactor(0.18).setDepth(-55);
+      fog.fillStyle(0x9aad78, 0.09);
+      for (let x = 0; x < GAME_WIDTH * 4; x += 110) {
+        fog.fillEllipse(x + 35, groundY - 22, 90, 15);
+        fog.fillEllipse(x + 82, groundY - 12, 72, 11);
+      }
       return;
     }
     const palette =
