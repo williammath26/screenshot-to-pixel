@@ -8,7 +8,6 @@ export function buildTerrain(scene: Phaser.Scene, level: LevelData): Phaser.Game
   const solids: Phaser.GameObjects.Zone[] = [];
   const cave = level.theme === "caves";
   const darkForest = level.theme === "darkForest";
-  const forest = level.theme === "forest" || darkForest;
   const tint = cave
     ? 0xaaa3c8
     : darkForest
