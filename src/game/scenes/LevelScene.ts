@@ -275,8 +275,8 @@ export class LevelScene extends Phaser.Scene {
       const y = definition.y * TILE;
       const width = definition.w * TILE;
       const visual = this.add
-        .rectangle(x + width / 2, y + 8, width, 16, 0x477b36)
-        .setStrokeStyle(2, 0x244d2b)
+        .image(x + width / 2, y + 8, "forest_thorn_vine")
+        .setDisplaySize(width, 20)
         .setDepth(5);
       const zone = this.add.zone(x + width / 2, y + 8, width, 16);
       this.physics.add.existing(zone, true);
@@ -301,10 +301,10 @@ export class LevelScene extends Phaser.Scene {
       const x = definition.x * TILE;
       const y = groundY - 5;
       const visual = this.add
-        .rectangle(x, y + 22, 22, 34, 0x5b9a45)
-        .setStrokeStyle(2, 0x285b31)
+        .image(x, groundY + 1, "forest_carnivorous_plant")
+        .setOrigin(0.5, 1)
         .setDepth(5);
-      const zone = this.add.zone(x, y + 22, 22, 30);
+      const zone = this.add.zone(x, groundY - 14, 22, 30);
       this.physics.add.existing(zone, true);
       const body = zone.body as Phaser.Physics.Arcade.StaticBody;
       body.enable = false;
@@ -314,8 +314,8 @@ export class LevelScene extends Phaser.Scene {
       const cycle = () => {
         if (!this.sys.isActive() || this.state !== "playing") return;
         visual.setVisible(true);
-        visual.setY(y - 5);
-        zone.setPosition(x, y - 5);
+        visual.setY(groundY + 1);
+        zone.setPosition(x, groundY - 14);
         body.enable = true;
         body.updateFromGameObject();
         this.time.delayedCall(900, () => {
@@ -332,8 +332,8 @@ export class LevelScene extends Phaser.Scene {
       const x = definition.x * TILE;
       const y = definition.y * TILE;
       const visual = this.add
-        .rectangle(x, y, TILE * 2.2, 10, 0x80512f)
-        .setStrokeStyle(2, 0x4e321f)
+        .image(x, y, "forest_swinging_log")
+        .setDisplaySize(TILE * 2.2, 20)
         .setDepth(5);
       const zone = this.add.zone(x, y, TILE * 2, 12);
       this.physics.add.existing(zone, true);
