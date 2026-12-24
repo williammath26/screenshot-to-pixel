@@ -45,6 +45,7 @@ export function CrystalQuest() {
   const [selectedWorld] = useState(FIRST_WORLD);
   const [nextLevelId, setNextLevelId] = useState<string | null>(null);
   const [newRecord, setNewRecord] = useState(false);
+  const [newDoubleJumpUpgrade, setNewDoubleJumpUpgrade] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(() => SoundManager.isEnabled());
 
   useEffect(() => {
@@ -71,8 +72,9 @@ export function CrystalQuest() {
         setNextLevelId(state.levelId ? (getNextLevelId(state.levelId) ?? null) : null);
         if (state.levelId && progressManagerRef.current) {
           try {
-            const previousBest =
-              progressManagerRef.current.getProgress().bestScores[state.levelId] ?? 0;
+            const previousProgress = progressManagerRef.current.getProgress();
+            const previousBest = previousProgress.bestScores[state.levelId] ?? 0;
+            const hadDoubleJump = previousProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false;
             setNewRecord(state.score > previousBest);
             const updatedProgress = progressManagerRef.current.completeLevel({
               levelId: state.levelId,
@@ -80,6 +82,10 @@ export function CrystalQuest() {
               crystals: state.crystals,
             });
             setProgress(updatedProgress);
+            setNewDoubleJumpUpgrade(
+              !hadDoubleJump &&
+                (updatedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false),
+            );
             controllerRef.current?.setDoubleJumpUnlocked(
               updatedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
             );
@@ -125,6 +131,7 @@ export function CrystalQuest() {
 
   const startCurrentLevel = useCallback(() => {
     setNewRecord(false);
+    setNewDoubleJumpUpgrade(false);
     SoundManager.unlock();
     SoundManager.startMusic(activeLevelIdRef.current);
     controllerRef.current?.setDoubleJumpUnlocked(
@@ -258,7 +265,7 @@ export function CrystalQuest() {
           onReplay={startCurrentLevel}
           onMenu={backToMenu}
           newRecord={newRecord}
-          doubleJumpUnlocked={progress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false}
+          doubleJumpUnlocked={newDoubleJumpUpgrade}
           {...(nextLevelId ? { onNextLevel: () => chooseLevel(nextLevelId) } : {})}
         />
       )}
