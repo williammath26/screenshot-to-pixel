@@ -57,7 +57,7 @@ export function CrystalQuest() {
       controller = new GameController(host);
       controllerRef.current = controller;
       controller.bus.on("ready", () => {
-        controller.setDoubleJumpUnlocked(
+        controllerRef.current?.setDoubleJumpUnlocked(
           progressManagerRef.current?.hasUpgrade(DOUBLE_JUMP_UPGRADE) ?? false,
         );
         setScreen("menu");
