@@ -565,7 +565,11 @@ export class LevelScene extends Phaser.Scene {
     if (!this.weaponChest || !this.weaponPrompt) return;
     const close = Math.abs(this.player.x - this.weaponChest.x) < 38 &&
       Math.abs(this.player.y - this.weaponChest.y) < 52;
-    if (!close && this.chestOpen) this.chestOpen = false;
+    if (!close && this.chestOpen) {
+      this.chestOpen = false;
+      this.weaponChoiceObjects.forEach((object) => object.destroy());
+      this.weaponChoiceObjects = [];
+    }
     if (!this.weapon && close && !this.chestOpen) {
       this.weaponPrompt.setText("E  ABRIR BAU").setVisible(true);
     } else if (!this.chestOpen && !this.weapon) {
