@@ -132,7 +132,7 @@ export function CrystalQuest() {
     );
     controllerRef.current?.startLevel(activeLevelIdRef.current);
     setScreen("playing");
-  }, []);
+  }, [progress]);
   const chooseLevel = useCallback((levelId: string) => {
     activeLevelIdRef.current = levelId;
     setNewRecord(false);
@@ -143,7 +143,7 @@ export function CrystalQuest() {
     );
     controllerRef.current?.startLevel(levelId);
     setScreen("playing");
-  }, []);
+  }, [progress]);
   const pause = useCallback(() => {
     if (controllerRef.current?.pause()) {
       SoundManager.stopMusic();
