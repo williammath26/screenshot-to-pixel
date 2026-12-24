@@ -1,7 +1,9 @@
 import * as Phaser from "phaser";
 import { ANIM, TEX } from "../assets/textures";
 
-/** Reusable ground slime or flying bat patrol. Bats provide a stronger bounce. */
+export type EnemyKind = "slime" | "bat" | "zombie" | "beast";
+
+/** Reusable ground and flying enemies. Bats provide a stronger bounce. */
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
   dead = false;
 
@@ -12,18 +14,24 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private minX: number,
     private maxX: number,
     private speed = 28,
-    readonly kind: "slime" | "bat" = "slime",
+    readonly kind: EnemyKind = "slime",
   ) {
-    super(scene, x, surfaceY, kind === "bat" ? TEX.bat : TEX.slimeA);
+    const texture =
+      kind === "bat" ? TEX.bat :
+      kind === "zombie" ? "dark_zombie" :
+      kind === "beast" ? "dark_beast" : TEX.slimeA;
+    super(scene, x, surfaceY, texture);
     this.setOrigin(0.5, kind === "bat" ? 0.5 : 1);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(5);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body
-      .setSize(kind === "bat" ? 14 : 12, kind === "bat" ? 10 : 9)
-      .setOffset(kind === "bat" ? 1 : 2, kind === "bat" ? 3 : 3);
+    const size =
+      kind === "bat" ? [14, 10, 1, 3] :
+      kind === "zombie" ? [15, 24, 4, 3] :
+      kind === "beast" ? [24, 15, 3, 4] : [12, 9, 2, 3];
+    body.setSize(size[0], size[1]).setOffset(size[2], size[3]);
     body.setVelocityX(-this.speed);
     if (kind === "slime") this.anims.play(ANIM.slimeWalk);
   }
@@ -38,6 +46,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.setVelocityX(-this.speed);
       this.setFlipX(false);
     }
+    if (this.kind === "zombie") this.setAngle(Math.sin(time / 170) * 3);
+    if (this.kind === "beast") this.setAngle(Math.sin(time / 95) * 2);
   }
 
   defeat(): void {
