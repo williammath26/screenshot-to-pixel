@@ -116,8 +116,8 @@ export function ControlsPanel({ onClose }: { onClose: () => void }) {
         <dd>Pausar</dd>
       </dl>
       <p className="cq-text">
-        No celular, use os botões na tela para andar e pular. Na quinta fase, escolha espada ou arco no baú e use o botão de ataque. Após desbloquear o upgrade, toque em
-        pular novamente no ar.
+        No celular, use os botões na tela para andar e pular. Na quinta fase, escolha espada ou arco
+        no baú e use o botão de ataque. Após desbloquear o upgrade, toque em pular novamente no ar.
       </p>
       <div className="cq-buttons">
         <PixelButton onClick={onClose}>VOLTAR</PixelButton>
