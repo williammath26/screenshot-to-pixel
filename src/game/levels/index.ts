@@ -19,6 +19,7 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   const seed = worldIndex * 17 + levelIndex * 11;
   const darkForest = worldIndex === 0 && levelIndex === 0;
   const mossyRuins = worldIndex === 0 && levelIndex === 1;
+  const moonlitGrove = worldIndex === 0 && levelIndex === 2;
   const ground = [{ x: 0, w: 18 }];
   const platforms: LevelData["platforms"] = [];
   const blocks: LevelData["blocks"] = [];
@@ -58,7 +59,9 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
   return {
     id,
     name: levelNames[worldIndex]![levelIndex]!,
-    theme: darkForest
+    theme: moonlitGrove
+      ? "moonlit"
+      : darkForest
       ? "darkForest"
       : mossyRuins
         ? "ruins"
@@ -82,6 +85,8 @@ function buildLevel(worldIndex: number, levelIndex: number): LevelData {
           { x: 167, y: 12, w: 3, delayMs: 2500 },
         ]
       : undefined,
+    weaponChest: moonlitGrove ? { x: 12, y: 13 } : undefined,
+    boss: moonlitGrove ? { x: 184, y: 14, health: 6 } : undefined,
     portal: { x: 194 },
   };
 }
