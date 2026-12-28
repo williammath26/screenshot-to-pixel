@@ -27,6 +27,9 @@ export class GameController {
     this.bus.on("complete", () => {
       this.equippedWeapon = this.levelScene.getEquippedWeapon();
     });
+    this.bus.on("weaponChanged", ({ weapon }) => {
+      this.equippedWeapon = weapon;
+    });
     if (import.meta.env.DEV) {
       (window as unknown as { __crystalQuest?: GameController }).__crystalQuest = this;
     }
@@ -47,6 +50,10 @@ export class GameController {
 
   setDoubleJumpUnlocked(unlocked: boolean): void {
     this.doubleJumpUnlocked = unlocked;
+  }
+
+  setEquippedWeapon(weapon: "sword" | "bow" | null): void {
+    this.equippedWeapon = weapon;
   }
 
   clearEquippedWeapon(): void {

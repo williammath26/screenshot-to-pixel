@@ -1,8 +1,12 @@
 import { findWorldForLevel, getNextLevelId, WORLDS } from "./worlds";
 import { createInitialProgress, SaveSystem } from "./SaveSystem";
-import type { GameProgress, LevelResult } from "./types";
+import type { EquippedWeapon, GameProgress, LevelResult } from "./types";
 
 export const DOUBLE_JUMP_UPGRADE = "double-jump";
+
+export function experienceRequiredForLevel(level: number): number {
+  return Math.max(100, level * 100);
+}
 
 export class ProgressManager {
   private progress: GameProgress;
@@ -11,7 +15,6 @@ export class ProgressManager {
     const firstWorld = WORLDS[0]!;
     const firstLevelId = firstWorld.levelIds[0]!;
     this.progress = saveSystem.load() ?? createInitialProgress(firstLevelId, firstWorld.id);
-    this.progress.upgrades ??= [];
     this.normalize();
     this.persist();
   }
@@ -21,7 +24,7 @@ export class ProgressManager {
   }
 
   hasUpgrade(upgrade: string): boolean {
-    return (this.progress.upgrades ?? []).includes(upgrade);
+    return this.progress.upgrades.includes(upgrade);
   }
 
   isWorldUnlocked(worldId: string): boolean {
@@ -30,6 +33,40 @@ export class ProgressManager {
 
   isLevelUnlocked(levelId: string): boolean {
     return this.progress.unlockedLevels.includes(levelId);
+  }
+
+  awardExperience(amount: number): GameProgress {
+    const reward = Math.max(0, Math.floor(amount));
+    if (reward === 0) return this.getProgress();
+
+    this.progress.player.experience += reward;
+    while (
+      this.progress.player.experience >=
+      experienceRequiredForLevel(this.progress.player.level)
+    ) {
+      this.progress.player.experience -= experienceRequiredForLevel(this.progress.player.level);
+      this.progress.player.level += 1;
+      this.progress.player.maxHealth += 10;
+      this.progress.player.health = this.progress.player.maxHealth;
+      this.progress.player.attributes.strength += 2;
+      this.progress.player.attributes.defense += 1;
+    }
+    this.persist();
+    return this.getProgress();
+  }
+
+  setEquippedWeapon(weapon: EquippedWeapon): GameProgress {
+    this.progress.player.equippedWeapon = weapon;
+    this.persist();
+    return this.getProgress();
+  }
+
+  setCheckpoint(levelId: string, checkpointId: string): GameProgress {
+    if (this.isLevelUnlocked(levelId) && checkpointId.trim()) {
+      this.progress.checkpoint = { levelId, checkpointId };
+      this.persist();
+    }
+    return this.getProgress();
   }
 
   completeLevel(result: LevelResult): GameProgress {
@@ -49,9 +86,7 @@ export class ProgressManager {
       Math.max(0, Math.floor(result.crystals)),
     );
 
-    // Completing the very first stage permanently unlocks the double jump.
     if (result.levelId === WORLDS[0]!.levelIds[0] && !this.hasUpgrade(DOUBLE_JUMP_UPGRADE)) {
-      this.progress.upgrades ??= [];
       this.progress.upgrades.push(DOUBLE_JUMP_UPGRADE);
     }
 
@@ -92,7 +127,13 @@ export class ProgressManager {
       this.progress.unlockedLevels.unshift(firstLevelId);
     if (!this.progress.unlockedWorlds.includes(firstWorld.id))
       this.progress.unlockedWorlds.unshift(firstWorld.id);
-    this.progress.upgrades = [...new Set(this.progress.upgrades ?? [])];
+    this.progress.upgrades = [...new Set(this.progress.upgrades)];
+    if (!validLevelIds.has(this.progress.checkpoint.levelId)) {
+      this.progress.checkpoint = { levelId: firstLevelId, checkpointId: "start" };
+    }
+    if (!this.isLevelUnlocked(this.progress.checkpoint.levelId)) {
+      this.progress.checkpoint = { levelId: firstLevelId, checkpointId: "start" };
+    }
   }
 
   private persist(): void {

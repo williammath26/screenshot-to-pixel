@@ -60,9 +60,20 @@ export function CrystalQuest() {
         controllerRef.current?.setDoubleJumpUnlocked(
           progressManagerRef.current?.hasUpgrade(DOUBLE_JUMP_UPGRADE) ?? false,
         );
+        controllerRef.current?.setEquippedWeapon(
+          progressManagerRef.current?.getProgress().player.equippedWeapon ?? null,
+        );
         setScreen("menu");
       });
       controller.bus.on("hud", setHud);
+      controller.bus.on("experience", ({ amount }) => {
+        const updated = progressManagerRef.current?.awardExperience(amount);
+        if (updated) setProgress(updated);
+      });
+      controller.bus.on("weaponChanged", ({ weapon }) => {
+        const updated = progressManagerRef.current?.setEquippedWeapon(weapon);
+        if (updated) setProgress(updated);
+      });
       controller.bus.on("gameover", (state) => {
         setHud(state);
         setScreen("gameover");
@@ -126,6 +137,7 @@ export function CrystalQuest() {
     controllerRef.current?.setDoubleJumpUnlocked(
       loadedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
     );
+    controllerRef.current?.setEquippedWeapon(loadedProgress.player.equippedWeapon);
   }, []);
 
   const startCurrentLevel = useCallback(() => {
@@ -221,7 +233,7 @@ export function CrystalQuest() {
     <main className="cq-root">
       <div className="cq-stage">
         <div ref={hostRef} className="cq-canvas" />
-        {inLevel && <Hud hud={hud} onPause={pause} />}
+        {inLevel && <Hud hud={hud} player={progress.player} onPause={pause} />}
       </div>
       {screen === "loading" && (
         <div className="cq-overlay">

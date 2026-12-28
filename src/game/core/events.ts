@@ -12,6 +12,8 @@ export interface GameEvents {
   hud: HudState;
   gameover: HudState;
   complete: HudState;
+  experience: { amount: number; source: "enemy" | "crystal" | "boss" };
+  weaponChanged: { weapon: "sword" | "bow" };
 }
 
 type Listener<T> = (payload: T) => void;

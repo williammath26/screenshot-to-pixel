@@ -1,12 +1,34 @@
 import { CRYSTAL, HEART, HEART_EMPTY } from "@/game/assets/sprites";
 import { START_LIVES } from "@/game/config";
 import type { HudState } from "@/game/core/events";
+import type { PlayerProgress } from "@/game/progression/types";
+import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
 import { PauseGlyph, PixelArt } from "./PixelArt";
 
-export function Hud({ hud, onPause }: { hud: HudState; onPause: () => void }) {
+export function Hud({
+  hud,
+  player,
+  onPause,
+}: {
+  hud: HudState;
+  player: PlayerProgress;
+  onPause: () => void;
+}) {
+  const xpRequired = experienceRequiredForLevel(player.level);
+  const xpPercent = Math.min(100, (player.experience / xpRequired) * 100);
   return (
     <div className="cq-hud">
       <div className="cq-hud-group">
+        <div
+          className="cq-rpg-chip"
+          aria-label={`Nível ${player.level}, experiência ${player.experience} de ${xpRequired}`}
+        >
+          <div className="cq-rpg-level">NV {player.level}</div>
+          <div className="cq-xp-track">
+            <div className="cq-xp-fill" style={{ width: `${xpPercent}%` }} />
+          </div>
+          <span className="cq-xp-label">{player.experience}/{xpRequired} XP</span>
+        </div>
         <div
           className="cq-chip"
           role="img"
