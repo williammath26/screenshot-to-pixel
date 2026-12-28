@@ -889,6 +889,7 @@ export class LevelScene extends Phaser.Scene {
     if (!this.shieldVisual) return;
     const direction = this.player.flipX ? -1 : 1;
     this.shieldVisual.setPosition(this.player.x + direction * 13, this.player.y - 3)
+      .setDepth(this.player.y + 10)
       .setVisible(this.shieldBlocking).setAngle(direction < 0 ? -8 : 8);
   }
 
@@ -1008,6 +1009,7 @@ export class LevelScene extends Phaser.Scene {
     const direction = this.player.flipX ? -1 : 1;
     this.weaponSprite
       .setPosition(this.player.x + direction * 9, this.player.y - 5)
+      .setDepth(this.player.y + 9)
       .setFlipX(direction < 0);
     if (!this.weaponSwinging) {
       this.weaponSprite.setAngle(
