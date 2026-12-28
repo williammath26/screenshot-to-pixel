@@ -677,7 +677,7 @@ export class LevelScene extends Phaser.Scene {
     addHouse(170, 700, 150, 112, 0x8c6a9d, "CASA");
     addHouse(505, 735, 150, 112, 0x9b7848, "FERREIRO");
 
-    const trees = [
+    const trees: [number, number][] = [
       [75, 105], [370, 110], [760, 90], [1080, 115], [1380, 130],
       [95, 350], [390, 335], [1190, 260], [1390, 390], [90, 650],
       [390, 850], [760, 900], [940, 835], [1370, 740], [1160, 600],
