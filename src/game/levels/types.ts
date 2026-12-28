@@ -5,7 +5,7 @@
 export interface LevelData {
   id: string;
   name: string;
-  theme?: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice";
+  theme?: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice" | "village";
   widthTiles: number;
   groundRow: number;
   spawn: { x: number };
@@ -50,6 +50,7 @@ export interface LevelData {
   /** Optional altar positions in tile coordinates; IDs are stable save identifiers. */
   checkpoints?: { id: string; x: number }[];
   weaponChest?: { x: number; y: number };
+  chests?: { id: string; x: number; reward: "crystals" | "points" | "sword" | "shield" | "empty"; amount?: number }[];
   boss?: { x: number; y: number; health: number };
   portal: { x: number };
 }
