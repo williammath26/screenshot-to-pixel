@@ -3,6 +3,7 @@ import { CRYSTAL } from "@/game/assets/sprites";
 import type { HudState } from "@/game/core/events";
 import type { WorldDefinition, GameProgress } from "@/game/progression/types";
 import { LEVELS } from "@/game/levels";
+import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
 import { ArrowLeftGlyph, ArrowRightGlyph, PixelArt } from "./PixelArt";
 
 export function PixelButton({
@@ -41,12 +42,14 @@ function Logo() {
 }
 export function MainMenu({
   onPlay,
+  onCharacter,
   onControls,
   onAbout,
   soundEnabled,
   onToggleSound,
 }: {
   onPlay: () => void;
+  onCharacter: () => void;
   onControls: () => void;
   onAbout: () => void;
   soundEnabled: boolean;
@@ -57,6 +60,7 @@ export function MainMenu({
       <Logo />
       <nav className="cq-buttons" aria-label="Menu principal">
         <PixelButton onClick={onPlay}>JOGAR</PixelButton>
+        <PixelButton onClick={onCharacter} variant="secondary">PERSONAGEM</PixelButton>
         <PixelButton onClick={onToggleSound} variant="secondary">
           SOM: {soundEnabled ? "LIGADO" : "DESLIGADO"}
         </PixelButton>
@@ -70,6 +74,47 @@ export function MainMenu({
     </div>
   );
 }
+export function CharacterScreen({ progress, onBack }: { progress: GameProgress; onBack: () => void }) {
+  const { player } = progress;
+  const xpRequired = experienceRequiredForLevel(player.level);
+  const xpPercent = Math.min(100, (player.experience / xpRequired) * 100);
+  const weaponName = player.equippedWeapon === "sword" ? "Espada" : player.equippedWeapon === "bow" ? "Arco" : "Nenhuma arma equipada";
+  const attributes = [
+    { key: "FOR", label: "Força", value: player.attributes.strength, detail: "Aumenta o dano das armas." },
+    { key: "DEF", label: "Defesa", value: player.attributes.defense, detail: "Reduz o dano recebido." },
+    { key: "AGI", label: "Agilidade", value: player.attributes.agility, detail: "Aumenta a velocidade." },
+    { key: "MAG", label: "Magia", value: player.attributes.magic, detail: "Aumenta a cura das poções." },
+  ];
+  return (
+    <div className="cq-overlay cq-dim cq-selection">
+      <section className="cq-panel cq-character-panel" role="dialog" aria-modal="true" aria-label="Personagem e inventário">
+        <header className="cq-character-header">
+          <div className="cq-character-avatar" aria-hidden="true">✦</div>
+          <div><p className="cq-character-kicker">AVENTUREIRO</p><h2 className="cq-panel-title">PERSONAGEM</h2><strong className="cq-character-level">NÍVEL {player.level}</strong></div>
+        </header>
+        <section className="cq-character-section" aria-label="Experiência">
+          <div className="cq-character-section-heading"><h3>EXPERIÊNCIA</h3><span>{player.experience} / {xpRequired} XP</span></div>
+          <div className="cq-character-xp-track"><div className="cq-character-xp-fill" style={{ width: `${xpPercent}%` }} /></div>
+        </section>
+        <section className="cq-character-section" aria-label="Atributos">
+          <h3>ATRIBUTOS</h3>
+          <div className="cq-character-stat-grid">
+            {attributes.map((attribute) => <article className="cq-character-stat" key={attribute.key}><span className="cq-character-stat-key">{attribute.key}</span><strong>{attribute.value}</strong><span className="cq-character-stat-name">{attribute.label}</span><small>{attribute.detail}</small></article>)}
+          </div>
+        </section>
+        <section className="cq-character-equipment-grid">
+          <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">♥</span><div><small>VIDA</small><strong>{player.health} / {player.maxHealth} HP</strong></div></article>
+          <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">⚔</span><div><small>ARMA EQUIPADA</small><strong>{weaponName}</strong></div></article>
+          <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">✚</span><div><small>INVENTÁRIO</small><strong>{player.inventory.healthPotion} / 5 poções</strong></div></article>
+          <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">✧</span><div><small>HABILIDADES</small><strong>{progress.upgrades.includes("double-jump") ? "Salto duplo" : "Nenhuma habilidade"}</strong></div></article>
+        </section>
+        <p className="cq-character-note">As poções recuperam vida durante a aventura. Pressione Q ou use o botão de poção no celular.</p>
+        <div className="cq-buttons"><PixelButton onClick={onBack}>VOLTAR AO MENU</PixelButton></div>
+      </section>
+    </div>
+  );
+}
+
 function Dialog({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="cq-overlay cq-dim">
