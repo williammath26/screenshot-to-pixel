@@ -702,7 +702,7 @@ export class LevelScene extends Phaser.Scene {
         if (dx * direction > 0 && dx * direction < 42 && dy < 32) {
           if (target.takeWeaponHit(direction)) {
             this.spawnImpact(target.x, target.y - 10);
-            if (target.dead) this.bus.emit("experience", { amount: target.kind === "beast" ? 25 : target.kind === "zombie" ? 20 : target.kind === "bat" ? 15 : 10, source: "enemy" });
+            if (target.dead) this.rewardEnemyExperience(target);
             hitSomething = true;
           }
         }
@@ -767,7 +767,7 @@ export class LevelScene extends Phaser.Scene {
         if (target && target.takeWeaponHit(direction)) {
           hit = true;
           this.spawnImpact(target.x, target.y - 10);
-          if (target.dead) this.bus.emit("experience", { amount: target.kind === "beast" ? 25 : target.kind === "zombie" ? 20 : target.kind === "bat" ? 15 : 10, source: "enemy" });
+          if (target.dead) this.rewardEnemyExperience(target);
           arrow.destroy();
           trail.destroy();
           return;
@@ -895,9 +895,15 @@ export class LevelScene extends Phaser.Scene {
     enemy.defeat();
     this.player.bounce(enemy.kind === "bat" ? -430 : undefined);
     this.score.defeatEnemy();
-    this.bus.emit("experience", { amount: enemy.kind === "beast" ? 25 : enemy.kind === "zombie" ? 20 : enemy.kind === "bat" ? 15 : 10, source: "enemy" });
+    this.rewardEnemyExperience(enemy);
     SoundManager.play("enemy");
     this.emitHud("hud");
+  }
+
+  private rewardEnemyExperience(enemy: Enemy): void {
+    const amount =
+      enemy.kind === "beast" ? 25 : enemy.kind === "zombie" ? 20 : enemy.kind === "bat" ? 15 : 10;
+    this.bus.emit("experience", { amount, source: "enemy" });
   }
 
   private hurt(fell: boolean): void {
