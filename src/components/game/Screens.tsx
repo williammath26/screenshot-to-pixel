@@ -309,10 +309,12 @@ const MAP_STOPS = [
 export function WorldMapScreen({
   progress,
   onSelectLevel,
+  onSelectWorld,
   onBack,
 }: {
   progress: GameProgress;
   onSelectLevel: (levelId: string) => void;
+  onSelectWorld: (world: WorldDefinition) => void;
   onBack: () => void;
 }) {
   const firstWorld = WORLDS[0]!;
@@ -366,8 +368,22 @@ export function WorldMapScreen({
             </button>
           );
         })}
-        <div className="cq-map-future cq-map-future-caves"><span>❄️</span><strong>MONTANHAS GELADAS</strong><small>REGIÃO DISTANTE</small></div>
-        <div className="cq-map-future cq-map-future-ice"><span>⛰️</span><strong>FRONTEIRA DO NORTE</strong><small>AINDA NÃO DESCOBERTA</small></div>
+        {WORLDS.slice(1).map((world, index) => {
+          const unlocked = progress.unlockedWorlds.includes(world.id);
+          return (
+            <button
+              key={world.id}
+              type="button"
+              className={`cq-map-future cq-map-future-${index === 0 ? "caves" : "ice"} ${unlocked ? "is-unlocked" : ""}`}
+              disabled={!unlocked}
+              onClick={() => onSelectWorld(world)}
+            >
+              <span>{index === 0 ? "💎" : "❄️"}</span>
+              <strong>{world.name.toUpperCase()}</strong>
+              <small>{unlocked ? "REGIÃO DESBLOQUEADA" : "AINDA NÃO DESCOBERTA"}</small>
+            </button>
+          );
+        })}
         <div className="cq-map-compass" aria-hidden="true"><span>N</span><b>✥</b><small>S</small></div>
         <div className="cq-map-scale">CRYSTALIA • CARTA DE EXPLORAÇÃO Nº 01</div>
       </div>
