@@ -3,8 +3,6 @@ import { START_LIVES } from "@/game/config";
 import type { HudState } from "@/game/core/events";
 import type { PlayerProgress } from "@/game/progression/types";
 import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
-import type { PlayerProgress } from "@/game/progression/types";
-import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
 import { PauseGlyph, PixelArt } from "./PixelArt";
 
 export function Hud({
@@ -21,9 +19,14 @@ export function Hud({
   return (
     <div className="cq-hud">
       <div className="cq-hud-group">
-        <div className="cq-rpg-chip" aria-label={`Nível ${player.level}, experiência ${player.experience} de ${xpRequired}`}>
+        <div
+          className="cq-rpg-chip"
+          aria-label={`Nível ${player.level}, experiência ${player.experience} de ${xpRequired}`}
+        >
           <div className="cq-rpg-level">NV {player.level}</div>
-          <div className="cq-xp-track"><div className="cq-xp-fill" style={{ width: `${xpPercent}%` }} /></div>
+          <div className="cq-xp-track">
+            <div className="cq-xp-fill" style={{ width: `${xpPercent}%` }} />
+          </div>
           <span className="cq-xp-label">{player.experience}/{xpRequired} XP</span>
         </div>
         <div
