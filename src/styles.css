@@ -509,6 +509,17 @@
   gap: 14px;
 }
 
+.cq-touch-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 48px);
+  gap: 6px;
+}
+.cq-touch-actions .cq-pad {
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  font-size: 11px;
+}
 .cq-dpad-grid {
   display: grid;
   grid-template-columns: repeat(3, 48px);
