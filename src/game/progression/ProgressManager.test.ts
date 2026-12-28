@@ -126,6 +126,44 @@ describe("ProgressManager", () => {
     expect(updated.player.experience).toBe(50);
   });
 
+  it("keeps all combat attributes growing when the player levels up", () => {
+    const { manager } = createManager();
+    const updated = manager.awardExperience(100);
+    expect(updated.player.attributes).toEqual({
+      strength: 12,
+      defense: 6,
+      agility: 6,
+      magic: 6,
+    });
+  });
+
+  it("persists potion inventory and enforces the five-potion limit", () => {
+    const { manager, storage } = createManager();
+    manager.setHealthPotions(4);
+    manager.addHealthPotions(8);
+    expect(manager.getProgress().player.inventory.healthPotion).toBe(5);
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.inventory.healthPotion).toBe(5);
+    restored.setHealthPotions(-4);
+    expect(restored.getProgress().player.inventory.healthPotion).toBe(0);
+  });
+
+  it("adds the default potion inventory to existing version 2 saves", () => {
+    const { manager, storage } = createManager();
+    const oldSave = manager.getProgress() as GameProgress;
+    const legacyV2 = {
+      ...oldSave,
+      player: {
+        ...oldSave.player,
+        inventory: undefined,
+      },
+    };
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(legacyV2));
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.inventory.healthPotion).toBe(2);
+    expect(JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY)!).player.inventory.healthPotion).toBe(2);
+  });
+
   it("persists health and clamps it to the player's maximum", () => {
     const { manager, storage } = createManager();
     manager.setHealth(72);
