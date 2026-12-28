@@ -14,6 +14,7 @@ import { SoundManager } from "@/game/audio/SoundManager";
 import { Hud } from "./Hud";
 import {
   AboutPanel,
+  CharacterScreen,
   ControlsPanel,
   GameOverScreen,
   LevelCompleteScreen,
@@ -24,7 +25,7 @@ import {
 import { TouchControls } from "./TouchControls";
 
 type Screen =
-  "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
+  "loading" | "menu" | "character" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
 type Panel = "controls" | "about" | null;
 const EMPTY_HUD: HudState = { lives: 0, health: 100, maxHealth: 100, score: 0, crystals: 0, totalCrystals: 0 };
 const FIRST_WORLD = WORLDS[0]!;
@@ -271,11 +272,15 @@ export function CrystalQuest() {
       {screen === "menu" && panel === null && (
         <MainMenu
           onPlay={() => setScreen("levels")}
+          onCharacter={() => setScreen("character")}
           onControls={() => setPanel("controls")}
           onAbout={() => setPanel("about")}
           soundEnabled={soundEnabled}
           onToggleSound={toggleSound}
         />
+      )}
+      {screen === "character" && (
+        <CharacterScreen progress={progress} onBack={() => setScreen("menu")} />
       )}
       {screen === "levels" && (
         <LevelSelectScreen
