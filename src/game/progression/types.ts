@@ -26,6 +26,7 @@ export interface PlayerProgress {
   maxHealth: number;
   attributes: PlayerAttributes;
   equippedWeapon: EquippedWeapon;
+  hasShield: boolean;
   inventory: { healthPotion: number };
 }
 
@@ -42,6 +43,7 @@ export interface GameProgress {
   bestScores: Record<string, number>;
   crystalsByLevel: Record<string, number>;
   upgrades: string[];
+  openedChests: string[];
   player: PlayerProgress;
   checkpoint: CheckpointProgress;
 }

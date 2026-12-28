@@ -13,8 +13,25 @@ export class ParallaxBackground {
   constructor(
     scene: Phaser.Scene,
     groundY: number,
-    theme: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice" = "forest",
+    theme: "forest" | "darkForest" | "ruins" | "moonlit" | "caves" | "ice" | "village" = "forest",
   ) {
+    if (theme === "village") {
+      scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x9ac9df)
+        .setOrigin(0).setScrollFactor(0).setDepth(-110);
+      scene.add.circle(390, 42, 22, 0xffe6a3).setScrollFactor(0).setDepth(-105);
+      this.add(scene, TEX.clouds, 24, 58, 0.04, 2, -100, false, 0xf7f2df);
+      const hills = scene.add.graphics().setScrollFactor(0.12).setDepth(-90);
+      hills.fillStyle(0x85ad79, 1);
+      for (let x = 0; x < GAME_WIDTH * 5; x += 150) hills.fillEllipse(x + 45, groundY - 28, 190, 72);
+      const skyline = scene.add.graphics().setScrollFactor(0.22).setDepth(-80);
+      for (let x = 20; x < GAME_WIDTH * 5; x += 125) {
+        skyline.fillStyle(0xd4bd98, 1).fillRect(x, groundY - 84, 35, 66);
+        skyline.fillStyle(0x925b4b, 1).fillTriangle(x - 6, groundY - 82, x + 41, groundY - 82, x + 17, groundY - 111);
+      }
+      scene.add.rectangle(0, groundY + 2, GAME_WIDTH, GAME_HEIGHT - groundY, 0x526b45)
+        .setOrigin(0).setScrollFactor(0).setDepth(-50);
+      return;
+    }
     if (theme === "caves") {
       scene.add
         .image(0, 0, "cave_backdrop")

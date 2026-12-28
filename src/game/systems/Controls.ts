@@ -9,6 +9,7 @@ export interface VirtualInput {
   sword: boolean;
   bow: boolean;
   potion: boolean;
+  block: boolean;
 }
 
 export interface InputState {
@@ -21,6 +22,7 @@ export interface InputState {
   bowPressed: boolean;
   potionPressed: boolean;
   interactPressed: boolean;
+  blockHeld: boolean;
 }
 
 /** Merges keyboard (A/D, arrows, space) and on-screen buttons into one input state. */
@@ -47,6 +49,7 @@ export class Controls {
         [keyboard.addKey(K.J), keyboard.addKey(K.K)],
         [keyboard.addKey(K.E)],
         [keyboard.addKey(K.Q)],
+        [keyboard.addKey(K.L)],
       ];
     }
   }
@@ -64,6 +67,7 @@ export class Controls {
     const bowHeld = this.virtual.bow;
     const interactHeld = this.down(4);
     const potionHeld = this.down(5) || this.virtual.potion;
+    const blockHeld = this.down(6) || this.virtual.block;
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
     const attackPressed = attackHeld && !this.wasAttackHeld;
     const swordPressed = swordHeld && !this.wasSwordHeld;
@@ -85,6 +89,7 @@ export class Controls {
       bowPressed,
       potionPressed,
       interactPressed,
+      blockHeld,
     };
   }
 

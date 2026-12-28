@@ -14,6 +14,16 @@ import { buildTerrain } from "../world/LevelBuilder";
 import { ParallaxBackground } from "../world/ParallaxBackground";
 
 type LevelState = "playing" | "finishing" | "over";
+interface TreasureChestState {
+  id: string;
+  x: number;
+  reward: "crystals" | "points" | "sword" | "shield" | "empty";
+  amount?: number;
+  base: Phaser.GameObjects.Rectangle;
+  lid: Phaser.GameObjects.Rectangle;
+  prompt: Phaser.GameObjects.Text;
+}
+
 interface MovingPlatformState {
   sprite: Phaser.GameObjects.TileSprite;
   body: Phaser.Physics.Arcade.Body;
@@ -63,6 +73,11 @@ export class LevelScene extends Phaser.Scene {
   private swordKey: Phaser.Input.Keyboard.Key | undefined;
   private bowKey: Phaser.Input.Keyboard.Key | undefined;
   private bossLastHit = 0;
+  private treasureChests: TreasureChestState[] = [];
+  private openedChestIds = new Set<string>();
+  private hasShield = false;
+  private shieldBlocking = false;
+  private shieldVisual: Phaser.GameObjects.Rectangle | undefined;
 
   constructor() {
     super(SCENES.level);
@@ -72,8 +87,9 @@ export class LevelScene extends Phaser.Scene {
     levelId?: string;
     doubleJumpUnlocked?: boolean;
     weapon?: "sword" | "bow" | null;
-    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory?: { healthPotion: number } };
+    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory?: { healthPotion: number }; hasShield?: boolean };
     checkpoint?: { levelId: string; checkpointId: string } | null;
+    openedChests?: string[];
   }): void {
     this.level = getLevel(data.levelId);
     this.doubleJumpUnlocked = data.doubleJumpUnlocked ?? false;
@@ -85,6 +101,8 @@ export class LevelScene extends Phaser.Scene {
     this.agility = data.playerProgress?.attributes.agility ?? 5;
     this.magic = data.playerProgress?.attributes.magic ?? 5;
     this.potions = data.playerProgress?.inventory?.healthPotion ?? 2;
+    this.hasShield = data.playerProgress?.hasShield ?? false;
+    this.openedChestIds = new Set(data.openedChests ?? []);
     this.defeatedEnemies = 0;
     this.checkpointId =
       data.checkpoint?.levelId === this.level.id ? data.checkpoint.checkpointId : "start";
@@ -98,7 +116,7 @@ export class LevelScene extends Phaser.Scene {
     return this.state === "playing";
   }
 
-  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number } }): void {
+  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number }; hasShield?: boolean }): void {
     this.maxHealth = progress.maxHealth;
     this.health = Math.max(1, Math.min(this.maxHealth, progress.health));
     this.defense = progress.attributes.defense;
@@ -106,6 +124,7 @@ export class LevelScene extends Phaser.Scene {
     this.agility = progress.attributes.agility;
     this.magic = progress.attributes.magic;
     this.potions = progress.inventory.healthPotion;
+    this.hasShield = progress.hasShield ?? false;
     this.player?.setAgility(this.agility);
     this.bus?.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.score) this.emitHud("hud");
@@ -126,6 +145,10 @@ export class LevelScene extends Phaser.Scene {
     this.bossBar = undefined;
     this.bossLabel = undefined;
     this.weaponChest = undefined;
+    this.treasureChests = [];
+    this.shieldVisual?.destroy();
+    this.shieldVisual = undefined;
+    this.shieldBlocking = false;
     this.weaponPrompt = undefined;
     this.bossLastHit = 0;
     this.swordKey = undefined;
@@ -182,6 +205,8 @@ export class LevelScene extends Phaser.Scene {
     this.player.setAgility(this.agility);
     this.safePoint = { x: initialX, y: groundY - 8 };
     this.createCheckpointAltars(groundY);
+    this.createTreasureChests(groundY);
+    if (this.hasShield) this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y - 3, 8, 20, 0x9ed9e8).setStrokeStyle(2, 0xe8f8ff).setDepth(15).setVisible(false);
     this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.weapon) {
       this.weaponSprite = this.add
@@ -613,6 +638,8 @@ export class LevelScene extends Phaser.Scene {
     const input = this.controls.read();
     player.move(input, time);
     this.updateWeaponChest(input);
+    this.updateTreasureChests(input);
+    this.updateShieldBlock(input.blockHeld);
     this.updateCheckpoint(input);
     this.updateWeaponSprite();
     if (input.potionPressed) this.useHealthPotion();
@@ -622,6 +649,75 @@ export class LevelScene extends Phaser.Scene {
       this.safePoint = { x: player.x, y: player.y };
     }
     if (player.y > GAME_HEIGHT + 32) this.hurt(true);
+  }
+
+  private createTreasureChests(groundY: number): void {
+    for (const definition of this.level.chests ?? []) {
+      const x = definition.x * TILE + TILE / 2;
+      const opened = this.openedChestIds.has(definition.id);
+      const base = this.add.rectangle(x, groundY - 8, 17, 12, 0x8b542f).setStrokeStyle(2, 0x3e2b20).setDepth(8);
+      const lid = this.add.rectangle(x, groundY - 16, 19, 6, opened ? 0x765a42 : 0xc58a43).setStrokeStyle(2, 0x3e2b20).setDepth(9);
+      this.add.rectangle(x, groundY - 9, 3, 7, 0xf2d36f).setDepth(10);
+      const prompt = this.add.text(x, groundY - 39, opened ? "BAU ABERTO" : "E  ABRIR BAU", {
+        fontFamily: "monospace", fontSize: "7px", color: "#fff0bd",
+        backgroundColor: "#182a2acc", padding: { x: 4, y: 3 },
+      }).setOrigin(0.5).setDepth(24).setVisible(false);
+      if (opened) lid.setAngle(-18).setY(groundY - 20);
+      this.treasureChests.push({ id: definition.id, x, reward: definition.reward, amount: definition.amount, base, lid, prompt });
+    }
+  }
+
+  private updateTreasureChests(input: ReturnType<Controls["read"]>): void {
+    for (const chest of this.treasureChests) {
+      const opened = this.openedChestIds.has(chest.id);
+      const close = Math.abs(this.player.x - chest.x) < 34 && Math.abs(this.player.y - (this.level.groundRow * TILE - 8)) < 48;
+      chest.prompt.setVisible(close);
+      if (!close) continue;
+      chest.prompt.setText(opened ? "BAU ABERTO" : "E  ABRIR BAU");
+      if (!opened && input.interactPressed) this.openTreasureChest(chest);
+    }
+  }
+
+  private openTreasureChest(chest: TreasureChestState): void {
+    if (this.openedChestIds.has(chest.id)) return;
+    this.openedChestIds.add(chest.id);
+    chest.lid.setAngle(-24).setY(chest.lid.y - 5).setFillStyle(0x765a42);
+    chest.prompt.setText("BAU ABERTO");
+    this.bus.emit("chestOpened", { chestId: chest.id, reward: chest.reward });
+    let message = "BAU VAZIO!";
+    if (chest.reward === "crystals") {
+      const amount = chest.amount ?? 1;
+      this.score.collectCrystals(amount);
+      this.bus.emit("experience", { amount: amount * 5, source: "crystal" });
+      message = `+ ${amount} CRISTAIS`;
+    } else if (chest.reward === "points") {
+      const amount = chest.amount ?? 50;
+      this.score.addPoints(amount);
+      message = `+ ${amount} PONTOS`;
+    } else if (chest.reward === "sword") {
+      this.equipWeapon("sword");
+      message = "ESPADA ENCONTRADA!";
+    } else if (chest.reward === "shield") {
+      this.hasShield = true;
+      if (!this.shieldVisual) this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y - 3, 8, 20, 0x9ed9e8).setStrokeStyle(2, 0xe8f8ff).setDepth(15).setVisible(false);
+      message = "ESCUDO ENCONTRADO!";
+    }
+    const label = this.add.text(chest.x, chest.lid.y - 22, message, {
+      fontFamily: "monospace", fontSize: "8px", color: "#fff1a8",
+      backgroundColor: "#17251ddd", padding: { x: 4, y: 3 },
+    }).setOrigin(0.5).setDepth(28);
+    this.tweens.add({ targets: label, y: label.y - 15, alpha: 0, duration: 1200, onComplete: () => label.destroy() });
+    this.cameras.main.flash(120, 220, 190, 110);
+    SoundManager.play("crystal");
+    this.emitHud("hud");
+  }
+
+  private updateShieldBlock(blockHeld: boolean): void {
+    this.shieldBlocking = this.hasShield && blockHeld;
+    if (!this.shieldVisual) return;
+    const direction = this.player.flipX ? -1 : 1;
+    this.shieldVisual.setPosition(this.player.x + direction * 13, this.player.y - 3)
+      .setVisible(this.shieldBlocking).setAngle(direction < 0 ? -8 : 8);
   }
 
   private createCheckpointDefinitions(): { id: string; x: number }[] {
@@ -789,9 +885,23 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private attackTargets(time: number): void {
-    if (!this.weapon || time - this.bossLastHit < 420) return;
+    if (time - this.bossLastHit < 420) return;
     this.bossLastHit = time;
     const direction = this.player.flipX ? -1 : 1;
+
+    if (!this.weapon) {
+      const fist = this.add.circle(this.player.x + direction * 17, this.player.y - 7, 7, 0xe9b98b).setStrokeStyle(2, 0x7a4a34).setDepth(18);
+      this.tweens.add({ targets: fist, x: fist.x + direction * 9, scale: 0.4, alpha: 0, duration: 110, onComplete: () => fist.destroy() });
+      let hit = false;
+      for (const target of this.enemies) {
+        const dx = target.x - this.player.x;
+        if (target.active && !target.dead && dx * direction > 0 && dx * direction < 29 && Math.abs(target.y - this.player.y) < 27) {
+          if (target.takeWeaponHit(direction, 1)) { this.spawnImpact(target.x, target.y - 10); if (target.dead) this.rewardEnemyExperience(target); hit = true; }
+        }
+      }
+      if (hit) this.cameras.main.shake(55, 0.0018);
+      return;
+    }
 
     if (this.weapon === "sword") {
       const slashX = this.player.x + direction * 19;
@@ -1054,6 +1164,11 @@ export class LevelScene extends Phaser.Scene {
 
   private hurt(fell: boolean): void {
     if (this.state !== "playing") return;
+    if (!fell && this.shieldBlocking) {
+      this.cameras.main.flash(70, 130, 205, 230);
+      SoundManager.play("crystal");
+      return;
+    }
     if (!fell && this.player.invulnerable) return;
 
     const incomingDamage = fell ? 35 : 25;

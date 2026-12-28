@@ -21,6 +21,7 @@ export function createInitialPlayerProgress(): PlayerProgress {
     maxHealth: 100,
     attributes: { strength: 10, defense: 5, agility: 5, magic: 5 },
     equippedWeapon: null,
+    hasShield: false,
     inventory: { healthPotion: 2 },
   };
 }
@@ -34,6 +35,7 @@ export function createInitialProgress(firstLevelId: string, firstWorldId: string
     bestScores: {},
     crystalsByLevel: {},
     upgrades: [],
+    openedChests: [],
     player: createInitialPlayerProgress(),
     checkpoint: { levelId: firstLevelId, checkpointId: "start" },
   };
@@ -94,6 +96,7 @@ function isPlayerProgress(value: unknown): value is PlayerProgress {
     (player["equippedWeapon"] === null ||
       player["equippedWeapon"] === "sword" ||
       player["equippedWeapon"] === "bow") &&
+    (player["hasShield"] === undefined || typeof player["hasShield"] === "boolean") &&
     (player["inventory"] === undefined ||
       (typeof player["inventory"] === "object" && player["inventory"] !== null &&
         Number.isInteger((player["inventory"] as Record<string, unknown>)["healthPotion"]) &&
@@ -114,6 +117,7 @@ export function isGameProgress(value: unknown): value is GameProgress {
     isRecordOfNumbers(candidate["bestScores"]) &&
     isRecordOfNumbers(candidate["crystalsByLevel"]) &&
     isStringArray(candidate["upgrades"]) &&
+    (candidate["openedChests"] === undefined || isStringArray(candidate["openedChests"])) &&
     isPlayerProgress(candidate["player"]) &&
     typeof checkpoint === "object" &&
     checkpoint !== null &&
@@ -128,6 +132,7 @@ function migrateLegacyProgress(progress: LegacyGameProgress): GameProgress {
     ...progress,
     version: 2,
     upgrades: [...(progress.upgrades ?? [])],
+    openedChests: [],
     player: createInitialPlayerProgress(),
     checkpoint: { levelId: firstLevelId, checkpointId: "start" },
   };
@@ -168,12 +173,14 @@ export class SaveSystem {
           (matchesAttributes(baseAttributes) || matchesAttributes(previousAutomaticAttributes));
         const normalized = {
           ...parsed,
+          openedChests: parsed.openedChests ?? [],
           player: {
             ...player,
             unspentAttributePoints: canRecoverPreviousLevelPoints
               ? levelUps * 3
               : (player.unspentAttributePoints ?? 0),
             attributePointsMigrationVersion: 1 as const,
+            hasShield: player.hasShield ?? false,
             inventory: player.inventory ?? { healthPotion: 2 },
           },
         };

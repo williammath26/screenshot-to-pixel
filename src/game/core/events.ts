@@ -19,6 +19,7 @@ export interface GameEvents {
   healthChanged: { health: number; maxHealth: number };
   checkpointChanged: { levelId: string; checkpointId: string };
   potionChanged: { amount: number };
+  chestOpened: { chestId: string; reward: "crystals" | "points" | "sword" | "shield" | "empty" };
 }
 
 type Listener<T> = (payload: T) => void;

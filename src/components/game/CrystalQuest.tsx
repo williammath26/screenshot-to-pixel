@@ -78,6 +78,14 @@ export function CrystalQuest() {
         const updated = progressManagerRef.current?.setEquippedWeapon(weapon);
         if (updated) setProgress(updated);
       });
+      controller.bus.on("chestOpened", ({ chestId, reward }) => {
+        let updated = progressManagerRef.current?.openChest(chestId);
+        if (reward === "shield") updated = progressManagerRef.current?.grantShield() ?? updated;
+        if (updated) {
+          setProgress(updated);
+          controllerRef.current?.setOpenedChests(updated.openedChests);
+        }
+      });
       controller.bus.on("healthChanged", ({ health }) => {
         const updated = progressManagerRef.current?.setHealth(health);
         if (updated) setProgress(updated);
@@ -159,6 +167,7 @@ export function CrystalQuest() {
     controllerRef.current?.setEquippedWeapon(loadedProgress.player.equippedWeapon);
     controllerRef.current?.setPlayerProgress(loadedProgress.player);
     controllerRef.current?.setCheckpoint(loadedProgress.checkpoint);
+    controllerRef.current?.setOpenedChests(loadedProgress.openedChests);
   }, []);
 
   const startCurrentLevel = useCallback(() => {
@@ -171,6 +180,7 @@ export function CrystalQuest() {
     );
     controllerRef.current?.setPlayerProgress(progress.player);
     controllerRef.current?.setCheckpoint(progress.checkpoint);
+    controllerRef.current?.setOpenedChests(progress.openedChests);
     controllerRef.current?.startLevel(activeLevelIdRef.current);
     setScreen("playing");
   }, [progress]);
@@ -185,6 +195,7 @@ export function CrystalQuest() {
       );
       controllerRef.current?.setPlayerProgress(progress.player);
       controllerRef.current?.setCheckpoint(progress.checkpoint);
+      controllerRef.current?.setOpenedChests(progress.openedChests);
       controllerRef.current?.startLevel(levelId);
       setScreen("playing");
     },
@@ -229,6 +240,7 @@ export function CrystalQuest() {
     if (resetProgress) {
       controllerRef.current?.setPlayerProgress(resetProgress.player);
       controllerRef.current?.setCheckpoint(resetProgress.checkpoint);
+      controllerRef.current?.setOpenedChests(resetProgress.openedChests);
     }
     activeLevelIdRef.current = FIRST_LEVEL_ID;
     setNewRecord(false);
@@ -319,6 +331,7 @@ export function CrystalQuest() {
         <TouchControls
           onButton={pressButton}
           showWeapons={activeLevelIdRef.current === "moonlit-grove"}
+          showShield={progress.player.hasShield}
         />
       )}
       {screen === "paused" && (
