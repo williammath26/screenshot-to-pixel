@@ -12,7 +12,7 @@ export class ScoreSystem {
     this.score += SCORING.crystal;
   }
 
-  defeatEnemy(): void {
+  collectCrystals(amount: number): void {\n    const reward = Math.max(0, Math.floor(amount));\n    this.crystals += reward;\n    this.totalCrystals += reward;\n    this.score += reward * SCORING.crystal;\n  }\n\n  addPoints(amount: number): void {\n    this.score += Math.max(0, Math.floor(amount));\n  }\n\n  defeatEnemy(): void {
     this.score += SCORING.enemy;
   }
 }
