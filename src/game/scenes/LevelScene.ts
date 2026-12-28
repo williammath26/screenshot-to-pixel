@@ -617,7 +617,7 @@ export class LevelScene extends Phaser.Scene {
 
   private createVillageMode(worldWidth: number, worldHeight: number): void {
     const level = this.level;
-    const atlas = "serene_village_atlas";
+    const atlas = "serene_village_rgba";
     this.physics.world.gravity.set(0, 0);
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.physics.world.setBoundsCollision(true, true, true, true);
