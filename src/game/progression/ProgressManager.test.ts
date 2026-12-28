@@ -150,10 +150,59 @@ describe("ProgressManager", () => {
     expect(exhausted.player.attributes.strength).toBe(11);
   });
 
-  it("defaults unspent attribute points to zero in existing version 2 saves", () => {
+  it("recovers unspent points for levels earned before the attribute-point migration", () => {
     const { manager, storage } = createManager();
     const oldSave = manager.getProgress();
-    const legacyV2 = { ...oldSave, player: { ...oldSave.player, unspentAttributePoints: undefined } };
+    const legacyV2 = {
+      ...oldSave,
+      player: {
+        ...oldSave.player,
+        level: 3,
+        unspentAttributePoints: 0,
+        attributePointsMigrationVersion: undefined,
+        attributes: { strength: 14, defense: 7, agility: 7, magic: 7 },
+      },
+    };
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(legacyV2));
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.unspentAttributePoints).toBe(6);
+    expect(restored.getProgress().player.attributes).toEqual({
+      strength: 14, defense: 7, agility: 7, magic: 7,
+    });
+    const reloaded = new ProgressManager(new SaveSystem(storage));
+    expect(reloaded.getProgress().player.unspentAttributePoints).toBe(6);
+  });
+
+  it("recovers points for levels earned after the new system when the save was already normalized", () => {
+    const { manager, storage } = createManager();
+    const oldSave = manager.getProgress();
+    const legacyV2 = {
+      ...oldSave,
+      player: {
+        ...oldSave.player,
+        level: 2,
+        unspentAttributePoints: 0,
+        attributePointsMigrationVersion: undefined,
+      },
+    };
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(legacyV2));
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.unspentAttributePoints).toBe(3);
+  });
+
+  it("does not recreate points already spent on attributes", () => {
+    const { manager, storage } = createManager();
+    const oldSave = manager.getProgress();
+    const legacyV2 = {
+      ...oldSave,
+      player: {
+        ...oldSave.player,
+        level: 2,
+        unspentAttributePoints: 0,
+        attributePointsMigrationVersion: undefined,
+        attributes: { strength: 11, defense: 5, agility: 5, magic: 5 },
+      },
+    };
     storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(legacyV2));
     const restored = new ProgressManager(new SaveSystem(storage));
     expect(restored.getProgress().player.unspentAttributePoints).toBe(0);

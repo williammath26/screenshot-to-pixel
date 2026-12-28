@@ -15,6 +15,7 @@ export function createInitialPlayerProgress(): PlayerProgress {
   return {
     level: 1,
     unspentAttributePoints: 0,
+    attributePointsMigrationVersion: 1,
     experience: 0,
     health: 100,
     maxHealth: 100,
@@ -78,6 +79,7 @@ function isPlayerProgress(value: unknown): value is PlayerProgress {
     (player["level"] as number) >= 1 &&
     (player["unspentAttributePoints"] === undefined ||
       (Number.isInteger(player["unspentAttributePoints"]) && (player["unspentAttributePoints"] as number) >= 0)) &&
+    (player["attributePointsMigrationVersion"] === undefined || player["attributePointsMigrationVersion"] === 1) &&
     typeof player["experience"] === "number" &&
     Number.isFinite(player["experience"]) &&
     (player["experience"] as number) >= 0 &&
@@ -143,12 +145,36 @@ export class SaveSystem {
       if (!raw) return null;
       const parsed: unknown = JSON.parse(raw);
       if (isGameProgress(parsed)) {
+        const player = parsed.player;
+        const levelUps = Math.max(0, player.level - 1);
+        const baseAttributes = { strength: 10, defense: 5, agility: 5, magic: 5 };
+        const previousAutomaticAttributes = {
+          strength: 10 + levelUps * 2,
+          defense: 5 + levelUps,
+          agility: 5 + levelUps,
+          magic: 5 + levelUps,
+        };
+        const matchesAttributes = (expected: typeof baseAttributes) =>
+          player.attributes.strength === expected.strength &&
+          player.attributes.defense === expected.defense &&
+          player.attributes.agility === expected.agility &&
+          player.attributes.magic === expected.magic;
+        const isUnspentPointsMigrationPending =
+          player.attributePointsMigrationVersion === undefined;
+        const canRecoverPreviousLevelPoints =
+          isUnspentPointsMigrationPending &&
+          (player.unspentAttributePoints ?? 0) === 0 &&
+          levelUps > 0 &&
+          (matchesAttributes(baseAttributes) || matchesAttributes(previousAutomaticAttributes));
         const normalized = {
           ...parsed,
           player: {
-            ...parsed.player,
-            unspentAttributePoints: parsed.player.unspentAttributePoints ?? 0,
-            inventory: parsed.player.inventory ?? { healthPotion: 2 },
+            ...player,
+            unspentAttributePoints: canRecoverPreviousLevelPoints
+              ? levelUps * 3
+              : (player.unspentAttributePoints ?? 0),
+            attributePointsMigrationVersion: 1 as const,
+            inventory: player.inventory ?? { healthPotion: 2 },
           },
         };
         this.save(normalized);
