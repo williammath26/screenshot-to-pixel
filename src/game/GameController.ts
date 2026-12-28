@@ -18,7 +18,7 @@ export class GameController {
     attack: false,
     sword: false,
     bow: false,
-    potion: false,
+    potion: false,\n    block: false,
   };
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
@@ -50,7 +50,7 @@ export class GameController {
     this.virtualInput.attack = false;
     this.virtualInput.sword = false;
     this.virtualInput.bow = false;
-    this.virtualInput.potion = false;
+    this.virtualInput.potion = false;\n    this.virtualInput.block = false;
   }
 
   setDoubleJumpUnlocked(unlocked: boolean): void {
@@ -86,7 +86,7 @@ export class GameController {
       doubleJumpUnlocked: this.doubleJumpUnlocked,
       weapon: this.equippedWeapon,
       playerProgress: this.playerProgress,
-      checkpoint: this.checkpoint,
+      checkpoint: this.checkpoint,\n      openedChests: this.playerProgress ? undefined : undefined,
     });
   }
 
