@@ -65,7 +65,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.health -= 1;
     this.hitLocked = true;
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setVelocity(direction * 105, -18);
+    body.setVelocity(direction * 105, 0);
     this.setTint(0xffffff);
     this.scene.time.delayedCall(100, () => {
       if (this.active) this.clearTint();
@@ -76,6 +76,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.scene.tweens.add({
       targets: this,
       x: this.x + direction * 5,
+      y: this.y - 2,
       scaleX: 1.2,
       scaleY: 0.82,
       duration: 65,
