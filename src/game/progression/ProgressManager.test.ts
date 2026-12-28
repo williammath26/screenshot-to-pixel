@@ -108,15 +108,15 @@ describe("ProgressManager", () => {
     expect(manager.getProgress().version).toBe(2);
   });
 
-  it("awards experience and levels up with permanent attribute growth", () => {
+  it("awards three unspent attribute points on level-up without auto-changing attributes", () => {
     const { manager } = createManager();
     const updated = manager.awardExperience(100);
     expect(updated.player.level).toBe(2);
     expect(updated.player.experience).toBe(0);
     expect(updated.player.maxHealth).toBe(110);
     expect(updated.player.health).toBe(110);
-    expect(updated.player.attributes.strength).toBe(12);
-    expect(updated.player.attributes.defense).toBe(6);
+    expect(updated.player.attributes).toEqual({ strength: 10, defense: 5, agility: 5, magic: 5 });
+    expect(updated.player.unspentAttributePoints).toBe(3);
   });
 
   it("keeps remaining experience and supports multiple level-ups in one reward", () => {
@@ -126,15 +126,37 @@ describe("ProgressManager", () => {
     expect(updated.player.experience).toBe(50);
   });
 
-  it("keeps all combat attributes growing when the player levels up", () => {
+  it("awards three points for each level when one reward grants multiple levels", () => {
     const { manager } = createManager();
-    const updated = manager.awardExperience(100);
-    expect(updated.player.attributes).toEqual({
-      strength: 12,
-      defense: 6,
-      agility: 6,
-      magic: 6,
-    });
+    const updated = manager.awardExperience(350);
+    expect(updated.player.attributes).toEqual({ strength: 10, defense: 5, agility: 5, magic: 5 });
+    expect(updated.player.unspentAttributePoints).toBe(6);
+  });
+
+  it("allocates attribute points, persists the choice and blocks spending without points", () => {
+    const { manager, storage } = createManager();
+    manager.awardExperience(100);
+    const allocated = manager.allocateAttributePoint("strength");
+    expect(allocated.player.attributes.strength).toBe(11);
+    expect(allocated.player.unspentAttributePoints).toBe(2);
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.attributes.strength).toBe(11);
+    expect(restored.getProgress().player.unspentAttributePoints).toBe(2);
+    restored.allocateAttributePoint("defense");
+    restored.allocateAttributePoint("agility");
+    restored.allocateAttributePoint("magic");
+    const exhausted = restored.allocateAttributePoint("strength");
+    expect(exhausted.player.unspentAttributePoints).toBe(0);
+    expect(exhausted.player.attributes.strength).toBe(11);
+  });
+
+  it("defaults unspent attribute points to zero in existing version 2 saves", () => {
+    const { manager, storage } = createManager();
+    const oldSave = manager.getProgress();
+    const legacyV2 = { ...oldSave, player: { ...oldSave.player, unspentAttributePoints: undefined } };
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(legacyV2));
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.unspentAttributePoints).toBe(0);
   });
 
   it("persists potion inventory and enforces the five-potion limit", () => {

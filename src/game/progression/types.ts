@@ -16,6 +16,8 @@ export interface PlayerAttributes {
 
 export interface PlayerProgress {
   level: number;
+  /** Attribute points waiting to be assigned by the player. */
+  unspentAttributePoints: number;
   /** Experience earned toward the next level. */
   experience: number;
   health: number;

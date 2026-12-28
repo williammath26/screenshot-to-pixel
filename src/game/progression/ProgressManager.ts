@@ -1,8 +1,9 @@
 import { findWorldForLevel, getNextLevelId, WORLDS } from "./worlds";
 import { createInitialProgress, SaveSystem } from "./SaveSystem";
-import type { EquippedWeapon, GameProgress, LevelResult } from "./types";
+import type { EquippedWeapon, GameProgress, LevelResult, PlayerAttributes } from "./types";
 
 export const DOUBLE_JUMP_UPGRADE = "double-jump";
+export const ATTRIBUTE_POINTS_PER_LEVEL = 3;
 
 export function experienceRequiredForLevel(level: number): number {
   return Math.max(100, level * 100);
@@ -48,11 +49,19 @@ export class ProgressManager {
       this.progress.player.level += 1;
       this.progress.player.maxHealth += 10;
       this.progress.player.health = this.progress.player.maxHealth;
-      this.progress.player.attributes.strength += 2;
-      this.progress.player.attributes.defense += 1;
-      this.progress.player.attributes.agility += 1;
-      this.progress.player.attributes.magic += 1;
+      this.progress.player.unspentAttributePoints += ATTRIBUTE_POINTS_PER_LEVEL;
     }
+    this.persist();
+    return this.getProgress();
+  }
+
+  allocateAttributePoint(attribute: keyof PlayerAttributes): GameProgress {
+    const allowedAttributes: (keyof PlayerAttributes)[] = ["strength", "defense", "agility", "magic"];
+    if (!allowedAttributes.includes(attribute) || this.progress.player.unspentAttributePoints <= 0) {
+      return this.getProgress();
+    }
+    this.progress.player.attributes[attribute] += 1;
+    this.progress.player.unspentAttributePoints -= 1;
     this.persist();
     return this.getProgress();
   }

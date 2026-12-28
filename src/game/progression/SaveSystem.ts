@@ -14,6 +14,7 @@ export interface KeyValueStorage {
 export function createInitialPlayerProgress(): PlayerProgress {
   return {
     level: 1,
+    unspentAttributePoints: 0,
     experience: 0,
     health: 100,
     maxHealth: 100,
@@ -75,6 +76,8 @@ function isPlayerProgress(value: unknown): value is PlayerProgress {
   return (
     Number.isInteger(player["level"]) &&
     (player["level"] as number) >= 1 &&
+    (player["unspentAttributePoints"] === undefined ||
+      (Number.isInteger(player["unspentAttributePoints"]) && (player["unspentAttributePoints"] as number) >= 0)) &&
     typeof player["experience"] === "number" &&
     Number.isFinite(player["experience"]) &&
     (player["experience"] as number) >= 0 &&
@@ -144,6 +147,7 @@ export class SaveSystem {
           ...parsed,
           player: {
             ...parsed.player,
+            unspentAttributePoints: parsed.player.unspentAttributePoints ?? 0,
             inventory: parsed.player.inventory ?? { healthPotion: 2 },
           },
         };

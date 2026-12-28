@@ -785,3 +785,21 @@
   .cq-character-stat { padding: 0.45em; }
   .cq-character-item { padding: 0.45em; }
 }
+
+
+/* Manual RPG attribute allocation */
+.cq-attribute-add {
+  width: 100%;
+  margin-top: 0.35em;
+  padding: 0.55em 0.35em;
+  color: var(--cq-ink);
+  background: var(--cq-gold);
+  border: 2px solid var(--cq-ink);
+  box-shadow: inset 0 2px 0 oklch(1 0 0 / 35%), 0 2px 0 var(--cq-ink);
+  font: inherit;
+  font-size: 0.62em;
+  cursor: pointer;
+}
+.cq-attribute-add:hover:not(:disabled) { filter: brightness(1.12); }
+.cq-attribute-add:disabled { opacity: 0.35; cursor: not-allowed; }
+.cq-character-section-heading span { color: var(--cq-gold); font-size: 0.9em; }

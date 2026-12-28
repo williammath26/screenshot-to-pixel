@@ -280,7 +280,17 @@ export function CrystalQuest() {
         />
       )}
       {screen === "character" && (
-        <CharacterScreen progress={progress} onBack={() => setScreen("menu")} />
+        <CharacterScreen
+          progress={progress}
+          onBack={() => setScreen("menu")}
+          onAllocateAttribute={(attribute) => {
+            const updated = progressManagerRef.current?.allocateAttributePoint(attribute);
+            if (updated) {
+              setProgress(updated);
+              controllerRef.current?.setPlayerProgress(updated.player);
+            }
+          }}
+        />
       )}
       {screen === "levels" && (
         <LevelSelectScreen
