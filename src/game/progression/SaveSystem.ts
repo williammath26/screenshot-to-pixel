@@ -173,6 +173,7 @@ export class SaveSystem {
           (matchesAttributes(baseAttributes) || matchesAttributes(previousAutomaticAttributes));
         const normalized = {
           ...parsed,
+          openedChests: parsed.openedChests ?? [],
           player: {
             ...player,
             unspentAttributePoints: canRecoverPreviousLevelPoints
