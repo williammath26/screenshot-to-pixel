@@ -4,6 +4,9 @@ import * as Phaser from "phaser";
 export interface VirtualInput {
   left: boolean;
   right: boolean;
+  up: boolean;
+  down: boolean;
+  interact: boolean;
   jump: boolean;
   attack: boolean;
   sword: boolean;
@@ -14,6 +17,7 @@ export interface VirtualInput {
 
 export interface InputState {
   direction: -1 | 0 | 1;
+  verticalDirection: -1 | 0 | 1;
   jumpHeld: boolean;
   /** True only on the frame the jump button went down. */
   jumpPressed: boolean;
@@ -27,7 +31,7 @@ export interface InputState {
 
 /** Merges keyboard (A/D, arrows, space) and on-screen buttons into one input state. */
 export class Controls {
-  private keys: Phaser.Input.Keyboard.Key[][] = [[], [], []];
+  private keys: Phaser.Input.Keyboard.Key[][] = [[], [], [], [], [], [], [], []];
   private wasJumpHeld = false;
   private wasAttackHeld = false;
   private wasSwordHeld = false;
@@ -50,6 +54,8 @@ export class Controls {
         [keyboard.addKey(K.E)],
         [keyboard.addKey(K.Q)],
         [keyboard.addKey(K.L)],
+        [keyboard.addKey(K.UP), keyboard.addKey(K.W)],
+        [keyboard.addKey(K.DOWN), keyboard.addKey(K.S)],
       ];
     }
   }
@@ -68,20 +74,24 @@ export class Controls {
     const interactHeld = this.down(4);
     const potionHeld = this.down(5) || this.virtual.potion;
     const blockHeld = this.down(6) || this.virtual.block;
+    const up = this.down(7) || this.virtual.up;
+    const down = this.down(8) || this.virtual.down;
+    const interactActionHeld = interactHeld || this.virtual.interact;
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
     const attackPressed = attackHeld && !this.wasAttackHeld;
     const swordPressed = swordHeld && !this.wasSwordHeld;
     const bowPressed = bowHeld && !this.wasBowHeld;
-    const interactPressed = interactHeld && !this.wasInteractHeld;
+    const interactPressed = interactActionHeld && !this.wasInteractHeld;
     const potionPressed = potionHeld && !this.wasPotionHeld;
     this.wasJumpHeld = jumpHeld;
     this.wasAttackHeld = attackHeld;
     this.wasSwordHeld = swordHeld;
     this.wasBowHeld = bowHeld;
-    this.wasInteractHeld = interactHeld;
+    this.wasInteractHeld = interactActionHeld;
     this.wasPotionHeld = potionHeld;
     return {
       direction: left === right ? 0 : left ? -1 : 1,
+      verticalDirection: up === down ? 0 : up ? -1 : 1,
       jumpHeld,
       jumpPressed,
       attackPressed,
