@@ -60,17 +60,31 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.kind === "beast") this.setAngle(Math.sin(time / 95) * 2);
   }
 
-  takeWeaponHit(direction: number): void {
-    if (this.dead || this.hitLocked) return;
+  takeWeaponHit(direction: number): boolean {
+    if (this.dead || this.hitLocked) return false;
     this.health -= 1;
     this.hitLocked = true;
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(direction * 105, 0);
     this.setTint(0xffffff);
-    this.scene.time.delayedCall(120, () => this.clearTint());
-    this.scene.time.delayedCall(260, () => { this.hitLocked = false; });
-    this.scene.tweens.add({ targets: this, x: this.x + direction * 5, duration: 80, yoyo: true });
+    this.scene.time.delayedCall(100, () => {
+      if (this.active) this.clearTint();
+    });
+    this.scene.time.delayedCall(260, () => {
+      this.hitLocked = false;
+    });
+    this.scene.tweens.add({
+      targets: this,
+      x: this.x + direction * 5,
+      y: this.y - 2,
+      scaleX: 1.2,
+      scaleY: 0.82,
+      duration: 65,
+      yoyo: true,
+      ease: "Quad.easeOut",
+    });
     if (this.health <= 0) this.defeat();
+    return true;
   }
 
   defeat(): void {
@@ -80,10 +94,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     (this.body as Phaser.Physics.Arcade.Body).enable = false;
     this.scene.tweens.add({
       targets: this,
-      scaleY: 0.15,
-      scaleX: 1.4,
+      scaleY: 0.12,
+      scaleX: 1.5,
+      angle: this.flipX ? -24 : 24,
       alpha: 0,
-      duration: 260,
+      duration: 300,
+      ease: "Back.easeIn",
       onComplete: () => this.destroy(),
     });
   }

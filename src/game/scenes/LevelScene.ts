@@ -39,6 +39,7 @@ export class LevelScene extends Phaser.Scene {
   private doubleJumpUnlocked = false;
   private weapon: "sword" | "bow" | null = null;
   private weaponSprite: Phaser.GameObjects.Image | undefined;
+  private weaponSwinging = false;
   private enemies: Enemy[] = [];
   private chestOpen = false;
   private interactKey: Phaser.Input.Keyboard.Key | undefined;
@@ -77,6 +78,7 @@ export class LevelScene extends Phaser.Scene {
     this.chestOpen = false;
     this.enemies = [];
     this.weaponSprite = undefined;
+    this.weaponSwinging = false;
     this.interactKey = undefined;
     this.weaponChoiceObjects = [];
     this.boss = undefined;
@@ -620,70 +622,153 @@ export class LevelScene extends Phaser.Scene {
   private updateWeaponSprite(): void {
     if (!this.weaponSprite || !this.weapon) return;
     const direction = this.player.flipX ? -1 : 1;
-    this.weaponSprite.setPosition(this.player.x + direction * 9, this.player.y - 7);
-    this.weaponSprite.setFlipX(direction < 0);
-    if (this.weapon === "sword") this.weaponSprite.setAngle(direction < 0 ? -28 : 28);
+    this.weaponSprite
+      .setPosition(this.player.x + direction * 9, this.player.y - 5)
+      .setFlipX(direction < 0);
+    if (!this.weaponSwinging) {
+      this.weaponSprite.setAngle(
+        this.weapon === "sword" ? (direction < 0 ? 35 : -35) : direction < 0 ? 180 : 0,
+      );
+    }
   }
 
   private attackTargets(time: number): void {
     if (!this.weapon || time - this.bossLastHit < 420) return;
     this.bossLastHit = time;
     const direction = this.player.flipX ? -1 : 1;
+
     if (this.weapon === "sword") {
-      const slashX = this.player.x + direction * 20;
+      const slashX = this.player.x + direction * 19;
+      const slashY = this.player.y - 8;
       const slash = this.add.graphics().setDepth(18);
-      slash.lineStyle(4, 0xfff1a8, 1);
+      slash.lineStyle(5, 0x58cfff, 0.95);
       slash.beginPath();
-      slash.arc(slashX, this.player.y - 8, 19, direction < 0 ? Math.PI * 0.65 : -Math.PI * 0.65,
-        direction < 0 ? Math.PI * 1.35 : Math.PI * 0.65, false);
+      slash.arc(slashX, slashY, 20, direction > 0 ? -1.15 : 2.0, direction > 0 ? 1.0 : 4.15, false);
       slash.strokePath();
-      slash.fillStyle(0xffffff, 0.85).fillCircle(slashX, this.player.y - 8, 3);
-      this.tweens.add({ targets: slash, alpha: 0, scale: 1.45, duration: 150, onComplete: () => slash.destroy() });
+      slash.lineStyle(2, 0xe8fbff, 1);
+      slash.beginPath();
+      slash.arc(slashX, slashY, 16, direction > 0 ? -1.05 : 2.1, direction > 0 ? 0.9 : 4.2, false);
+      slash.strokePath();
+      this.tweens.add({
+        targets: slash,
+        alpha: 0,
+        scale: 1.28,
+        duration: 170,
+        ease: "Quad.easeOut",
+        onComplete: () => slash.destroy(),
+      });
+
       if (this.weaponSprite) {
-        this.weaponSprite.setVisible(false);
-        this.time.delayedCall(150, () => this.weaponSprite?.setVisible(true));
-        this.tweens.add({ targets: this.weaponSprite, angle: direction < 0 ? -150 : 150, duration: 100, yoyo: true });
+        this.weaponSwinging = true;
+        this.weaponSprite.setVisible(true).setAngle(direction > 0 ? -82 : 82);
+        this.tweens.add({
+          targets: this.weaponSprite,
+          angle: direction > 0 ? 82 : -82,
+          scaleX: 1.18,
+          scaleY: 1.12,
+          duration: 105,
+          yoyo: true,
+          ease: "Quad.easeOut",
+          onComplete: () => {
+            this.weaponSwinging = false;
+            this.weaponSprite?.setScale(1);
+            this.updateWeaponSprite();
+          },
+        });
       }
+
       let hitSomething = false;
-      for (const enemy of this.enemies) {
-        if (!enemy.active || enemy.dead) continue;
-        const dx = enemy.x - this.player.x;
-        const dy = Math.abs(enemy.y - this.player.y);
-        if (dx * direction > 0 && dx * direction < 38 && dy < 30) {
-          enemy.takeWeaponHit(direction);
-          this.spawnImpact(enemy.x, enemy.y - 10);
-          hitSomething = true;
+      for (const target of this.enemies) {
+        if (!target.active || target.dead) continue;
+        const dx = target.x - this.player.x;
+        const dy = Math.abs(target.y - this.player.y);
+        if (dx * direction > 0 && dx * direction < 42 && dy < 32) {
+          if (target.takeWeaponHit(direction)) {
+            this.spawnImpact(target.x, target.y - 10);
+            hitSomething = true;
+          }
         }
       }
-      if (this.boss && this.bossHealth > 0 &&
-          (this.boss.x - this.player.x) * direction > 0 &&
-          Math.abs(this.boss.x - this.player.x) < 48 &&
-          Math.abs(this.boss.y - this.player.y) < 58) {
+      if (
+        this.boss &&
+        this.bossHealth > 0 &&
+        (this.boss.x - this.player.x) * direction > 0 &&
+        Math.abs(this.boss.x - this.player.x) < 50 &&
+        Math.abs(this.boss.y - this.player.y) < 60
+      ) {
         this.damageBoss();
         this.spawnImpact(this.boss.x, this.boss.y - 28);
         hitSomething = true;
       }
-      if (hitSomething) this.cameras.main.shake(65, 0.0025);
+      if (hitSomething) this.cameras.main.shake(75, 0.0028);
       return;
     }
-    const arrow = this.add.image(this.player.x + direction * 12, this.player.y - 10, "bow_icon")
-      .setDisplaySize(18, 18).setDepth(15).setFlipX(direction < 0);
+
+    // Bow recoil: the weapon bends back briefly, then returns to its ready pose.
+    if (this.weaponSprite) {
+      this.weaponSwinging = true;
+      this.tweens.add({
+        targets: this.weaponSprite,
+        angle: direction > 0 ? -12 : 192,
+        scaleX: 0.88,
+        duration: 75,
+        yoyo: true,
+        onComplete: () => {
+          this.weaponSwinging = false;
+          this.weaponSprite?.setScale(1);
+          this.updateWeaponSprite();
+        },
+      });
+    }
+
+    const arrow = this.add
+      .image(this.player.x + direction * 13, this.player.y - 10, "arrow_projectile")
+      .setDisplaySize(18, 7)
+      .setDepth(16)
+      .setFlipX(direction < 0);
+    const trail = this.add.graphics().setDepth(15);
     let hit = false;
     this.tweens.add({
-      targets: arrow, x: arrow.x + direction * 190, duration: 480, ease: "Linear",
+      targets: arrow,
+      x: arrow.x + direction * 190,
+      duration: 430,
+      ease: "Linear",
       onUpdate: () => {
-        if (hit) return;
-        const target = this.enemies.find((enemy) => enemy.active && !enemy.dead &&
-          Math.abs(arrow.x - enemy.x) < 15 && Math.abs(arrow.y - (enemy.y - 10)) < 20);
-        if (target) {
-          hit = true; target.takeWeaponHit(direction); this.spawnImpact(target.x, target.y - 10); arrow.destroy(); return;
+        if (hit || !arrow.active) return;
+        trail.clear();
+        trail.lineStyle(2, 0x9feaff, 0.42);
+        trail.lineBetween(arrow.x - direction * 11, arrow.y, arrow.x, arrow.y);
+        const target = this.enemies.find(
+          (candidate) =>
+            candidate.active &&
+            !candidate.dead &&
+            Math.abs(arrow.x - candidate.x) < 13 &&
+            Math.abs(arrow.y - (candidate.y - 10)) < 20,
+        );
+        if (target && target.takeWeaponHit(direction)) {
+          hit = true;
+          this.spawnImpact(target.x, target.y - 10);
+          arrow.destroy();
+          trail.destroy();
+          return;
         }
-        if (this.boss && this.bossHealth > 0 &&
-          Math.abs(arrow.x - this.boss.x) < 23 && Math.abs(arrow.y - (this.boss.y - 28)) < 34) {
-          hit = true; this.damageBoss(); this.spawnImpact(this.boss.x, this.boss.y - 28); arrow.destroy();
+        if (
+          this.boss &&
+          this.bossHealth > 0 &&
+          Math.abs(arrow.x - this.boss.x) < 23 &&
+          Math.abs(arrow.y - (this.boss.y - 28)) < 34
+        ) {
+          hit = true;
+          this.damageBoss();
+          this.spawnImpact(this.boss.x, this.boss.y - 28);
+          arrow.destroy();
+          trail.destroy();
         }
       },
-      onComplete: () => { if (arrow.active) arrow.destroy(); },
+      onComplete: () => {
+        if (arrow.active) arrow.destroy();
+        if (trail.active) trail.destroy();
+      },
     });
   }
 
@@ -692,13 +777,41 @@ export class LevelScene extends Phaser.Scene {
     burst.lineStyle(2, 0xffe7a0, 1);
     for (let i = 0; i < 8; i++) {
       const angle = (Math.PI * 2 * i) / 8;
-      burst.lineBetween(x, y, x + Math.cos(angle) * 9, y + Math.sin(angle) * 9);
+      burst.lineBetween(
+        x + Math.cos(angle) * 3,
+        y + Math.sin(angle) * 3,
+        x + Math.cos(angle) * 10,
+        y + Math.sin(angle) * 10,
+      );
     }
     burst.fillStyle(0xffffff, 1).fillCircle(x, y, 2);
-    this.tweens.add({ targets: burst, alpha: 0, scale: 1.8, duration: 190, onComplete: () => burst.destroy() });
-    const spark = this.add.text(x, y - 14, "✦", { fontFamily: "monospace", fontSize: "12px", color: "#fff0a6" })
-      .setOrigin(0.5).setDepth(23);
-    this.tweens.add({ targets: spark, y: y - 25, alpha: 0, duration: 240, onComplete: () => spark.destroy() });
+    this.tweens.add({
+      targets: burst,
+      alpha: 0,
+      scale: 1.7,
+      duration: 160,
+      ease: "Quad.easeOut",
+      onComplete: () => burst.destroy(),
+    });
+
+    const colors = [0xfff0a6, 0x9feaff, 0xffffff, 0x83d9ff, 0xffc96b];
+    for (let i = 0; i < colors.length; i++) {
+      const angle = (Math.PI * 2 * i) / colors.length;
+      const distance = 7 + (i % 2) * 5;
+      const particle = this.add
+        .rectangle(x, y, 2, 2, colors[i]!)
+        .setDepth(23);
+      this.tweens.add({
+        targets: particle,
+        x: x + Math.cos(angle) * distance,
+        y: y + Math.sin(angle) * distance,
+        alpha: 0,
+        scale: 0.35,
+        duration: 190 + (i % 3) * 25,
+        ease: "Quad.easeOut",
+        onComplete: () => particle.destroy(),
+      });
+    }
   }
 
   private damageBoss(): void {

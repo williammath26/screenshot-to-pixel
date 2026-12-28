@@ -147,20 +147,40 @@ function makeBoss(scene: Phaser.Scene) {
     r(ctx, 0, 18, 24, 3, "#3b2a27");
   });
   make(scene, "sword_icon", 24, 24, (ctx) => {
-    r(ctx, 11, 1, 3, 15, "#dce6ed");
-    r(ctx, 9, 4, 2, 10, "#a8bbc9");
-    r(ctx, 7, 14, 10, 3, "#c59a48");
-    r(ctx, 11, 17, 3, 5, "#795039");
-    r(ctx, 9, 21, 7, 2, "#b78a4d");
+    // Dark outline, steel blade, bright edge, crossguard and wrapped leather grip.
+    r(ctx, 10, 1, 4, 2, "#263342");
+    r(ctx, 9, 3, 6, 10, "#263342");
+    r(ctx, 10, 2, 3, 11, "#e7f3f7");
+    r(ctx, 13, 3, 2, 9, "#8fb4c8");
+    r(ctx, 9, 5, 1, 6, "#ffffff");
+    r(ctx, 8, 12, 8, 2, "#d7b35d");
+    r(ctx, 6, 13, 12, 2, "#8b623b");
+    r(ctx, 10, 15, 4, 6, "#55352b");
+    r(ctx, 10, 16, 4, 1, "#c18b4e");
+    r(ctx, 9, 20, 6, 2, "#d8b46a");
+    r(ctx, 10, 22, 4, 1, "#382b2a");
   });
   make(scene, "bow_icon", 24, 24, (ctx) => {
-    r(ctx, 5, 2, 3, 3, "#c69b58");
-    r(ctx, 3, 5, 3, 5, "#c69b58");
-    r(ctx, 2, 10, 3, 5, "#c69b58");
-    r(ctx, 4, 15, 3, 5, "#c69b58");
-    r(ctx, 7, 19, 3, 3, "#c69b58");
-    r(ctx, 9, 4, 1, 15, "#e5dfc9");
-    r(ctx, 10, 11, 12, 2, "#dce6ed");
+    // Carved wooden recurve bow with a taut pale string and leather grip.
+    r(ctx, 5, 1, 4, 2, "#503522");
+    r(ctx, 3, 3, 4, 4, "#9a6838");
+    r(ctx, 2, 7, 4, 4, "#c18b4b");
+    r(ctx, 2, 11, 4, 4, "#c18b4b");
+    r(ctx, 3, 15, 4, 4, "#9a6838");
+    r(ctx, 6, 19, 4, 3, "#503522");
+    r(ctx, 8, 5, 2, 13, "#e0c28a");
+    r(ctx, 8, 10, 2, 4, "#5a3829");
+    r(ctx, 10, 3, 1, 18, "#f2e9cf");
+    r(ctx, 11, 11, 10, 2, "#dcebf2");
+    r(ctx, 20, 9, 3, 2, "#ffffff");
+  });
+  make(scene, "arrow_projectile", 16, 6, (ctx) => {
+    r(ctx, 1, 2, 11, 2, "#b98243");
+    r(ctx, 2, 1, 2, 1, "#e4c58a");
+    r(ctx, 2, 4, 2, 1, "#e4c58a");
+    r(ctx, 11, 1, 2, 4, "#e6edf0");
+    r(ctx, 13, 2, 3, 2, "#ffffff");
+    r(ctx, 12, 2, 2, 2, "#8fdcff");
   });
 }
 export function createMoonlitArt(scene: Phaser.Scene) {
