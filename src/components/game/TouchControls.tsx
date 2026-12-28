@@ -56,6 +56,9 @@ export function TouchControls({
         </PadButton>
       </div>
       <div className="cq-touch-side">
+        <PadButton label="Usar poção de vida" onChange={(down) => onButton("potion", down)}>
+          POÇÃO
+        </PadButton>
         {showWeapons && (
           <>
             <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>
