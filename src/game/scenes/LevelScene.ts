@@ -47,7 +47,6 @@ export class LevelScene extends Phaser.Scene {
   private weaponSwinging = false;
   private enemies: Enemy[] = [];
   private chestOpen = false;
-  private interactKey: Phaser.Input.Keyboard.Key | undefined;
   private weaponChoiceObjects: Phaser.GameObjects.GameObject[] = [];
   private weaponChest: Phaser.GameObjects.Image | undefined;
   private weaponPrompt: Phaser.GameObjects.Text | undefined;
@@ -99,7 +98,6 @@ export class LevelScene extends Phaser.Scene {
     this.enemies = [];
     this.weaponSprite = undefined;
     this.weaponSwinging = false;
-    this.interactKey = undefined;
     this.weaponChoiceObjects = [];
     this.boss = undefined;
     this.bossBar = undefined;
@@ -159,7 +157,6 @@ export class LevelScene extends Phaser.Scene {
     this.player = new Player(this, initialX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
     this.safePoint = { x: initialX, y: groundY - 8 };
-    this.interactKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E);
     this.createCheckpointAltars(groundY);
     this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.weapon) {
@@ -646,8 +643,7 @@ export class LevelScene extends Phaser.Scene {
     const active = this.checkpointId === nearby.id;
     this.checkpointPrompt.setText(active ? "ALTAR ATIVADO" : "E  ATIVAR ALTAR");
     this.checkpointPrompt.setPosition(nearby.x, nearby.y - 28).setVisible(true);
-    if (!active && (input.interactPressed ||
-      (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)))) {
+    if (!active && input.interactPressed) {
       this.checkpointId = nearby.id;
       this.safePoint = { x: nearby.x, y: nearby.y };
       this.bus.emit("checkpointChanged", { levelId: this.level.id, checkpointId: nearby.id });
@@ -671,8 +667,7 @@ export class LevelScene extends Phaser.Scene {
     } else if (!this.chestOpen && !this.weapon) {
       this.weaponPrompt.setVisible(false);
     }
-    if (!this.weapon && close && (input.interactPressed ||
-      (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)))) {
+    if (!this.weapon && close && input.interactPressed) {
       this.chestOpen = true;
       this.showWeaponChoices();
     }
@@ -1007,6 +1002,7 @@ export class LevelScene extends Phaser.Scene {
       this.cameras.main.flash(260, 100, 40, 70);
     }
     this.player.respawnAt(this.safePoint.x, this.safePoint.y);
+    this.emitHud("hud");
   }
 
   private finish(): void {
