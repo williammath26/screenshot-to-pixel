@@ -64,6 +64,9 @@ export class GameController {
   setPlayerProgress(progress: PlayerProgress): void {
     this.playerProgress = structuredClone(progress);
     this.equippedWeapon = progress.equippedWeapon;
+    if (this.game.scene.isActive(SCENES.level)) {
+      this.levelScene.applyPlayerProgress(progress);
+    }
   }
 
   setCheckpoint(checkpoint: CheckpointProgress): void {
