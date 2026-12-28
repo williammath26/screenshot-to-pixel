@@ -8,7 +8,8 @@ export interface VirtualInput {
   attack: boolean;
   sword: boolean;
   bow: boolean;
-  potion: boolean;\n  block: boolean;
+  potion: boolean;
+  block: boolean;
 }
 
 export interface InputState {
@@ -20,7 +21,8 @@ export interface InputState {
   swordPressed: boolean;
   bowPressed: boolean;
   potionPressed: boolean;
-  interactPressed: boolean;\n  blockHeld: boolean;
+  interactPressed: boolean;
+  blockHeld: boolean;
 }
 
 /** Merges keyboard (A/D, arrows, space) and on-screen buttons into one input state. */
@@ -46,7 +48,8 @@ export class Controls {
         [keyboard.addKey(K.SPACE)],
         [keyboard.addKey(K.J), keyboard.addKey(K.K)],
         [keyboard.addKey(K.E)],
-        [keyboard.addKey(K.Q)],\n        [keyboard.addKey(K.L)],
+        [keyboard.addKey(K.Q)],
+        [keyboard.addKey(K.L)],
       ];
     }
   }
@@ -63,7 +66,8 @@ export class Controls {
     const swordHeld = this.virtual.sword;
     const bowHeld = this.virtual.bow;
     const interactHeld = this.down(4);
-    const potionHeld = this.down(5) || this.virtual.potion;\n    const blockHeld = this.down(6) || this.virtual.block;
+    const potionHeld = this.down(5) || this.virtual.potion;
+    const blockHeld = this.down(6) || this.virtual.block;
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
     const attackPressed = attackHeld && !this.wasAttackHeld;
     const swordPressed = swordHeld && !this.wasSwordHeld;
@@ -84,7 +88,8 @@ export class Controls {
       swordPressed,
       bowPressed,
       potionPressed,
-      interactPressed,\n      blockHeld,
+      interactPressed,
+      blockHeld,
     };
   }
 
