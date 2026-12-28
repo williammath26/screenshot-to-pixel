@@ -14,7 +14,7 @@ import { buildTerrain } from "../world/LevelBuilder";
 import { ParallaxBackground } from "../world/ParallaxBackground";
 
 type LevelState = "playing" | "finishing" | "over";
-interface MovingPlatformState {
+interface TreasureChestState {\n  id: string;\n  x: number;\n  reward: "crystals" | "points" | "sword" | "shield" | "empty";\n  amount?: number;\n  base: Phaser.GameObjects.Rectangle;\n  lid: Phaser.GameObjects.Rectangle;\n  prompt: Phaser.GameObjects.Text;\n}\n\ninterface MovingPlatformState {
   sprite: Phaser.GameObjects.TileSprite;
   body: Phaser.Physics.Arcade.Body;
   lastX: number;
@@ -62,7 +62,7 @@ export class LevelScene extends Phaser.Scene {
   private bossLabel: Phaser.GameObjects.Text | undefined;
   private swordKey: Phaser.Input.Keyboard.Key | undefined;
   private bowKey: Phaser.Input.Keyboard.Key | undefined;
-  private bossLastHit = 0;
+  private bossLastHit = 0;\n  private treasureChests: TreasureChestState[] = [];\n  private openedChestIds = new Set<string>();\n  private hasShield = false;\n  private shieldBlocking = false;\n  private shieldVisual: Phaser.GameObjects.Rectangle | undefined;
 
   constructor() {
     super(SCENES.level);
@@ -72,8 +72,8 @@ export class LevelScene extends Phaser.Scene {
     levelId?: string;
     doubleJumpUnlocked?: boolean;
     weapon?: "sword" | "bow" | null;
-    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory?: { healthPotion: number } };
-    checkpoint?: { levelId: string; checkpointId: string } | null;
+    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory?: { healthPotion: number }; hasShield?: boolean };
+    checkpoint?: { levelId: string; checkpointId: string } | null;\n    openedChests?: string[];
   }): void {
     this.level = getLevel(data.levelId);
     this.doubleJumpUnlocked = data.doubleJumpUnlocked ?? false;
@@ -84,7 +84,7 @@ export class LevelScene extends Phaser.Scene {
     this.strength = data.playerProgress?.attributes.strength ?? 10;
     this.agility = data.playerProgress?.attributes.agility ?? 5;
     this.magic = data.playerProgress?.attributes.magic ?? 5;
-    this.potions = data.playerProgress?.inventory?.healthPotion ?? 2;
+    this.potions = data.playerProgress?.inventory?.healthPotion ?? 2;\n    this.hasShield = data.playerProgress?.hasShield ?? false;\n    this.openedChestIds = new Set(data.openedChests ?? []);
     this.defeatedEnemies = 0;
     this.checkpointId =
       data.checkpoint?.levelId === this.level.id ? data.checkpoint.checkpointId : "start";
@@ -98,14 +98,14 @@ export class LevelScene extends Phaser.Scene {
     return this.state === "playing";
   }
 
-  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number } }): void {
+  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number }; hasShield?: boolean }): void {
     this.maxHealth = progress.maxHealth;
     this.health = Math.max(1, Math.min(this.maxHealth, progress.health));
     this.defense = progress.attributes.defense;
     this.strength = progress.attributes.strength;
     this.agility = progress.attributes.agility;
     this.magic = progress.attributes.magic;
-    this.potions = progress.inventory.healthPotion;
+    this.potions = progress.inventory.healthPotion;\n    this.hasShield = progress.hasShield ?? false;
     this.player?.setAgility(this.agility);
     this.bus?.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.score) this.emitHud("hud");
@@ -125,7 +125,7 @@ export class LevelScene extends Phaser.Scene {
     this.boss = undefined;
     this.bossBar = undefined;
     this.bossLabel = undefined;
-    this.weaponChest = undefined;
+    this.weaponChest = undefined;\n    this.treasureChests = [];\n    this.shieldVisual?.destroy();\n    this.shieldVisual = undefined;\n    this.shieldBlocking = false;
     this.weaponPrompt = undefined;
     this.bossLastHit = 0;
     this.swordKey = undefined;
@@ -181,7 +181,7 @@ export class LevelScene extends Phaser.Scene {
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
     this.player.setAgility(this.agility);
     this.safePoint = { x: initialX, y: groundY - 8 };
-    this.createCheckpointAltars(groundY);
+    this.createCheckpointAltars(groundY);\n    this.createTreasureChests(groundY);\n    if (this.hasShield) this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y - 3, 8, 20, 0x9ed9e8).setStrokeStyle(2, 0xe8f8ff).setDepth(15).setVisible(false);
     this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.weapon) {
       this.weaponSprite = this.add
@@ -612,7 +612,7 @@ export class LevelScene extends Phaser.Scene {
     const player = this.player;
     const input = this.controls.read();
     player.move(input, time);
-    this.updateWeaponChest(input);
+    this.updateWeaponChest(input);\n    this.updateTreasureChests(input);\n    this.updateShieldBlock(input.blockHeld);
     this.updateCheckpoint(input);
     this.updateWeaponSprite();
     if (input.potionPressed) this.useHealthPotion();
@@ -624,7 +624,7 @@ export class LevelScene extends Phaser.Scene {
     if (player.y > GAME_HEIGHT + 32) this.hurt(true);
   }
 
-  private createCheckpointDefinitions(): { id: string; x: number }[] {
+  private createTreasureChests(groundY: number): void {\n    for (const definition of this.level.chests ?? []) {\n      const x = definition.x * TILE + TILE / 2;\n      const opened = this.openedChestIds.has(definition.id);\n      const base = this.add.rectangle(x, groundY - 8, 17, 12, 0x8b542f).setStrokeStyle(2, 0x3e2b20).setDepth(8);\n      const lid = this.add.rectangle(x, groundY - 16, 19, 6, opened ? 0x765a42 : 0xc58a43).setStrokeStyle(2, 0x3e2b20).setDepth(9);\n      this.add.rectangle(x, groundY - 9, 3, 7, 0xf2d36f).setDepth(10);\n      const prompt = this.add.text(x, groundY - 39, opened ? "BAU ABERTO" : "E  ABRIR BAU", {\n        fontFamily: "monospace", fontSize: "7px", color: "#fff0bd",\n        backgroundColor: "#182a2acc", padding: { x: 4, y: 3 },\n      }).setOrigin(0.5).setDepth(24).setVisible(false);\n      if (opened) lid.setAngle(-18).setY(groundY - 20);\n      this.treasureChests.push({ id: definition.id, x, reward: definition.reward, amount: definition.amount, base, lid, prompt });\n    }\n  }\n\n  private updateTreasureChests(input: ReturnType<Controls["read"]>): void {\n    for (const chest of this.treasureChests) {\n      const opened = this.openedChestIds.has(chest.id);\n      const close = Math.abs(this.player.x - chest.x) < 34 && Math.abs(this.player.y - (this.level.groundRow * TILE - 8)) < 48;\n      chest.prompt.setVisible(close);\n      if (!close) continue;\n      chest.prompt.setText(opened ? "BAU ABERTO" : "E  ABRIR BAU");\n      if (!opened && input.interactPressed) this.openTreasureChest(chest);\n    }\n  }\n\n  private openTreasureChest(chest: TreasureChestState): void {\n    if (this.openedChestIds.has(chest.id)) return;\n    this.openedChestIds.add(chest.id);\n    chest.lid.setAngle(-24).setY(chest.lid.y - 5).setFillStyle(0x765a42);\n    chest.prompt.setText("BAU ABERTO");\n    this.bus.emit("chestOpened", { chestId: chest.id, reward: chest.reward });\n    let message = "BAU VAZIO!";\n    if (chest.reward === "crystals") {\n      const amount = chest.amount ?? 1;\n      this.score.collectCrystals(amount);\n      this.bus.emit("experience", { amount: amount * 5, source: "crystal" });\n      message = `+ ${amount} CRISTAIS`;\n    } else if (chest.reward === "points") {\n      const amount = chest.amount ?? 50;\n      this.score.addPoints(amount);\n      message = `+ ${amount} PONTOS`;\n    } else if (chest.reward === "sword") {\n      this.equipWeapon("sword");\n      message = "ESPADA ENCONTRADA!";\n    } else if (chest.reward === "shield") {\n      this.hasShield = true;\n      if (!this.shieldVisual) this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y - 3, 8, 20, 0x9ed9e8).setStrokeStyle(2, 0xe8f8ff).setDepth(15).setVisible(false);\n      message = "ESCUDO ENCONTRADO!";\n    }\n    const label = this.add.text(chest.x, chest.lid.y - 22, message, {\n      fontFamily: "monospace", fontSize: "8px", color: "#fff1a8",\n      backgroundColor: "#17251ddd", padding: { x: 4, y: 3 },\n    }).setOrigin(0.5).setDepth(28);\n    this.tweens.add({ targets: label, y: label.y - 15, alpha: 0, duration: 1200, onComplete: () => label.destroy() });\n    this.cameras.main.flash(120, 220, 190, 110);\n    SoundManager.play("crystal");\n    this.emitHud("hud");\n  }\n\n  private updateShieldBlock(blockHeld: boolean): void {\n    this.shieldBlocking = this.hasShield && blockHeld;\n    if (!this.shieldVisual) return;\n    const direction = this.player.flipX ? -1 : 1;\n    this.shieldVisual.setPosition(this.player.x + direction * 13, this.player.y - 3)\n      .setVisible(this.shieldBlocking).setAngle(direction < 0 ? -8 : 8);\n  }\n\n  private createCheckpointDefinitions(): { id: string; x: number }[] {
     const spawn = this.level.spawn.x;
     const portal = this.level.portal.x;
     const candidates = this.level.ground
@@ -789,11 +789,11 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private attackTargets(time: number): void {
-    if (!this.weapon || time - this.bossLastHit < 420) return;
+    if (time - this.bossLastHit < 420) return;
     this.bossLastHit = time;
     const direction = this.player.flipX ? -1 : 1;
 
-    if (this.weapon === "sword") {
+    if (!this.weapon) {\n      const fist = this.add.circle(this.player.x + direction * 17, this.player.y - 7, 7, 0xe9b98b).setStrokeStyle(2, 0x7a4a34).setDepth(18);\n      this.tweens.add({ targets: fist, x: fist.x + direction * 9, scale: 0.4, alpha: 0, duration: 110, onComplete: () => fist.destroy() });\n      let hit = false;\n      for (const target of this.enemies) {\n        const dx = target.x - this.player.x;\n        if (target.active && !target.dead && dx * direction > 0 && dx * direction < 29 && Math.abs(target.y - this.player.y) < 27) {\n          if (target.takeWeaponHit(direction, 1)) { this.spawnImpact(target.x, target.y - 10); if (target.dead) this.rewardEnemyExperience(target); hit = true; }\n        }\n      }\n      if (this.boss && this.bossHealth > 0 && (this.boss.x - this.player.x) * direction > 0 && Math.abs(this.boss.x - this.player.x) < 34 && Math.abs(this.boss.y - this.player.y) < 50) {\n        this.bossHealth -= 1;\n        if (this.bossHealth <= 0) this.damageBoss();\n        else this.boss.setTint(0xffffff);\n        this.spawnImpact(this.boss.x, this.boss.y - 28);\n        hit = true;\n      }\n      if (hit) this.cameras.main.shake(55, 0.0018);\n      return;\n    }\n\n    if (this.weapon === "sword") {
       const slashX = this.player.x + direction * 19;
       const slashY = this.player.y - 8;
       const slash = this.add.graphics().setDepth(18);
@@ -1054,7 +1054,7 @@ export class LevelScene extends Phaser.Scene {
 
   private hurt(fell: boolean): void {
     if (this.state !== "playing") return;
-    if (!fell && this.player.invulnerable) return;
+    if (!fell && this.shieldBlocking) {\n      this.cameras.main.flash(70, 130, 205, 230);\n      SoundManager.play("crystal");\n      return;\n    }\n    if (!fell && this.player.invulnerable) return;
 
     const incomingDamage = fell ? 35 : 25;
     const reducedDamage = Math.max(10, Math.round(incomingDamage - this.defense * 0.5));
