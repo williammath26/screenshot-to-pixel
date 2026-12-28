@@ -61,6 +61,13 @@ export class ProgressManager {
     return this.getProgress();
   }
 
+  setHealth(health: number): GameProgress {
+    const maxHealth = this.progress.player.maxHealth;
+    this.progress.player.health = Math.max(0, Math.min(maxHealth, Math.floor(health)));
+    this.persist();
+    return this.getProgress();
+  }
+
   setCheckpoint(levelId: string, checkpointId: string): GameProgress {
     if (this.isLevelUnlocked(levelId) && checkpointId.trim()) {
       this.progress.checkpoint = { levelId, checkpointId };

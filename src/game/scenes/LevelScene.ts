@@ -9,7 +9,6 @@ import { Portal } from "../entities/Portal";
 import { getLevel, type LevelData } from "../levels";
 import { setupCollisions } from "../systems/CollisionSystem";
 import { Controls, type VirtualInput } from "../systems/Controls";
-import { LivesSystem } from "../systems/LivesSystem";
 import { ScoreSystem } from "../systems/ScoreSystem";
 import { buildTerrain } from "../world/LevelBuilder";
 import { ParallaxBackground } from "../world/ParallaxBackground";
@@ -30,7 +29,13 @@ export class LevelScene extends Phaser.Scene {
   private controls!: Controls;
   private background!: ParallaxBackground;
   private score!: ScoreSystem;
-  private lives!: LivesSystem;
+  private health = 100;
+  private maxHealth = 100;
+  private defense = 5;
+  private checkpointId = "start";
+  private checkpointSpots: { id: string; x: number; y: number }[] = [];
+  private checkpointObjects: Phaser.GameObjects.GameObject[] = [];
+  private checkpointPrompt: Phaser.GameObjects.Text | undefined;
   private portal!: Portal;
   private movingPlatforms: MovingPlatformState[] = [];
   private movingHazards: Phaser.GameObjects.Zone[] = [];
@@ -42,7 +47,6 @@ export class LevelScene extends Phaser.Scene {
   private weaponSwinging = false;
   private enemies: Enemy[] = [];
   private chestOpen = false;
-  private interactKey: Phaser.Input.Keyboard.Key | undefined;
   private weaponChoiceObjects: Phaser.GameObjects.GameObject[] = [];
   private weaponChest: Phaser.GameObjects.Image | undefined;
   private weaponPrompt: Phaser.GameObjects.Text | undefined;
@@ -63,10 +67,17 @@ export class LevelScene extends Phaser.Scene {
     levelId?: string;
     doubleJumpUnlocked?: boolean;
     weapon?: "sword" | "bow" | null;
+    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number } };
+    checkpoint?: { levelId: string; checkpointId: string } | null;
   }): void {
     this.level = getLevel(data.levelId);
     this.doubleJumpUnlocked = data.doubleJumpUnlocked ?? false;
     this.weapon = data.weapon ?? null;
+    this.maxHealth = data.playerProgress?.maxHealth ?? 100;
+    this.health = Math.max(1, Math.min(this.maxHealth, data.playerProgress?.health ?? this.maxHealth));
+    this.defense = data.playerProgress?.attributes.defense ?? 5;
+    this.checkpointId =
+      data.checkpoint?.levelId === this.level.id ? data.checkpoint.checkpointId : "start";
   }
 
   getEquippedWeapon(): "sword" | "bow" | null {
@@ -87,7 +98,6 @@ export class LevelScene extends Phaser.Scene {
     this.enemies = [];
     this.weaponSprite = undefined;
     this.weaponSwinging = false;
-    this.interactKey = undefined;
     this.weaponChoiceObjects = [];
     this.boss = undefined;
     this.bossBar = undefined;
@@ -101,7 +111,9 @@ export class LevelScene extends Phaser.Scene {
     this.bossMaxHealth = 0;
     this.bus = this.registry.get(REGISTRY_KEYS.bus) as GameBus;
     this.score = new ScoreSystem(level.crystals.length);
-    this.lives = new LivesSystem();
+    this.checkpointObjects = [];
+    this.checkpointPrompt = undefined;
+    this.checkpointSpots = [];
     this.movingPlatforms = [];
     this.movingHazards = [];
 
@@ -134,9 +146,19 @@ export class LevelScene extends Phaser.Scene {
 
     this.enemies = enemies;
     const spawnX = level.spawn.x * TILE + TILE / 2;
-    this.player = new Player(this, spawnX, groundY - 8);
+    const altarDefinitions = level.checkpoints ?? this.createCheckpointDefinitions();
+    this.checkpointSpots = altarDefinitions.map((point) => ({
+      id: point.id,
+      x: point.x * TILE + TILE / 2,
+      y: groundY - 8,
+    }));
+    const savedCheckpoint = this.checkpointSpots.find((point) => point.id === this.checkpointId);
+    const initialX = savedCheckpoint?.x ?? spawnX;
+    this.player = new Player(this, initialX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
-    this.safePoint = { x: spawnX, y: groundY - 8 };
+    this.safePoint = { x: initialX, y: groundY - 8 };
+    this.createCheckpointAltars(groundY);
+    this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     if (this.weapon) {
       this.weaponSprite = this.add
         .image(this.player.x, this.player.y, this.weapon === "sword" ? "sword_icon" : "bow_icon")
@@ -161,7 +183,6 @@ export class LevelScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(20)
         .setVisible(false);
-      this.interactKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E);
       this.swordKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ONE);
       this.bowKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.TWO);
     }
@@ -568,6 +589,7 @@ export class LevelScene extends Phaser.Scene {
     const input = this.controls.read();
     player.move(input, time);
     this.updateWeaponChest(input);
+    this.updateCheckpoint(input);
     this.updateWeaponSprite();
     if (input.attackPressed) this.attackTargets(time);
     this.updateBossBar();
@@ -575,6 +597,60 @@ export class LevelScene extends Phaser.Scene {
       this.safePoint = { x: player.x, y: player.y };
     }
     if (player.y > GAME_HEIGHT + 32) this.hurt(true);
+  }
+
+  private createCheckpointDefinitions(): { id: string; x: number }[] {
+    const spawn = this.level.spawn.x;
+    const portal = this.level.portal.x;
+    const candidates = this.level.ground
+      .map((segment) => ({ x: segment.x + Math.floor(segment.w / 2) }))
+      .filter((segment) => segment.x > spawn + 12 && segment.x < portal - 12);
+    if (candidates.length < 2) return [];
+    const first = candidates[Math.floor(candidates.length / 3)]!;
+    const second = candidates[Math.floor((candidates.length * 2) / 3)]!;
+    return [
+      { id: "altar-1", x: first.x },
+      ...(second.x !== first.x ? [{ id: "altar-2", x: second.x }] : []),
+    ];
+  }
+
+  private createCheckpointAltars(groundY: number): void {
+    for (const point of this.checkpointSpots) {
+      const glow = this.add.circle(point.x, groundY - 7, 15, 0x76d8d0, 0.13).setDepth(4);
+      const base = this.add.rectangle(point.x, groundY - 3, 22, 6, 0x314e4a).setDepth(5);
+      const stone = this.add.rectangle(point.x, groundY - 11, 12, 15, 0x78918a).setDepth(6);
+      const rune = this.add.star(point.x, groundY - 13, 4, 2, 5, 0xc4f5d7).setDepth(7);
+      this.tweens.add({ targets: [glow, rune], alpha: 0.45, scale: 1.18, duration: 900, yoyo: true, repeat: -1 });
+      this.checkpointObjects.push(glow, base, stone, rune);
+    }
+    if (this.checkpointSpots.length) {
+      this.checkpointPrompt = this.add.text(0, 0, "E  ATIVAR ALTAR", {
+        fontFamily: "monospace", fontSize: "7px", color: "#e4ffe9",
+        backgroundColor: "#142b27dd", padding: { x: 4, y: 3 },
+      }).setOrigin(0.5).setDepth(25).setVisible(false);
+    }
+  }
+
+  private updateCheckpoint(input: ReturnType<Controls["read"]>): void {
+    if (!this.checkpointPrompt) return;
+    const nearby = this.checkpointSpots.find((point) =>
+      Math.abs(this.player.x - point.x) < 25 && Math.abs(this.player.y - point.y) < 34,
+    );
+    if (!nearby) {
+      this.checkpointPrompt.setVisible(false);
+      return;
+    }
+    const active = this.checkpointId === nearby.id;
+    this.checkpointPrompt.setText(active ? "ALTAR ATIVADO" : "E  ATIVAR ALTAR");
+    this.checkpointPrompt.setPosition(nearby.x, nearby.y - 28).setVisible(true);
+    if (!active && input.interactPressed) {
+      this.checkpointId = nearby.id;
+      this.safePoint = { x: nearby.x, y: nearby.y };
+      this.bus.emit("checkpointChanged", { levelId: this.level.id, checkpointId: nearby.id });
+      this.checkpointPrompt.setText("CHECKPOINT SALVO!");
+      this.cameras.main.flash(180, 130, 220, 170);
+      SoundManager.play("crystal");
+    }
   }
 
   private updateWeaponChest(input: ReturnType<Controls["read"]>): void {
@@ -591,8 +667,7 @@ export class LevelScene extends Phaser.Scene {
     } else if (!this.chestOpen && !this.weapon) {
       this.weaponPrompt.setVisible(false);
     }
-    if (!this.weapon && close && (input.interactPressed ||
-      (this.interactKey && Phaser.Input.Keyboard.JustDown(this.interactKey)))) {
+    if (!this.weapon && close && input.interactPressed) {
       this.chestOpen = true;
       this.showWeaponChoices();
     }
@@ -868,7 +943,9 @@ export class LevelScene extends Phaser.Scene {
 
   private snapshot(): HudState {
     return {
-      lives: this.lives.lives,
+      lives: 0,
+      health: this.health,
+      maxHealth: this.maxHealth,
       score: this.score.score,
       crystals: this.score.crystals,
       totalCrystals: this.score.totalCrystals,
@@ -910,28 +987,22 @@ export class LevelScene extends Phaser.Scene {
     if (this.state !== "playing") return;
     if (!fell && this.player.invulnerable) return;
 
-    this.lives.lose();
+    const incomingDamage = fell ? 35 : 25;
+    const reducedDamage = Math.max(10, Math.round(incomingDamage - this.defense * 0.5));
+    this.health = Math.max(0, this.health - reducedDamage);
     SoundManager.play("damage");
+    this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
     this.emitHud("hud");
     this.cameras.main.shake(160, 0.008);
 
-    if (this.lives.isDead) {
-      this.state = "over";
-      this.player.freeze();
-      SoundManager.play("gameover");
-      SoundManager.stopMusic();
-      this.tweens.add({
-        targets: this.player,
-        y: this.player.y - 28,
-        angle: 180,
-        alpha: 0,
-        duration: 600,
-        ease: "Quad.easeOut",
-      });
-      this.time.delayedCall(800, () => this.emitHud("gameover"));
-      return;
+    if (this.health <= 0) {
+      // Death costs health, not campaign progress: XP and equipment remain untouched.
+      this.health = Math.max(1, Math.ceil(this.maxHealth * 0.5));
+      this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
+      this.cameras.main.flash(260, 100, 40, 70);
     }
     this.player.respawnAt(this.safePoint.x, this.safePoint.y);
+    this.emitHud("hud");
   }
 
   private finish(): void {

@@ -5,6 +5,7 @@ import { createGame } from "./engine/createGame";
 import { FIRST_LEVEL_ID } from "./levels";
 import type { LevelScene } from "./scenes/LevelScene";
 import type { VirtualInput } from "./systems/Controls";
+import type { CheckpointProgress, PlayerProgress } from "./progression/types";
 
 /** The interface's only door into the game: start, pause, restart and on-screen buttons. */
 export class GameController {
@@ -21,6 +22,8 @@ export class GameController {
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
   private equippedWeapon: "sword" | "bow" | null = null;
+  private playerProgress: PlayerProgress | null = null;
+  private checkpoint: CheckpointProgress | null = null;
 
   constructor(parent: HTMLElement) {
     this.game = createGame(parent, { bus: this.bus, virtualInput: this.virtualInput });
@@ -56,6 +59,15 @@ export class GameController {
     this.equippedWeapon = weapon;
   }
 
+  setPlayerProgress(progress: PlayerProgress): void {
+    this.playerProgress = structuredClone(progress);
+    this.equippedWeapon = progress.equippedWeapon;
+  }
+
+  setCheckpoint(checkpoint: CheckpointProgress): void {
+    this.checkpoint = { ...checkpoint };
+  }
+
   clearEquippedWeapon(): void {
     this.equippedWeapon = null;
   }
@@ -68,6 +80,8 @@ export class GameController {
       levelId,
       doubleJumpUnlocked: this.doubleJumpUnlocked,
       weapon: this.equippedWeapon,
+      playerProgress: this.playerProgress,
+      checkpoint: this.checkpoint,
     });
   }
 

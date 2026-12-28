@@ -126,6 +126,28 @@ describe("ProgressManager", () => {
     expect(updated.player.experience).toBe(50);
   });
 
+  it("persists health and clamps it to the player's maximum", () => {
+    const { manager, storage } = createManager();
+    manager.setHealth(72);
+    expect(manager.getProgress().player.health).toBe(72);
+    manager.setHealth(999);
+    expect(manager.getProgress().player.health).toBe(100);
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.health).toBe(100);
+  });
+
+  it("saves and restores an activated checkpoint", () => {
+    const { manager, storage } = createManager();
+    manager.completeLevel({ levelId: "enchanted-forest", score: 10, crystals: 1 });
+    const updated = manager.setCheckpoint("crystal-cave", "altar-1");
+    expect(updated.checkpoint).toEqual({ levelId: "crystal-cave", checkpointId: "altar-1" });
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().checkpoint).toEqual({
+      levelId: "crystal-cave",
+      checkpointId: "altar-1",
+    });
+  });
+
   it("persists experience and equipped weapons between sessions", () => {
     const { manager, storage } = createManager();
     manager.awardExperience(65);

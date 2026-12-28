@@ -651,3 +651,9 @@
   align-items: center;
   gap: 0.6em;
 }
+
+
+/* Action RPG health bar */
+.cq-health-chip { min-width: 92px; }
+.cq-health-track { background: #3d2026; }
+.cq-health-fill { height: 100%; background: linear-gradient(90deg, #a93643, #ed6b70); border-radius: inherit; transition: width 180ms ease; }

@@ -1,5 +1,4 @@
-import { CRYSTAL, HEART, HEART_EMPTY } from "@/game/assets/sprites";
-import { START_LIVES } from "@/game/config";
+import { CRYSTAL } from "@/game/assets/sprites";
 import type { HudState } from "@/game/core/events";
 import type { PlayerProgress } from "@/game/progression/types";
 import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
@@ -29,16 +28,12 @@ export function Hud({
           </div>
           <span className="cq-xp-label">{player.experience}/{xpRequired} XP</span>
         </div>
-        <div
-          className="cq-chip"
-          role="img"
-          aria-label={`Vidas: ${hud.lives}`}
-          data-testid="lives"
-          data-lives={hud.lives}
-        >
-          {Array.from({ length: START_LIVES }, (_, i) => (
-            <PixelArt key={i} sprite={i < hud.lives ? HEART : HEART_EMPTY} className="cq-icon" />
-          ))}
+        <div className="cq-rpg-chip cq-health-chip" aria-label={`Vida: ${hud.health} de ${hud.maxHealth}`} data-testid="health">
+          <span className="cq-chip-label">HP</span>
+          <div className="cq-xp-track cq-health-track">
+            <div className="cq-health-fill" style={{ width: `${Math.max(0, Math.min(100, (hud.health / Math.max(1, hud.maxHealth)) * 100))}%` }} />
+          </div>
+          <span className="cq-xp-label">{hud.health}/{hud.maxHealth}</span>
         </div>
         <div className="cq-chip" aria-label="Cristais coletados">
           <PixelArt sprite={CRYSTAL} className="cq-icon" />
