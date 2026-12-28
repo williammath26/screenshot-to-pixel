@@ -128,7 +128,7 @@ describe("ProgressManager", () => {
 
   it("awards three points for each level when one reward grants multiple levels", () => {
     const { manager } = createManager();
-    const updated = manager.awardExperience(100);
+    const updated = manager.awardExperience(350);
     expect(updated.player.attributes).toEqual({ strength: 10, defense: 5, agility: 5, magic: 5 });
     expect(updated.player.unspentAttributePoints).toBe(6);
   });
