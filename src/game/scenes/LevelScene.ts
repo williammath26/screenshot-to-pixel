@@ -663,7 +663,7 @@ export class LevelScene extends Phaser.Scene {
         backgroundColor: "#182a2acc", padding: { x: 4, y: 3 },
       }).setOrigin(0.5).setDepth(24).setVisible(false);
       if (opened) lid.setAngle(-18).setY(groundY - 20);
-      this.treasureChests.push({ id: definition.id, x, reward: definition.reward, amount: definition.amount, base, lid, prompt });
+      this.treasureChests.push({ id: definition.id, x, reward: definition.reward, ...(definition.amount !== undefined ? { amount: definition.amount } : {}), base, lid, prompt });
     }
   }
 
