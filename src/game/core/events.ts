@@ -18,6 +18,7 @@ export interface GameEvents {
   weaponChanged: { weapon: "sword" | "bow" };
   healthChanged: { health: number; maxHealth: number };
   checkpointChanged: { levelId: string; checkpointId: string };
+  potionChanged: { amount: number };
 }
 
 type Listener<T> = (payload: T) => void;
