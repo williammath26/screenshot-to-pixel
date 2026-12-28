@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { START_LIVES } from "@/game/config";
 import type { HudState } from "@/game/core/events";
 import type { GameController } from "@/game/GameController";
 import type { VirtualInput } from "@/game/systems/Controls";
@@ -27,7 +26,7 @@ import { TouchControls } from "./TouchControls";
 type Screen =
   "loading" | "menu" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
 type Panel = "controls" | "about" | null;
-const EMPTY_HUD: HudState = { lives: START_LIVES, score: 0, crystals: 0, totalCrystals: 0 };
+const EMPTY_HUD: HudState = { lives: 0, health: 100, maxHealth: 100, score: 0, crystals: 0, totalCrystals: 0 };
 const FIRST_WORLD = WORLDS[0]!;
 const FIRST_LEVEL_ID = FIRST_WORLD.levelIds[0]!;
 
@@ -73,6 +72,17 @@ export function CrystalQuest() {
       controller.bus.on("weaponChanged", ({ weapon }) => {
         const updated = progressManagerRef.current?.setEquippedWeapon(weapon);
         if (updated) setProgress(updated);
+      });
+      controller.bus.on("healthChanged", ({ health }) => {
+        const updated = progressManagerRef.current?.setHealth(health);
+        if (updated) setProgress(updated);
+      });
+      controller.bus.on("checkpointChanged", ({ levelId, checkpointId }) => {
+        const updated = progressManagerRef.current?.setCheckpoint(levelId, checkpointId);
+        if (updated) {
+          setProgress(updated);
+          controllerRef.current?.setCheckpoint(updated.checkpoint);
+        }
       });
       controller.bus.on("gameover", (state) => {
         setHud(state);
@@ -138,6 +148,8 @@ export function CrystalQuest() {
       loadedProgress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
     );
     controllerRef.current?.setEquippedWeapon(loadedProgress.player.equippedWeapon);
+    controllerRef.current?.setPlayerProgress(loadedProgress.player);
+    controllerRef.current?.setCheckpoint(loadedProgress.checkpoint);
   }, []);
 
   const startCurrentLevel = useCallback(() => {
@@ -148,6 +160,8 @@ export function CrystalQuest() {
     controllerRef.current?.setDoubleJumpUnlocked(
       progress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
     );
+    controllerRef.current?.setPlayerProgress(progress.player);
+    controllerRef.current?.setCheckpoint(progress.checkpoint);
     controllerRef.current?.startLevel(activeLevelIdRef.current);
     setScreen("playing");
   }, [progress]);
@@ -160,6 +174,8 @@ export function CrystalQuest() {
       controllerRef.current?.setDoubleJumpUnlocked(
         progress.upgrades?.includes(DOUBLE_JUMP_UPGRADE) ?? false,
       );
+      controllerRef.current?.setPlayerProgress(progress.player);
+      controllerRef.current?.setCheckpoint(progress.checkpoint);
       controllerRef.current?.startLevel(levelId);
       setScreen("playing");
     },
@@ -200,6 +216,11 @@ export function CrystalQuest() {
     if (next) setProgress(next);
     controllerRef.current?.setDoubleJumpUnlocked(false);
     controllerRef.current?.clearEquippedWeapon();
+    const resetProgress = next;
+    if (resetProgress) {
+      controllerRef.current?.setPlayerProgress(resetProgress.player);
+      controllerRef.current?.setCheckpoint(resetProgress.checkpoint);
+    }
     activeLevelIdRef.current = FIRST_LEVEL_ID;
     setNewRecord(false);
     setNewDoubleJumpUpgrade(false);
