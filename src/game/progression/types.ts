@@ -18,6 +18,8 @@ export interface PlayerProgress {
   level: number;
   /** Attribute points waiting to be assigned by the player. */
   unspentAttributePoints: number;
+  /** One-time migration marker for attribute-point progression. */
+  attributePointsMigrationVersion: 1;
   /** Experience earned toward the next level. */
   experience: number;
   health: number;
