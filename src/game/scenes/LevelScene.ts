@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { SoundManager } from "../audio/SoundManager";
-import { GAME_HEIGHT, SCENES, TILE } from "../config";
+import { GAME_HEIGHT, PHYSICS, SCENES, TILE } from "../config";
 import { REGISTRY_KEYS, type GameBus, type HudState } from "../core/events";
 import { Crystal } from "../entities/Crystal";
 import { Enemy } from "../entities/Enemy";
@@ -163,6 +163,7 @@ export class LevelScene extends Phaser.Scene {
     this.checkpointSpots = [];
     this.movingPlatforms = [];
     this.movingHazards = [];
+    this.physics.world.gravity.set(0, level.theme === "village" ? 0 : PHYSICS.gravity);
 
     if (level.theme === "village") {
       this.createVillageMode(worldWidth, (level.worldHeightTiles ?? 64) * TILE);
