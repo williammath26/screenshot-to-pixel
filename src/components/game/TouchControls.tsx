@@ -35,14 +35,33 @@ export function TouchControls({ onButton, showWeapons = false, showShield = fals
   return (
     <div className="cq-touch">
       <div className={topDown ? "cq-touch-side cq-touch-dpad" : "cq-touch-side"}>
-        {topDown && <PadButton label="Cima" onChange={(down) => onButton("up", down)}>↑</PadButton>}
-        <PadButton label="Esquerda" onChange={(down) => onButton("left", down)}><ArrowLeftGlyph /></PadButton>
-        <PadButton label="Direita" onChange={(down) => onButton("right", down)}><ArrowRightGlyph /></PadButton>
-        {topDown && <PadButton label="Baixo" onChange={(down) => onButton("down", down)}>↓</PadButton>}
+        {topDown ? (
+          <div className="cq-dpad-grid">
+            <span />
+            <PadButton label="Cima" onChange={(down) => onButton("up", down)}>↑</PadButton>
+            <span />
+            <PadButton label="Esquerda" onChange={(down) => onButton("left", down)}><ArrowLeftGlyph /></PadButton>
+            <span />
+            <PadButton label="Direita" onChange={(down) => onButton("right", down)}><ArrowRightGlyph /></PadButton>
+            <span />
+            <PadButton label="Baixo" onChange={(down) => onButton("down", down)}>↓</PadButton>
+            <span />
+          </div>
+        ) : (
+          <>
+            <PadButton label="Esquerda" onChange={(down) => onButton("left", down)}><ArrowLeftGlyph /></PadButton>
+            <PadButton label="Direita" onChange={(down) => onButton("right", down)}><ArrowRightGlyph /></PadButton>
+          </>
+        )}
       </div>
       <div className="cq-touch-side">
         {topDown ? (
-          <PadButton label="Interagir" onChange={(down) => onButton("interact", down)}>E</PadButton>
+          <>
+            <PadButton label="Interagir" onChange={(down) => onButton("interact", down)}>E</PadButton>
+            <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>⚔</PadButton>
+            <PadButton label="Usar poção" onChange={(down) => onButton("potion", down)}>POÇÃO</PadButton>
+            {showShield && <PadButton label="Bloquear" onChange={(down) => onButton("block", down)}>ESCUDO</PadButton>}
+          </>
         ) : (
           <>
             <PadButton label="Usar poção de vida" onChange={(down) => onButton("potion", down)}>POÇÃO</PadButton>
