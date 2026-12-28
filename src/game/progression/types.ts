@@ -22,6 +22,7 @@ export interface PlayerProgress {
   maxHealth: number;
   attributes: PlayerAttributes;
   equippedWeapon: EquippedWeapon;
+  inventory: { healthPotion: number };
 }
 
 export interface CheckpointProgress {
