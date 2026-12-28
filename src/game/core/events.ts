@@ -1,6 +1,8 @@
 /** Typed event bus that connects the Phaser scenes to the React interface. */
 export interface HudState {
   lives: number;
+  health: number;
+  maxHealth: number;
   score: number;
   crystals: number;
   totalCrystals: number;
@@ -14,6 +16,8 @@ export interface GameEvents {
   complete: HudState;
   experience: { amount: number; source: "enemy" | "crystal" | "boss" };
   weaponChanged: { weapon: "sword" | "bow" };
+  healthChanged: { health: number; maxHealth: number };
+  checkpointChanged: { levelId: string; checkpointId: string };
 }
 
 type Listener<T> = (payload: T) => void;
