@@ -8,6 +8,7 @@ export interface VirtualInput {
   attack: boolean;
   sword: boolean;
   bow: boolean;
+  potion: boolean;
 }
 
 export interface InputState {
@@ -18,6 +19,7 @@ export interface InputState {
   attackPressed: boolean;
   swordPressed: boolean;
   bowPressed: boolean;
+  potionPressed: boolean;
   interactPressed: boolean;
 }
 
@@ -28,6 +30,7 @@ export class Controls {
   private wasAttackHeld = false;
   private wasSwordHeld = false;
   private wasBowHeld = false;
+  private wasPotionHeld = false;
   private wasInteractHeld = false;
 
   constructor(
@@ -43,6 +46,7 @@ export class Controls {
         [keyboard.addKey(K.SPACE)],
         [keyboard.addKey(K.J), keyboard.addKey(K.K)],
         [keyboard.addKey(K.E)],
+        [keyboard.addKey(K.Q)],
       ];
     }
   }
@@ -59,16 +63,19 @@ export class Controls {
     const swordHeld = this.virtual.sword;
     const bowHeld = this.virtual.bow;
     const interactHeld = this.down(4);
+    const potionHeld = this.down(5) || this.virtual.potion;
     const jumpPressed = jumpHeld && !this.wasJumpHeld;
     const attackPressed = attackHeld && !this.wasAttackHeld;
     const swordPressed = swordHeld && !this.wasSwordHeld;
     const bowPressed = bowHeld && !this.wasBowHeld;
     const interactPressed = interactHeld && !this.wasInteractHeld;
+    const potionPressed = potionHeld && !this.wasPotionHeld;
     this.wasJumpHeld = jumpHeld;
     this.wasAttackHeld = attackHeld;
     this.wasSwordHeld = swordHeld;
     this.wasBowHeld = bowHeld;
     this.wasInteractHeld = interactHeld;
+    this.wasPotionHeld = potionHeld;
     return {
       direction: left === right ? 0 : left ? -1 : 1,
       jumpHeld,
@@ -76,6 +83,7 @@ export class Controls {
       attackPressed,
       swordPressed,
       bowPressed,
+      potionPressed,
       interactPressed,
     };
   }
@@ -87,6 +95,7 @@ export class Controls {
     this.wasAttackHeld = false;
     this.wasSwordHeld = false;
     this.wasBowHeld = false;
+    this.wasPotionHeld = false;
     this.wasInteractHeld = false;
   }
 }
