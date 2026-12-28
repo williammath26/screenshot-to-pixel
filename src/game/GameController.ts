@@ -20,9 +20,13 @@ export class GameController {
   };
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
+  private equippedWeapon: "sword" | "bow" | null = null;
 
   constructor(parent: HTMLElement) {
     this.game = createGame(parent, { bus: this.bus, virtualInput: this.virtualInput });
+    this.bus.on("complete", () => {
+      this.equippedWeapon = this.levelScene.getEquippedWeapon();
+    });
     if (import.meta.env.DEV) {
       (window as unknown as { __crystalQuest?: GameController }).__crystalQuest = this;
     }
@@ -45,11 +49,19 @@ export class GameController {
     this.doubleJumpUnlocked = unlocked;
   }
 
+  clearEquippedWeapon(): void {
+    this.equippedWeapon = null;
+  }
+
   startLevel(levelId: string = this.currentLevelId): void {
     this.currentLevelId = levelId;
     this.releaseButtons();
     this.game.scene.stop(SCENES.menu);
-    this.game.scene.start(SCENES.level, { levelId, doubleJumpUnlocked: this.doubleJumpUnlocked });
+    this.game.scene.start(SCENES.level, {
+      levelId,
+      doubleJumpUnlocked: this.doubleJumpUnlocked,
+      weapon: this.equippedWeapon,
+    });
   }
 
   restartLevel(): void {
