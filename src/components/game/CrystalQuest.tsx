@@ -21,11 +21,12 @@ import {
   MainMenu,
   PauseScreen,
   LevelSelectScreen,
+  WorldMapScreen,
 } from "./Screens";
 import { TouchControls } from "./TouchControls";
 
 type Screen =
-  "loading" | "menu" | "character" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
+  "loading" | "menu" | "character" | "map" | "worlds" | "levels" | "playing" | "paused" | "gameover" | "complete";
 type Panel = "controls" | "about" | null;
 const EMPTY_HUD: HudState = { lives: 0, health: 100, maxHealth: 100, score: 0, crystals: 0, totalCrystals: 0 };
 const FIRST_WORLD = WORLDS[0]!;
@@ -42,7 +43,7 @@ export function CrystalQuest() {
   const [progress, setProgress] = useState<GameProgress>(() =>
     createInitialProgress(FIRST_LEVEL_ID, FIRST_WORLD.id),
   );
-  const [selectedWorld] = useState(FIRST_WORLD);
+  const [selectedWorld, setSelectedWorld] = useState(FIRST_WORLD);
   const [nextLevelId, setNextLevelId] = useState<string | null>(null);
   const [newRecord, setNewRecord] = useState(false);
   const [newDoubleJumpUpgrade, setNewDoubleJumpUpgrade] = useState(false);
@@ -271,7 +272,7 @@ export function CrystalQuest() {
       )}
       {screen === "menu" && panel === null && (
         <MainMenu
-          onPlay={() => setScreen("levels")}
+          onPlay={() => setScreen("map")}
           onCharacter={() => setScreen("character")}
           onControls={() => setPanel("controls")}
           onAbout={() => setPanel("about")}
@@ -292,12 +293,20 @@ export function CrystalQuest() {
           }}
         />
       )}
+      {screen === "map" && (
+        <WorldMapScreen
+          progress={progress}
+          onSelectLevel={chooseLevel}
+          onSelectWorld={(world) => { setSelectedWorld(world); setScreen("levels"); }}
+          onBack={() => setScreen("menu")}
+        />
+      )}
       {screen === "levels" && (
         <LevelSelectScreen
           world={selectedWorld}
           progress={progress}
           onSelect={chooseLevel}
-          onBack={() => setScreen("menu")}
+          onBack={() => setScreen("map")}
         />
       )}
       {screen === "menu" && panel === "controls" && (
