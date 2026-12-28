@@ -92,8 +92,8 @@ function isPlayerProgress(value: unknown): value is PlayerProgress {
     (player["inventory"] === undefined ||
       (typeof player["inventory"] === "object" && player["inventory"] !== null &&
         Number.isInteger((player["inventory"] as Record<string, unknown>)["healthPotion"]) &&
-        ((player["inventory"] as Record<string, number>)["healthPotion"] >= 0) &&
-        ((player["inventory"] as Record<string, number>)["healthPotion"] <= 5)))
+        ((player["inventory"] as Record<string, number>)["healthPotion"]! >= 0) &&
+        ((player["inventory"] as Record<string, number>)["healthPotion"]! <= 5)))
   );
 }
 
