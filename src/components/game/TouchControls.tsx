@@ -54,7 +54,7 @@ export function TouchControls({ onButton, showWeapons = false, showShield = fals
           </>
         )}
       </div>
-      <div className="cq-touch-side">
+      <div className={topDown ? "cq-touch-side cq-touch-actions" : "cq-touch-side"}>
         {topDown ? (
           <>
             <PadButton label="Interagir" onChange={(down) => onButton("interact", down)}>E</PadButton>
