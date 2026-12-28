@@ -509,6 +509,19 @@
   gap: 14px;
 }
 
+.cq-dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+}
+.cq-dpad-grid .cq-pad {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
 .cq-pad {
   display: grid;
   place-items: center;
