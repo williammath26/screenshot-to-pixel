@@ -621,6 +621,7 @@ export class LevelScene extends Phaser.Scene {
 
   private equipWeapon(weapon: "sword" | "bow"): void {
     this.weapon = weapon;
+    this.bus.emit("weaponChanged", { weapon });
     this.chestOpen = false;
     this.weaponChoiceObjects.forEach((object) => object.destroy());
     this.weaponChoiceObjects = [];
@@ -701,6 +702,7 @@ export class LevelScene extends Phaser.Scene {
         if (dx * direction > 0 && dx * direction < 42 && dy < 32) {
           if (target.takeWeaponHit(direction)) {
             this.spawnImpact(target.x, target.y - 10);
+            if (target.dead) this.bus.emit("experience", { amount: target.kind === "beast" ? 25 : target.kind === "zombie" ? 20 : target.kind === "bat" ? 15 : 10, source: "enemy" });
             hitSomething = true;
           }
         }
@@ -765,6 +767,7 @@ export class LevelScene extends Phaser.Scene {
         if (target && target.takeWeaponHit(direction)) {
           hit = true;
           this.spawnImpact(target.x, target.y - 10);
+          if (target.dead) this.bus.emit("experience", { amount: target.kind === "beast" ? 25 : target.kind === "zombie" ? 20 : target.kind === "bat" ? 15 : 10, source: "enemy" });
           arrow.destroy();
           trail.destroy();
           return;
@@ -840,6 +843,7 @@ export class LevelScene extends Phaser.Scene {
     this.cameras.main.shake(90, 0.003);
     if (this.bossHealth <= 0) {
       this.bossHealth = 0;
+      this.bus.emit("experience", { amount: 100, source: "boss" });
       this.boss.disableBody(true, true);
       this.bossLabel?.setText("GUARDIÃO DERROTADO!");
       const portalBody = this.portal.trigger.body as Phaser.Physics.Arcade.StaticBody;
@@ -881,6 +885,7 @@ export class LevelScene extends Phaser.Scene {
     if (crystal.collected || this.state === "over") return;
     crystal.collect();
     this.score.collectCrystal();
+    this.bus.emit("experience", { amount: 5, source: "crystal" });
     SoundManager.play("crystal");
     this.emitHud("hud");
   }
@@ -890,6 +895,7 @@ export class LevelScene extends Phaser.Scene {
     enemy.defeat();
     this.player.bounce(enemy.kind === "bat" ? -430 : undefined);
     this.score.defeatEnemy();
+    this.bus.emit("experience", { amount: enemy.kind === "beast" ? 25 : enemy.kind === "zombie" ? 20 : enemy.kind === "bat" ? 15 : 10, source: "enemy" });
     SoundManager.play("enemy");
     this.emitHud("hud");
   }
