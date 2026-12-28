@@ -40,10 +40,10 @@ function PadButton({
 /** On-screen buttons for phones and tablets; hidden on devices with a mouse. */
 export function TouchControls({
   onButton,
-  showWeapons = false,
+  showWeapons = false,\n  showShield = false,
 }: {
   onButton: (button: Button, down: boolean) => void;
-  showWeapons?: boolean;
+  showWeapons?: boolean;\n  showShield?: boolean;
 }) {
   return (
     <div className="cq-touch">
@@ -59,7 +59,7 @@ export function TouchControls({
         <PadButton label="Usar poção de vida" onChange={(down) => onButton("potion", down)}>
           POÇÃO
         </PadButton>
-        {showWeapons && (
+        <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>\n          ⚔\n        </PadButton>\n        {showShield && (\n          <PadButton label="Bloquear com escudo" onChange={(down) => onButton("block", down)}>\n            ESCUDO\n          </PadButton>\n        )}\n        {showWeapons && (
           <>
             <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>
               ESPADA
