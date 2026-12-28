@@ -1,4 +1,9 @@
-import { PROGRESS_STORAGE_KEY, type GameProgress } from "./types";
+import {
+  PROGRESS_STORAGE_KEY,
+  type GameProgress,
+  type LegacyGameProgress,
+  type PlayerProgress,
+} from "./types";
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -6,15 +11,28 @@ export interface KeyValueStorage {
   removeItem(key: string): void;
 }
 
+export function createInitialPlayerProgress(): PlayerProgress {
+  return {
+    level: 1,
+    experience: 0,
+    health: 100,
+    maxHealth: 100,
+    attributes: { strength: 10, defense: 5, agility: 5, magic: 5 },
+    equippedWeapon: null,
+  };
+}
+
 export function createInitialProgress(firstLevelId: string, firstWorldId: string): GameProgress {
   return {
-    version: 1,
+    version: 2,
     unlockedWorlds: [firstWorldId],
     unlockedLevels: [firstLevelId],
     completedLevels: [],
     bestScores: {},
     crystalsByLevel: {},
     upgrades: [],
+    player: createInitialPlayerProgress(),
+    checkpoint: { levelId: firstLevelId, checkpointId: "start" },
   };
 }
 
@@ -33,7 +51,7 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-export function isGameProgress(value: unknown): value is GameProgress {
+function isLegacyProgress(value: unknown): value is LegacyGameProgress {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
   return (
@@ -47,6 +65,63 @@ export function isGameProgress(value: unknown): value is GameProgress {
   );
 }
 
+function isPlayerProgress(value: unknown): value is PlayerProgress {
+  if (typeof value !== "object" || value === null) return false;
+  const player = value as Record<string, unknown>;
+  const attributes = player["attributes"];
+  if (typeof attributes !== "object" || attributes === null) return false;
+  const stats = attributes as Record<string, unknown>;
+  return (
+    Number.isInteger(player["level"]) &&
+    (player["level"] as number) >= 1 &&
+    typeof player["experience"] === "number" &&
+    Number.isFinite(player["experience"]) &&
+    (player["experience"] as number) >= 0 &&
+    typeof player["health"] === "number" &&
+    typeof player["maxHealth"] === "number" &&
+    (player["maxHealth"] as number) > 0 &&
+    (player["health"] as number) >= 0 &&
+    (player["health"] as number) <= (player["maxHealth"] as number) &&
+    ["strength", "defense", "agility", "magic"].every(
+      (key) => typeof stats[key] === "number" && Number.isFinite(stats[key]) && (stats[key] as number) >= 0,
+    ) &&
+    (player["equippedWeapon"] === null ||
+      player["equippedWeapon"] === "sword" ||
+      player["equippedWeapon"] === "bow")
+  );
+}
+
+export function isGameProgress(value: unknown): value is GameProgress {
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as Record<string, unknown>;
+  const checkpoint = candidate["checkpoint"];
+  return (
+    candidate["version"] === 2 &&
+    isStringArray(candidate["unlockedWorlds"]) &&
+    isStringArray(candidate["unlockedLevels"]) &&
+    isStringArray(candidate["completedLevels"]) &&
+    isRecordOfNumbers(candidate["bestScores"]) &&
+    isRecordOfNumbers(candidate["crystalsByLevel"]) &&
+    isStringArray(candidate["upgrades"]) &&
+    isPlayerProgress(candidate["player"]) &&
+    typeof checkpoint === "object" &&
+    checkpoint !== null &&
+    typeof (checkpoint as Record<string, unknown>)["levelId"] === "string" &&
+    typeof (checkpoint as Record<string, unknown>)["checkpointId"] === "string"
+  );
+}
+
+function migrateLegacyProgress(progress: LegacyGameProgress): GameProgress {
+  const firstLevelId = progress.unlockedLevels[0] ?? "enchanted-forest";
+  return {
+    ...progress,
+    version: 2,
+    upgrades: [...(progress.upgrades ?? [])],
+    player: createInitialPlayerProgress(),
+    checkpoint: { levelId: firstLevelId, checkpointId: "start" },
+  };
+}
+
 export class SaveSystem {
   constructor(
     private readonly storage: KeyValueStorage,
@@ -58,9 +133,13 @@ export class SaveSystem {
       const raw = this.storage.getItem(this.key);
       if (!raw) return null;
       const parsed: unknown = JSON.parse(raw);
-      if (!isGameProgress(parsed)) return null;
-      // Old v1 saves remain valid; missing upgrade data is initialized safely.
-      return { ...parsed, upgrades: parsed.upgrades ?? [] };
+      if (isGameProgress(parsed)) return parsed;
+      if (isLegacyProgress(parsed)) {
+        const migrated = migrateLegacyProgress(parsed);
+        this.save(migrated);
+        return migrated;
+      }
+      return null;
     } catch {
       return null;
     }
