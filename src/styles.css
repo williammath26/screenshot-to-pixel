@@ -240,6 +240,40 @@
   line-height: 1;
 }
 
+.cq-rpg-chip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  min-width: 7.5em;
+  padding: 0.55em 0.75em;
+  background: var(--cq-shade);
+  border: 0.2em solid var(--cq-ink);
+  color: var(--cq-cream);
+  line-height: 1;
+}
+.cq-rpg-level {
+  color: var(--cq-gold);
+  font-size: 0.95em;
+}
+.cq-xp-track {
+  width: 100%;
+  height: 0.55em;
+  overflow: hidden;
+  background: oklch(0.12 0.03 260);
+  border: 1px solid var(--cq-ink);
+}
+.cq-xp-fill {
+  height: 100%;
+  background: var(--cq-crystal);
+  transition: width 180ms ease-out;
+}
+.cq-xp-label {
+  font-family: ui-monospace, monospace;
+  font-size: 0.72em;
+  color: var(--cq-cream);
+}
+
 .cq-chip-label {
   color: var(--cq-gold);
 }
