@@ -5,14 +5,49 @@ export interface WorldDefinition {
   levelIds: string[];
 }
 
+export type EquippedWeapon = "sword" | "bow" | null;
+
+export interface PlayerAttributes {
+  strength: number;
+  defense: number;
+  agility: number;
+  magic: number;
+}
+
+export interface PlayerProgress {
+  level: number;
+  /** Experience earned toward the next level. */
+  experience: number;
+  health: number;
+  maxHealth: number;
+  attributes: PlayerAttributes;
+  equippedWeapon: EquippedWeapon;
+}
+
+export interface CheckpointProgress {
+  levelId: string;
+  checkpointId: string;
+}
+
 export interface GameProgress {
+  version: 2;
+  unlockedWorlds: string[];
+  unlockedLevels: string[];
+  completedLevels: string[];
+  bestScores: Record<string, number>;
+  crystalsByLevel: Record<string, number>;
+  upgrades: string[];
+  player: PlayerProgress;
+  checkpoint: CheckpointProgress;
+}
+
+export interface LegacyGameProgress {
   version: 1;
   unlockedWorlds: string[];
   unlockedLevels: string[];
   completedLevels: string[];
   bestScores: Record<string, number>;
   crystalsByLevel: Record<string, number>;
-  /** Optional for backwards compatibility with saves created before upgrades existed. */
   upgrades?: string[];
 }
 
