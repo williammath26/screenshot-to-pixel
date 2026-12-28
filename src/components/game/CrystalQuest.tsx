@@ -43,7 +43,7 @@ export function CrystalQuest() {
   const [progress, setProgress] = useState<GameProgress>(() =>
     createInitialProgress(FIRST_LEVEL_ID, FIRST_WORLD.id),
   );
-  const [selectedWorld] = useState(FIRST_WORLD);
+  const [selectedWorld, setSelectedWorld] = useState(FIRST_WORLD);
   const [nextLevelId, setNextLevelId] = useState<string | null>(null);
   const [newRecord, setNewRecord] = useState(false);
   const [newDoubleJumpUpgrade, setNewDoubleJumpUpgrade] = useState(false);
@@ -297,6 +297,7 @@ export function CrystalQuest() {
         <WorldMapScreen
           progress={progress}
           onSelectLevel={chooseLevel}
+          onSelectWorld={(world) => { setSelectedWorld(world); setScreen("levels"); }}
           onBack={() => setScreen("menu")}
         />
       )}
