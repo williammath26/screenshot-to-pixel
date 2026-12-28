@@ -74,17 +74,17 @@ export function MainMenu({
     </div>
   );
 }
-export function CharacterScreen({ progress, onBack }: { progress: GameProgress; onBack: () => void }) {
+export function CharacterScreen({ progress, onBack, onAllocateAttribute }: { progress: GameProgress; onBack: () => void; onAllocateAttribute: (attribute: "strength" | "defense" | "agility" | "magic") => void }) {
   const { player } = progress;
   const xpRequired = experienceRequiredForLevel(player.level);
   const xpPercent = Math.min(100, (player.experience / xpRequired) * 100);
   const weaponName = player.equippedWeapon === "sword" ? "Espada" : player.equippedWeapon === "bow" ? "Arco" : "Nenhuma arma equipada";
   const attributes = [
-    { key: "FOR", label: "Força", value: player.attributes.strength, detail: "Aumenta o dano das armas." },
-    { key: "DEF", label: "Defesa", value: player.attributes.defense, detail: "Reduz o dano recebido." },
-    { key: "AGI", label: "Agilidade", value: player.attributes.agility, detail: "Aumenta a velocidade." },
-    { key: "MAG", label: "Magia", value: player.attributes.magic, detail: "Aumenta a cura das poções." },
-  ];
+    { key: "FOR", attribute: "strength", label: "Força", value: player.attributes.strength, detail: "Aumenta o dano das armas." },
+    { key: "DEF", attribute: "defense", label: "Defesa", value: player.attributes.defense, detail: "Reduz o dano recebido." },
+    { key: "AGI", attribute: "agility", label: "Agilidade", value: player.attributes.agility, detail: "Aumenta a velocidade." },
+    { key: "MAG", attribute: "magic", label: "Magia", value: player.attributes.magic, detail: "Aumenta a cura das poções." },
+  ] as const;
   return (
     <div className="cq-overlay cq-dim cq-selection">
       <section className="cq-panel cq-character-panel" role="dialog" aria-modal="true" aria-label="Personagem e inventário">
@@ -97,9 +97,9 @@ export function CharacterScreen({ progress, onBack }: { progress: GameProgress; 
           <div className="cq-character-xp-track"><div className="cq-character-xp-fill" style={{ width: `${xpPercent}%` }} /></div>
         </section>
         <section className="cq-character-section" aria-label="Atributos">
-          <h3>ATRIBUTOS</h3>
+          <div className="cq-character-section-heading"><h3>ATRIBUTOS</h3><span>{player.unspentAttributePoints} PONTOS DISPONÍVEIS</span></div>
           <div className="cq-character-stat-grid">
-            {attributes.map((attribute) => <article className="cq-character-stat" key={attribute.key}><span className="cq-character-stat-key">{attribute.key}</span><strong>{attribute.value}</strong><span className="cq-character-stat-name">{attribute.label}</span><small>{attribute.detail}</small></article>)}
+            {attributes.map((attribute) => <article className="cq-character-stat" key={attribute.key}><span className="cq-character-stat-key">{attribute.key}</span><strong>{attribute.value}</strong><span className="cq-character-stat-name">{attribute.label}</span><small>{attribute.detail}</small><button type="button" className="cq-attribute-add" onClick={() => onAllocateAttribute(attribute.attribute)} disabled={player.unspentAttributePoints <= 0} aria-label={`Adicionar ponto em ${attribute.label}`}>+ 1 PONTO</button></article>)}
           </div>
         </section>
         <section className="cq-character-equipment-grid">
@@ -108,7 +108,7 @@ export function CharacterScreen({ progress, onBack }: { progress: GameProgress; 
           <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">✚</span><div><small>INVENTÁRIO</small><strong>{player.inventory.healthPotion} / 5 poções</strong></div></article>
           <article className="cq-character-item"><span className="cq-character-item-icon" aria-hidden="true">✧</span><div><small>HABILIDADES</small><strong>{progress.upgrades.includes("double-jump") ? "Salto duplo" : "Nenhuma habilidade"}</strong></div></article>
         </section>
-        <p className="cq-character-note">As poções recuperam vida durante a aventura. Pressione Q ou use o botão de poção no celular.</p>
+        <p className="cq-character-note">{player.unspentAttributePoints > 0 ? "Distribua seus pontos para personalizar seu personagem. Cada ponto aumenta o atributo escolhido em 1." : "Você não tem pontos disponíveis. Suba de nível para ganhar mais 3 pontos."} As poções recuperam vida durante a aventura: pressione Q ou use o botão de poção no celular.</p>
         <div className="cq-buttons"><PixelButton onClick={onBack}>VOLTAR AO MENU</PixelButton></div>
       </section>
     </div>
