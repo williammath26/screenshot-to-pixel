@@ -10,7 +10,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpQueuedAt = -Infinity;
   private jumpsUsed = 0;
   private doubleJumpUnlocked = false;
-  private movementSpeed = PHYSICS.playerSpeed;
+  private movementSpeed: number = PHYSICS.playerSpeed;
   private blink: Phaser.Tweens.Tween | undefined;
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, TEX.heroIdle);
