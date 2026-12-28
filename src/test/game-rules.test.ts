@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { PHYSICS, TILE } from "@/game/config";
 import { enchantedForest } from "@/game/levels/enchantedForest";
 import { LivesSystem } from "@/game/systems/LivesSystem";
 import { ScoreSystem } from "@/game/systems/ScoreSystem";
@@ -12,6 +11,15 @@ describe("Crystal Quest rules", () => {
     score.collectCrystal();
     expect(score.crystals).toBe(3);
     expect(score.score).toBe(30);
+  });
+
+  it("adds crystal bundles and point rewards from chests", () => {
+    const score = new ScoreSystem(5);
+    score.collectCrystals(3);
+    score.addPoints(150);
+    expect(score.crystals).toBe(3);
+    expect(score.totalCrystals).toBe(8);
+    expect(score.score).toBe(180);
   });
 
   it("starts with 3 lives and is game over after losing all of them", () => {
@@ -28,26 +36,20 @@ describe("Crystal Quest rules", () => {
   });
 });
 
-describe("Floresta Encantada", () => {
-  it("has six patrolling enemies and a portal at the end", () => {
-    expect(enchantedForest.enemies).toHaveLength(6);
+describe("Brumavila", () => {
+  it("is a safe first hub with varied treasure chests and a portal at the end", () => {
+    expect(enchantedForest.name).toBe("Brumavila");
+    expect(enchantedForest.theme).toBe("village");
+    expect(enchantedForest.enemies).toHaveLength(0);
+    expect(enchantedForest.chests).toHaveLength(6);
     const lastGround = enchantedForest.ground.at(-1);
     expect(lastGround).toBeDefined();
     expect(enchantedForest.portal.x).toBeGreaterThan(lastGround?.x ?? Infinity);
     expect(enchantedForest.portal.x).toBeLessThan(enchantedForest.widthTiles);
   });
 
-  it("only has holes the hero can jump across", () => {
-    const airTime = (2 * Math.abs(PHYSICS.jumpVelocity)) / PHYSICS.gravity;
-    const reachTiles = (airTime * PHYSICS.playerSpeed) / TILE;
-    const ground = enchantedForest.ground;
-    for (let i = 1; i < ground.length; i++) {
-      const previous = ground[i - 1];
-      const current = ground[i];
-      if (!previous || !current) continue;
-      const gap = current.x - (previous.x + previous.w);
-      expect(gap).toBeGreaterThan(0);
-      expect(gap).toBeLessThan(reachTiles);
-    }
+  it("provides one continuous, safe ground path through the village", () => {
+    expect(enchantedForest.ground).toHaveLength(1);
+    expect(enchantedForest.ground[0]).toEqual({ x: 0, w: enchantedForest.widthTiles });
   });
 });
