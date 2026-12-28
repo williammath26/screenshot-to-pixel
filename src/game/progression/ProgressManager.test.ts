@@ -23,7 +23,7 @@ function createManager(storage = new MemoryStorage()) {
 
 describe("ProgressManager", () => {
   it("registers the two new stages and keeps the planned future levels", () => {
-    expect(LEVELS["enchanted-forest"]?.name).toBe("Floresta Encantada");
+    expect(LEVELS["enchanted-forest"]?.name).toBe("Brumavila");
     expect(LEVELS["crystal-cave"]?.name).toBe("Caverna dos Cristais");
     expect(LEVELS["crystal-cave"]?.enemies).toHaveLength(5);
     expect(WORLDS[0]!.levelIds.slice(0, 2)).toEqual(["enchanted-forest", "crystal-cave"]);
@@ -35,6 +35,25 @@ describe("ProgressManager", () => {
     expect(cave.enemies.filter((enemy) => enemy.kind === "bat")).toHaveLength(2);
     expect(cave.spikes?.length).toBeGreaterThan(0);
     expect(cave.movingPlatforms?.length).toBeGreaterThan(0);
+  });
+
+  it("defines Brumavila as a safe village hub with varied treasure chests", () => {
+    const village = LEVELS["enchanted-forest"]!;
+    expect(village.theme).toBe("village");
+    expect(village.enemies).toHaveLength(0);
+    expect(village.chests?.map((chest) => chest.reward)).toEqual([
+      "crystals", "sword", "empty", "shield", "points", "crystals",
+    ]);
+  });
+
+  it("persists opened chests and shield ownership without duplicating rewards", () => {
+    const { manager, storage } = createManager();
+    manager.openChest("brumavila-chest-blacksmith");
+    manager.grantShield();
+    manager.openChest("brumavila-chest-blacksmith");
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().openedChests).toEqual(["brumavila-chest-blacksmith"]);
+    expect(restored.getProgress().player.hasShield).toBe(true);
   });
 
   it("unlocks only the first level on a new save", () => {
