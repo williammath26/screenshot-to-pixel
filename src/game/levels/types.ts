@@ -47,6 +47,8 @@ export interface LevelData {
   carnivorousPlants?: { x: number; delayMs?: number }[];
   /** Swinging logs represented by a moving horizontal hazard. */
   swingingLogs?: { x: number; y: number; delayMs?: number }[];
+  /** Optional altar positions in tile coordinates; IDs are stable save identifiers. */
+  checkpoints?: { id: string; x: number }[];
   weaponChest?: { x: number; y: number };
   boss?: { x: number; y: number; health: number };
   portal: { x: number };
