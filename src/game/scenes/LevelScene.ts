@@ -617,111 +617,165 @@ export class LevelScene extends Phaser.Scene {
 
   private createVillageMode(worldWidth: number, worldHeight: number): void {
     const level = this.level;
+    const atlas = "serene_village_atlas";
     this.physics.world.gravity.set(0, 0);
     this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
     this.physics.world.setBoundsCollision(true, true, true, true);
 
-    const ground = this.add.graphics().setDepth(-20);
-    ground.fillStyle(0x6f9c50, 1).fillRect(0, 0, worldWidth, worldHeight);
-    for (let y = 8; y < worldHeight; y += 32) {
-      for (let x = 8; x < worldWidth; x += 32) {
-        const seed = ((x * 17 + y * 31) % 11);
-        if (seed < 4) {
-          ground.fillStyle(seed === 0 ? 0x83ad5c : 0x789f52, 0.7);
-          ground.fillRect(x, y, 2, 2);
-          ground.fillRect(x + 11, y + 17, 2, 2);
-        }
-      }
+    // A real repeating tileset replaces the former flat green Graphics background.
+    this.add
+      .tileSprite(0, 0, worldWidth, worldHeight, atlas, "grass")
+      .setOrigin(0)
+      .setDepth(-30);
+
+    const addTileArea = (
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+      frame: string,
+      depth: number,
+    ) =>
+      this.add
+        .tileSprite(x + width / 2, y + height / 2, width, height, atlas, frame)
+        .setDepth(depth);
+
+    const grassPatches: [number, number, number, number][] = [
+      [48, 72, 176, 96], [960, 48, 208, 112], [1120, 640, 240, 128],
+      [64, 800, 208, 112], [800, 800, 192, 112], [1320, 160, 144, 96],
+    ];
+    for (const [x, y, width, height] of grassPatches) {
+      addTileArea(x, y, width, height, "grass_alt", -27).setAlpha(0.58);
     }
 
-    const paths = this.add.graphics().setDepth(-10);
-    paths.fillStyle(0xc6ad78, 1);
-    paths.fillRect(0, 475, worldWidth, 78);
-    paths.fillRect(710, 0, 86, worldHeight);
-    paths.fillRoundedRect(520, 380, 460, 260, 18);
-    paths.fillStyle(0xd9c18c, 0.8);
-    paths.fillRect(0, 475, worldWidth, 5);
-    paths.fillRect(710, 0, 5, worldHeight);
+    // Main roads and the central square use repeating tiles from the art pack.
+    addTileArea(0, 470, worldWidth, 80, "dirt", -20);
+    addTileArea(706, 0, 84, worldHeight, "dirt_alt", -19);
+    addTileArea(520, 374, 460, 276, "stone", -18);
+    addTileArea(536, 390, 428, 244, "dirt_alt", -17);
 
     const solids = this.physics.add.staticGroup();
     const addObstacle = (x: number, y: number, width: number, height: number) => {
-      const obstacle = this.add.rectangle(x, y, width, height, 0x000000, 0).setDepth(-1);
+      const obstacle = this.add
+        .rectangle(x, y, width, height, 0x000000, 0)
+        .setVisible(false);
       solids.add(obstacle);
       return obstacle;
     };
 
-    const art = this.add.graphics().setDepth(2);
-    const addHouse = (x: number, y: number, width: number, height: number, roof: number, label: string) => {
-      art.fillStyle(0x3c5032, 0.3).fillEllipse(x + width / 2, y + height + 9, width + 18, 18);
-      art.fillStyle(0x8d6849, 1).fillRect(x, y + 25, width, height - 25);
-      art.fillStyle(0xe0c69a, 1).fillRect(x + 7, y + 31, width - 14, height - 36);
-      art.fillStyle(roof, 1).fillTriangle(x - 12, y + 30, x + width / 2, y - 18, x + width + 12, y + 30);
-      art.lineStyle(3, 0x573b32, 1).strokeTriangle(x - 12, y + 30, x + width / 2, y - 18, x + width + 12, y + 30);
-      art.fillStyle(0x68452f, 1).fillRect(x + width / 2 - 10, y + height - 31, 20, 31);
-      art.fillStyle(0x7ab5c7, 1).fillRect(x + 16, y + 43, 17, 16);
-      art.fillStyle(0x7ab5c7, 1).fillRect(x + width - 33, y + 43, 17, 16);
-      art.lineStyle(2, 0xf0dfb6, 1);
-      art.strokeRect(x + 16, y + 43, 17, 16);
-      art.strokeRect(x + width - 33, y + 43, 17, 16);
-      art.fillStyle(0x49372e, 1).fillRect(x + 8, y + height - 8, width - 16, 5);
-      this.add.text(x + width / 2, y + height + 15, label, {
-        fontFamily: "monospace", fontSize: "9px", color: "#fff2ce",
-        backgroundColor: "#30442acc", padding: { x: 4, y: 2 },
-      }).setOrigin(0.5).setDepth(4);
-      addObstacle(x + width / 2, y + height / 2 + 10, width - 8, height - 22);
-    };
+    // Pond tiles play the pack's original 14-frame water animation.
+    const pond = { x: 264, y: 354, columns: 8, rows: 4 };
+    const pondFrame = this.add.graphics().setDepth(-12);
+    pondFrame.fillStyle(0x7c684c, 1).fillRoundedRect(
+      pond.x - 7, pond.y - 7, pond.columns * TILE + 14, pond.rows * TILE + 14, 12,
+    );
+    pondFrame.lineStyle(3, 0xd5c08d, 1).strokeRoundedRect(
+      pond.x - 7, pond.y - 7, pond.columns * TILE + 14, pond.rows * TILE + 14, 12,
+    );
+    for (let row = 0; row < pond.rows; row++) {
+      for (let column = 0; column < pond.columns; column++) {
+        this.add
+          .sprite(pond.x + column * TILE, pond.y + row * TILE, "serene_water")
+          .setOrigin(0)
+          .setDepth(-11)
+          .play("serene_water_loop");
+      }
+    }
+    addObstacle(
+      pond.x + (pond.columns * TILE) / 2,
+      pond.y + (pond.rows * TILE) / 2,
+      pond.columns * TILE + 8,
+      pond.rows * TILE + 8,
+    );
 
-    addHouse(150, 145, 142, 112, 0x9d5547, "CASA");
-    addHouse(485, 105, 142, 112, 0x637f9c, "ALFAIATARIA");
-    addHouse(865, 145, 150, 116, 0x9d5547, "CASA");
-    addHouse(1110, 360, 150, 112, 0x8c6a9d, "POUSADA");
-    addHouse(170, 700, 150, 112, 0x8c6a9d, "CASA");
-    addHouse(505, 735, 150, 112, 0x9b7848, "FERREIRO");
-
-    const trees: [number, number][] = [
-      [75, 105], [370, 110], [760, 90], [1080, 115], [1380, 130],
-      [95, 350], [390, 335], [1190, 260], [1390, 390], [90, 650],
-      [390, 850], [760, 900], [940, 835], [1370, 740], [1160, 600],
+    // Building artwork and collision footprints are independent for future doors.
+    const houses = [
+      { x: 220, y: 292, frame: "house_red_a", label: "CASA" },
+      { x: 555, y: 252, frame: "house_red_b", label: "ALFAIATARIA" },
+      { x: 935, y: 292, frame: "house_red_c", label: "CASA" },
+      { x: 1190, y: 602, frame: "house_green_a", label: "POUSADA" },
+      { x: 245, y: 874, frame: "house_green_b", label: "CASA" },
+      { x: 580, y: 900, frame: "house_blue_a", label: "FERREIRO" },
     ];
-    for (const [x, y] of trees) {
-      art.fillStyle(0x60462e, 1).fillRect(x - 5, y + 3, 10, 22);
-      art.fillStyle(0x2e673d, 1).fillCircle(x, y - 8, 23);
-      art.fillStyle(0x4b8b4b, 1).fillCircle(x - 10, y - 17, 13);
-      art.fillStyle(0x6ba956, 1).fillCircle(x + 9, y - 20, 11);
-      addObstacle(x, y + 3, 19, 18);
+    for (const house of houses) {
+      this.add
+        .image(house.x, house.y, atlas, house.frame)
+        .setOrigin(0.5, 1)
+        .setScale(2)
+        .setDepth(house.y + 12);
+      this.add
+        .text(house.x, house.y - 132, house.label, {
+          fontFamily: "monospace",
+          fontSize: "8px",
+          color: "#fff2ce",
+          backgroundColor: "#30442acc",
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5)
+        .setDepth(house.y + 14);
+      addObstacle(house.x, house.y - 28, 66, 42);
     }
 
-    // Central well, pond, bridges and market stalls create distinct landmarks.
-    art.fillStyle(0x4b8e9a, 1).fillEllipse(300, 500, 145, 88);
-    art.lineStyle(5, 0xe4d6ae, 1).strokeEllipse(300, 500, 145, 88);
-    art.fillStyle(0x8d7450, 1).fillRect(278, 478, 44, 34);
-    art.fillStyle(0xc9ad76, 1).fillRect(273, 472, 54, 10);
-    art.fillStyle(0x397f91, 1).fillRect(285, 487, 30, 20);
-    addObstacle(300, 500, 54, 40);
-
-    art.fillStyle(0x805b38, 1).fillRect(850, 650, 92, 10);
-    art.fillStyle(0xd7b16c, 1).fillTriangle(842, 650, 896, 600, 950, 650);
-    art.fillStyle(0xb94e42, 1).fillRect(860, 650, 72, 22);
-    art.fillStyle(0xf1dca7, 1).fillRect(860, 674, 72, 5);
-    addObstacle(896, 665, 88, 20);
-    art.fillStyle(0x7b5b38, 1).fillRect(700, 470, 100, 10);
-    art.fillStyle(0xd4c08f, 1).fillRect(705, 450, 90, 20);
-    art.fillStyle(0x7a4f38, 1).fillRect(710, 455, 80, 15);
-    art.fillStyle(0xf0d08a, 1).fillRect(710, 435, 80, 20);
-    art.fillStyle(0x9c4d43, 1).fillRect(710, 435, 80, 5);
-    addObstacle(750, 470, 90, 15);
-
-    // Stone path markers and a few flower patches make exploration readable.
-    const decor = this.add.graphics().setDepth(1);
-    for (let i = 0; i < 36; i++) {
-      const x = 40 + ((i * 173) % (worldWidth - 80));
-      const y = 40 + ((i * 97) % (worldHeight - 80));
-      decor.fillStyle(i % 2 ? 0xf0d36f : 0xe8a8b5, 1);
-      decor.fillCircle(x, y, 2);
-      decor.fillStyle(0x3f7b3d, 1).fillRect(x - 1, y + 2, 2, 5);
+    // Large individual trees create natural boundaries and use Y-based depth.
+    const trees: [number, number, number][] = [
+      [76, 160, 0], [370, 150, 1], [760, 112, 2], [1080, 148, 3],
+      [1390, 166, 1], [100, 380, 2], [430, 310, 0], [1260, 300, 3],
+      [1420, 440, 1], [90, 670, 3], [390, 840, 2], [770, 920, 0],
+      [960, 850, 1], [1370, 790, 2], [1120, 690, 3], [650, 710, 1],
+      [1010, 340, 0], [520, 590, 2], [1320, 930, 3],
+    ];
+    for (const [x, y, variant] of trees) {
+      this.add
+        .image(x, y, atlas, `tree_${variant}`)
+        .setOrigin(0.5, 0.9)
+        .setScale(2)
+        .setDepth(y + 12);
+      addObstacle(x, y - 8, 15, 18);
     }
 
-    this.player = new Player(this, (level.spawn.x * TILE) + TILE / 2, ((level.spawn.y ?? 30) * TILE) + TILE / 2);
+    // Flower beds and a real fence strip make the garden a readable landmark.
+    const flowerSpots: [number, number][] = [
+      [180, 430], [205, 446], [220, 420], [470, 570], [490, 588],
+      [1000, 690], [1020, 710], [1240, 750], [1260, 770], [820, 700],
+      [900, 350], [950, 360], [1340, 600], [1360, 620], [160, 760],
+    ];
+    for (const [x, y] of flowerSpots) {
+      this.add.image(x, y, atlas, "flower").setDepth(y + 2);
+    }
+    for (let x = 1040; x <= 1232; x += 96) {
+      this.add
+        .image(x, 770, atlas, "fence")
+        .setOrigin(0, 0.5)
+        .setScale(2)
+        .setDepth(780);
+    }
+    addObstacle(1136, 770, 200, 10);
+
+    // Central well and market stall remain functional landmarks.
+    const landmarks = this.add.graphics().setDepth(520);
+    landmarks.fillStyle(0x5a4938, 1).fillEllipse(760, 520, 66, 46);
+    landmarks.fillStyle(0xc8b58d, 1).fillEllipse(760, 514, 60, 42);
+    landmarks.fillStyle(0x376f82, 1).fillEllipse(760, 512, 42, 28);
+    landmarks.lineStyle(3, 0xead8ae, 1).strokeEllipse(760, 514, 60, 42);
+    landmarks.fillStyle(0x795a3c, 1).fillRect(732, 482, 56, 5);
+    landmarks.fillRect(736, 477, 5, 25);
+    landmarks.fillRect(783, 477, 5, 25);
+    addObstacle(760, 520, 56, 36);
+
+    const market = this.add.graphics().setDepth(620);
+    market.fillStyle(0x775238, 1).fillRect(862, 620, 92, 9);
+    market.fillStyle(0xd9b96f, 1).fillTriangle(854, 620, 908, 578, 962, 620);
+    market.fillStyle(0xb64d45, 1).fillRect(866, 620, 84, 26);
+    market.fillStyle(0xf0dca8, 1).fillRect(866, 644, 84, 5);
+    market.fillStyle(0x7d5238, 1).fillRect(872, 646, 7, 16);
+    market.fillRect(937, 646, 7, 16);
+    addObstacle(908, 641, 92, 20);
+
+    this.player = new Player(
+      this,
+      level.spawn.x * TILE + TILE / 2,
+      (level.spawn.y ?? 30) * TILE + TILE / 2,
+    );
     this.player.arcadeBody.setAllowGravity(false).setSize(10, 12).setOffset(3, 3);
     this.player.setCollideWorldBounds(true);
     this.player.setDepth(this.player.y + 8);
@@ -729,8 +783,9 @@ export class LevelScene extends Phaser.Scene {
     this.safePoint = { x: this.player.x, y: this.player.y };
     this.physics.add.collider(this.player, solids);
 
-    const crystals = level.crystals.map((point, index) =>
-      new Crystal(this, point.x * TILE + TILE / 2, point.y * TILE + TILE / 2, index),
+    const crystals = level.crystals.map(
+      (point, index) =>
+        new Crystal(this, point.x * TILE + TILE / 2, point.y * TILE + TILE / 2, index),
     );
     for (const crystal of crystals) {
       this.physics.add.overlap(this.player, crystal, () => this.collect(crystal));
@@ -738,21 +793,28 @@ export class LevelScene extends Phaser.Scene {
 
     this.createTreasureChests(0);
     if (this.hasShield) {
-      this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y, 8, 16, 0x9ed9e8)
-        .setStrokeStyle(2, 0xe8f8ff).setDepth(this.player.y + 10).setVisible(false);
+      this.shieldVisual = this.add
+        .rectangle(this.player.x + 13, this.player.y, 8, 16, 0x9ed9e8)
+        .setStrokeStyle(2, 0xe8f8ff)
+        .setDepth(this.player.y + 10)
+        .setVisible(false);
     }
     if (this.weapon) {
-      this.weaponSprite = this.add.image(this.player.x, this.player.y, this.weapon === "sword" ? "sword_icon" : "bow_icon")
+      this.weaponSprite = this.add
+        .image(this.player.x, this.player.y, this.weapon === "sword" ? "sword_icon" : "bow_icon")
         .setDisplaySize(this.weapon === "sword" ? 16 : 20, this.weapon === "sword" ? 16 : 20)
         .setDepth(this.player.y + 9);
     }
 
-    const exitX = (level.portal.x * TILE) + TILE / 2;
-    const exitY = ((level.portal.y ?? 31) * TILE) + TILE / 2;
+    const exitX = level.portal.x * TILE + TILE / 2;
+    const exitY = (level.portal.y ?? 31) * TILE + TILE / 2;
     this.portal = new Portal(this, exitX, exitY + 14);
     this.physics.add.overlap(this.player, this.portal.trigger, () => this.finish());
 
-    this.controls = new Controls(this, this.registry.get(REGISTRY_KEYS.virtualInput) as VirtualInput);
+    this.controls = new Controls(
+      this,
+      this.registry.get(REGISTRY_KEYS.virtualInput) as VirtualInput,
+    );
     const onResume = () => this.controls.reset();
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
