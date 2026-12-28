@@ -77,6 +77,10 @@ export function CrystalQuest() {
         const updated = progressManagerRef.current?.setHealth(health);
         if (updated) setProgress(updated);
       });
+      controller.bus.on("potionChanged", ({ amount }) => {
+        const updated = progressManagerRef.current?.setHealthPotions(amount);
+        if (updated) setProgress(updated);
+      });
       controller.bus.on("checkpointChanged", ({ levelId, checkpointId }) => {
         const updated = progressManagerRef.current?.setCheckpoint(levelId, checkpointId);
         if (updated) {
