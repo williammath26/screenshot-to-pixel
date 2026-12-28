@@ -332,6 +332,7 @@ export function CrystalQuest() {
           onButton={pressButton}
           showWeapons={activeLevelIdRef.current === "moonlit-grove"}
           showShield={progress.player.hasShield}
+          topDown={activeLevelIdRef.current === "enchanted-forest"}
         />
       )}
       {screen === "paused" && (

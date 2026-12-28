@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { SoundManager } from "../audio/SoundManager";
-import { GAME_HEIGHT, SCENES, TILE } from "../config";
+import { GAME_HEIGHT, PHYSICS, SCENES, TILE } from "../config";
 import { REGISTRY_KEYS, type GameBus, type HudState } from "../core/events";
 import { Crystal } from "../entities/Crystal";
 import { Enemy } from "../entities/Enemy";
@@ -17,6 +17,7 @@ type LevelState = "playing" | "finishing" | "over";
 interface TreasureChestState {
   id: string;
   x: number;
+  y: number;
   reward: "crystals" | "points" | "sword" | "shield" | "empty";
   amount?: number;
   base: Phaser.GameObjects.Rectangle;
@@ -162,6 +163,12 @@ export class LevelScene extends Phaser.Scene {
     this.checkpointSpots = [];
     this.movingPlatforms = [];
     this.movingHazards = [];
+    this.physics.world.gravity.set(0, level.theme === "village" ? 0 : PHYSICS.gravity);
+
+    if (level.theme === "village") {
+      this.createVillageMode(worldWidth, (level.worldHeightTiles ?? 64) * TILE);
+      return;
+    }
 
     this.physics.world.setBounds(0, 0, worldWidth, GAME_HEIGHT);
     this.physics.world.setBoundsCollision(true, true, false, false);
@@ -607,9 +614,174 @@ export class LevelScene extends Phaser.Scene {
     this.emitHud("hud");
   }
 
+
+  private createVillageMode(worldWidth: number, worldHeight: number): void {
+    const level = this.level;
+    this.physics.world.gravity.set(0, 0);
+    this.physics.world.setBounds(0, 0, worldWidth, worldHeight);
+    this.physics.world.setBoundsCollision(true, true, true, true);
+
+    const ground = this.add.graphics().setDepth(-20);
+    ground.fillStyle(0x6f9c50, 1).fillRect(0, 0, worldWidth, worldHeight);
+    for (let y = 8; y < worldHeight; y += 32) {
+      for (let x = 8; x < worldWidth; x += 32) {
+        const seed = ((x * 17 + y * 31) % 11);
+        if (seed < 4) {
+          ground.fillStyle(seed === 0 ? 0x83ad5c : 0x789f52, 0.7);
+          ground.fillRect(x, y, 2, 2);
+          ground.fillRect(x + 11, y + 17, 2, 2);
+        }
+      }
+    }
+
+    const paths = this.add.graphics().setDepth(-10);
+    paths.fillStyle(0xc6ad78, 1);
+    paths.fillRect(0, 475, worldWidth, 78);
+    paths.fillRect(710, 0, 86, worldHeight);
+    paths.fillRoundedRect(520, 380, 460, 260, 18);
+    paths.fillStyle(0xd9c18c, 0.8);
+    paths.fillRect(0, 475, worldWidth, 5);
+    paths.fillRect(710, 0, 5, worldHeight);
+
+    const solids = this.physics.add.staticGroup();
+    const addObstacle = (x: number, y: number, width: number, height: number) => {
+      const obstacle = this.add.rectangle(x, y, width, height, 0x000000, 0).setDepth(-1);
+      solids.add(obstacle);
+      return obstacle;
+    };
+
+    const art = this.add.graphics().setDepth(2);
+    const addHouse = (x: number, y: number, width: number, height: number, roof: number, label: string) => {
+      art.fillStyle(0x3c5032, 0.3).fillEllipse(x + width / 2, y + height + 9, width + 18, 18);
+      art.fillStyle(0x8d6849, 1).fillRect(x, y + 25, width, height - 25);
+      art.fillStyle(0xe0c69a, 1).fillRect(x + 7, y + 31, width - 14, height - 36);
+      art.fillStyle(roof, 1).fillTriangle(x - 12, y + 30, x + width / 2, y - 18, x + width + 12, y + 30);
+      art.lineStyle(3, 0x573b32, 1).strokeTriangle(x - 12, y + 30, x + width / 2, y - 18, x + width + 12, y + 30);
+      art.fillStyle(0x68452f, 1).fillRect(x + width / 2 - 10, y + height - 31, 20, 31);
+      art.fillStyle(0x7ab5c7, 1).fillRect(x + 16, y + 43, 17, 16);
+      art.fillStyle(0x7ab5c7, 1).fillRect(x + width - 33, y + 43, 17, 16);
+      art.lineStyle(2, 0xf0dfb6, 1);
+      art.strokeRect(x + 16, y + 43, 17, 16);
+      art.strokeRect(x + width - 33, y + 43, 17, 16);
+      art.fillStyle(0x49372e, 1).fillRect(x + 8, y + height - 8, width - 16, 5);
+      this.add.text(x + width / 2, y + height + 15, label, {
+        fontFamily: "monospace", fontSize: "9px", color: "#fff2ce",
+        backgroundColor: "#30442acc", padding: { x: 4, y: 2 },
+      }).setOrigin(0.5).setDepth(4);
+      addObstacle(x + width / 2, y + height / 2 + 10, width - 8, height - 22);
+    };
+
+    addHouse(150, 145, 142, 112, 0x9d5547, "CASA");
+    addHouse(485, 105, 142, 112, 0x637f9c, "ALFAIATARIA");
+    addHouse(865, 145, 150, 116, 0x9d5547, "CASA");
+    addHouse(1110, 360, 150, 112, 0x8c6a9d, "POUSADA");
+    addHouse(170, 700, 150, 112, 0x8c6a9d, "CASA");
+    addHouse(505, 735, 150, 112, 0x9b7848, "FERREIRO");
+
+    const trees: [number, number][] = [
+      [75, 105], [370, 110], [760, 90], [1080, 115], [1380, 130],
+      [95, 350], [390, 335], [1190, 260], [1390, 390], [90, 650],
+      [390, 850], [760, 900], [940, 835], [1370, 740], [1160, 600],
+    ];
+    for (const [x, y] of trees) {
+      art.fillStyle(0x60462e, 1).fillRect(x - 5, y + 3, 10, 22);
+      art.fillStyle(0x2e673d, 1).fillCircle(x, y - 8, 23);
+      art.fillStyle(0x4b8b4b, 1).fillCircle(x - 10, y - 17, 13);
+      art.fillStyle(0x6ba956, 1).fillCircle(x + 9, y - 20, 11);
+      addObstacle(x, y + 3, 19, 18);
+    }
+
+    // Central well, pond, bridges and market stalls create distinct landmarks.
+    art.fillStyle(0x4b8e9a, 1).fillEllipse(300, 500, 145, 88);
+    art.lineStyle(5, 0xe4d6ae, 1).strokeEllipse(300, 500, 145, 88);
+    art.fillStyle(0x8d7450, 1).fillRect(278, 478, 44, 34);
+    art.fillStyle(0xc9ad76, 1).fillRect(273, 472, 54, 10);
+    art.fillStyle(0x397f91, 1).fillRect(285, 487, 30, 20);
+    addObstacle(300, 500, 54, 40);
+
+    art.fillStyle(0x805b38, 1).fillRect(850, 650, 92, 10);
+    art.fillStyle(0xd7b16c, 1).fillTriangle(842, 650, 896, 600, 950, 650);
+    art.fillStyle(0xb94e42, 1).fillRect(860, 650, 72, 22);
+    art.fillStyle(0xf1dca7, 1).fillRect(860, 674, 72, 5);
+    addObstacle(896, 665, 88, 20);
+    art.fillStyle(0x7b5b38, 1).fillRect(700, 470, 100, 10);
+    art.fillStyle(0xd4c08f, 1).fillRect(705, 450, 90, 20);
+    art.fillStyle(0x7a4f38, 1).fillRect(710, 455, 80, 15);
+    art.fillStyle(0xf0d08a, 1).fillRect(710, 435, 80, 20);
+    art.fillStyle(0x9c4d43, 1).fillRect(710, 435, 80, 5);
+    addObstacle(750, 470, 90, 15);
+
+    // Stone path markers and a few flower patches make exploration readable.
+    const decor = this.add.graphics().setDepth(1);
+    for (let i = 0; i < 36; i++) {
+      const x = 40 + ((i * 173) % (worldWidth - 80));
+      const y = 40 + ((i * 97) % (worldHeight - 80));
+      decor.fillStyle(i % 2 ? 0xf0d36f : 0xe8a8b5, 1);
+      decor.fillCircle(x, y, 2);
+      decor.fillStyle(0x3f7b3d, 1).fillRect(x - 1, y + 2, 2, 5);
+    }
+
+    this.player = new Player(this, (level.spawn.x * TILE) + TILE / 2, ((level.spawn.y ?? 30) * TILE) + TILE / 2);
+    this.player.arcadeBody.setAllowGravity(false).setSize(10, 12).setOffset(3, 3);
+    this.player.setCollideWorldBounds(true);
+    this.player.setDepth(this.player.y + 8);
+    this.player.setAgility(this.agility);
+    this.safePoint = { x: this.player.x, y: this.player.y };
+    this.physics.add.collider(this.player, solids);
+
+    const crystals = level.crystals.map((point, index) =>
+      new Crystal(this, point.x * TILE + TILE / 2, point.y * TILE + TILE / 2, index),
+    );
+    for (const crystal of crystals) {
+      this.physics.add.overlap(this.player, crystal, () => this.collect(crystal));
+    }
+
+    this.createTreasureChests(0);
+    if (this.hasShield) {
+      this.shieldVisual = this.add.rectangle(this.player.x + 13, this.player.y, 8, 16, 0x9ed9e8)
+        .setStrokeStyle(2, 0xe8f8ff).setDepth(this.player.y + 10).setVisible(false);
+    }
+    if (this.weapon) {
+      this.weaponSprite = this.add.image(this.player.x, this.player.y, this.weapon === "sword" ? "sword_icon" : "bow_icon")
+        .setDisplaySize(this.weapon === "sword" ? 16 : 20, this.weapon === "sword" ? 16 : 20)
+        .setDepth(this.player.y + 9);
+    }
+
+    const exitX = (level.portal.x * TILE) + TILE / 2;
+    const exitY = ((level.portal.y ?? 31) * TILE) + TILE / 2;
+    this.portal = new Portal(this, exitX, exitY + 14);
+    this.physics.add.overlap(this.player, this.portal.trigger, () => this.finish());
+
+    this.controls = new Controls(this, this.registry.get(REGISTRY_KEYS.virtualInput) as VirtualInput);
+    const onResume = () => this.controls.reset();
+    this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      SoundManager.stopMusic();
+    });
+
+    const camera = this.cameras.main;
+    camera.setBounds(0, 0, worldWidth, worldHeight);
+    camera.setRoundPixels(true);
+    camera.startFollow(this.player, true, 0.12, 0.12);
+    camera.fadeIn(250);
+    this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
+    this.emitHud("hud");
+  }
+
   override update(time: number): void {
-    this.background.update(this.cameras.main.scrollX, time);
     if (this.state !== "playing") return;
+    if (this.level.theme === "village") {
+      const input = this.controls.read();
+      this.player.moveTopDown(input, 0);
+      this.updateTreasureChests(input);
+      this.updateShieldBlock(input.blockHeld);
+      this.updateWeaponSprite();
+      if (input.potionPressed) this.useHealthPotion();
+      if (input.attackPressed) this.attackTargets(time);
+      return;
+    }
+    this.background.update(this.cameras.main.scrollX, time);
 
     for (const hazard of this.movingHazards) {
       (hazard.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
@@ -655,22 +827,23 @@ export class LevelScene extends Phaser.Scene {
     for (const definition of this.level.chests ?? []) {
       const x = definition.x * TILE + TILE / 2;
       const opened = this.openedChestIds.has(definition.id);
-      const base = this.add.rectangle(x, groundY - 8, 17, 12, 0x8b542f).setStrokeStyle(2, 0x3e2b20).setDepth(8);
-      const lid = this.add.rectangle(x, groundY - 16, 19, 6, opened ? 0x765a42 : 0xc58a43).setStrokeStyle(2, 0x3e2b20).setDepth(9);
-      this.add.rectangle(x, groundY - 9, 3, 7, 0xf2d36f).setDepth(10);
-      const prompt = this.add.text(x, groundY - 39, opened ? "BAU ABERTO" : "E  ABRIR BAU", {
+      const chestY = definition.y !== undefined ? definition.y * TILE + TILE / 2 : groundY - 8;
+      const base = this.add.rectangle(x, chestY, 17, 12, 0x8b542f).setStrokeStyle(2, 0x3e2b20).setDepth(chestY + 5);
+      const lid = this.add.rectangle(x, chestY - 8, 19, 6, opened ? 0x765a42 : 0xc58a43).setStrokeStyle(2, 0x3e2b20).setDepth(chestY + 6);
+      this.add.rectangle(x, chestY - 1, 3, 7, 0xf2d36f).setDepth(chestY + 7);
+      const prompt = this.add.text(x, chestY - 30, opened ? "BAU ABERTO" : "E  ABRIR BAU", {
         fontFamily: "monospace", fontSize: "7px", color: "#fff0bd",
         backgroundColor: "#182a2acc", padding: { x: 4, y: 3 },
       }).setOrigin(0.5).setDepth(24).setVisible(false);
-      if (opened) lid.setAngle(-18).setY(groundY - 20);
-      this.treasureChests.push({ id: definition.id, x, reward: definition.reward, ...(definition.amount !== undefined ? { amount: definition.amount } : {}), base, lid, prompt });
+      if (opened) lid.setAngle(-18).setY(chestY - 12);
+      this.treasureChests.push({ id: definition.id, x, y: chestY, reward: definition.reward, ...(definition.amount !== undefined ? { amount: definition.amount } : {}), base, lid, prompt });
     }
   }
 
   private updateTreasureChests(input: ReturnType<Controls["read"]>): void {
     for (const chest of this.treasureChests) {
       const opened = this.openedChestIds.has(chest.id);
-      const close = Math.abs(this.player.x - chest.x) < 34 && Math.abs(this.player.y - (this.level.groundRow * TILE - 8)) < 48;
+      const close = Phaser.Math.Distance.Between(this.player.x, this.player.y, chest.x, chest.y) < 34;
       chest.prompt.setVisible(close);
       if (!close) continue;
       chest.prompt.setText(opened ? "BAU ABERTO" : "E  ABRIR BAU");
@@ -717,6 +890,7 @@ export class LevelScene extends Phaser.Scene {
     if (!this.shieldVisual) return;
     const direction = this.player.flipX ? -1 : 1;
     this.shieldVisual.setPosition(this.player.x + direction * 13, this.player.y - 3)
+      .setDepth(this.player.y + 10)
       .setVisible(this.shieldBlocking).setAngle(direction < 0 ? -8 : 8);
   }
 
@@ -836,6 +1010,7 @@ export class LevelScene extends Phaser.Scene {
     const direction = this.player.flipX ? -1 : 1;
     this.weaponSprite
       .setPosition(this.player.x + direction * 9, this.player.y - 5)
+      .setDepth(this.player.y + 9)
       .setFlipX(direction < 0);
     if (!this.weaponSwinging) {
       this.weaponSprite.setAngle(

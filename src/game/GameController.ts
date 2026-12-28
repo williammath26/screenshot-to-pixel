@@ -14,6 +14,9 @@ export class GameController {
   private readonly virtualInput: VirtualInput = {
     left: false,
     right: false,
+    up: false,
+    down: false,
+    interact: false,
     jump: false,
     attack: false,
     sword: false,
@@ -48,6 +51,9 @@ export class GameController {
   private releaseButtons(): void {
     this.virtualInput.left = false;
     this.virtualInput.right = false;
+    this.virtualInput.up = false;
+    this.virtualInput.down = false;
+    this.virtualInput.interact = false;
     this.virtualInput.jump = false;
     this.virtualInput.attack = false;
     this.virtualInput.sword = false;
