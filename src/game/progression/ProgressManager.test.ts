@@ -150,7 +150,7 @@ describe("ProgressManager", () => {
 
   it("adds the default potion inventory to existing version 2 saves", () => {
     const { manager, storage } = createManager();
-    const oldSave = manager.getProgress() as GameProgress;
+    const oldSave = manager.getProgress();
     const legacyV2 = {
       ...oldSave,
       player: {
