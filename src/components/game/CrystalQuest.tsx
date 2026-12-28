@@ -306,7 +306,7 @@ export function CrystalQuest() {
           world={selectedWorld}
           progress={progress}
           onSelect={chooseLevel}
-          onBack={() => setScreen("menu")}
+          onBack={() => setScreen("map")}
         />
       )}
       {screen === "menu" && panel === "controls" && (
