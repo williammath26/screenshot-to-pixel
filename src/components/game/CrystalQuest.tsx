@@ -168,7 +168,6 @@ export function CrystalQuest() {
     controllerRef.current?.setPlayerProgress(loadedProgress.player);
     controllerRef.current?.setCheckpoint(loadedProgress.checkpoint);
     controllerRef.current?.setOpenedChests(loadedProgress.openedChests);
-    controllerRef.current?.setOpenedChests(loadedProgress.openedChests);
   }, []);
 
   const startCurrentLevel = useCallback(() => {
@@ -196,7 +195,6 @@ export function CrystalQuest() {
       );
       controllerRef.current?.setPlayerProgress(progress.player);
       controllerRef.current?.setCheckpoint(progress.checkpoint);
-      controllerRef.current?.setOpenedChests(progress.openedChests);
       controllerRef.current?.setOpenedChests(progress.openedChests);
       controllerRef.current?.startLevel(levelId);
       setScreen("playing");
@@ -242,7 +240,6 @@ export function CrystalQuest() {
     if (resetProgress) {
       controllerRef.current?.setPlayerProgress(resetProgress.player);
       controllerRef.current?.setCheckpoint(resetProgress.checkpoint);
-      controllerRef.current?.setOpenedChests(resetProgress.openedChests);
       controllerRef.current?.setOpenedChests(resetProgress.openedChests);
     }
     activeLevelIdRef.current = FIRST_LEVEL_ID;
