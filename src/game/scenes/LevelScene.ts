@@ -59,9 +59,18 @@ export class LevelScene extends Phaser.Scene {
     super(SCENES.level);
   }
 
-  init(data: { levelId?: string; doubleJumpUnlocked?: boolean }): void {
+  init(data: {
+    levelId?: string;
+    doubleJumpUnlocked?: boolean;
+    weapon?: "sword" | "bow" | null;
+  }): void {
     this.level = getLevel(data.levelId);
     this.doubleJumpUnlocked = data.doubleJumpUnlocked ?? false;
+    this.weapon = data.weapon ?? null;
+  }
+
+  getEquippedWeapon(): "sword" | "bow" | null {
+    return this.weapon;
   }
 
   get isPlaying(): boolean {
@@ -74,7 +83,6 @@ export class LevelScene extends Phaser.Scene {
     const groundY = level.groundRow * TILE;
 
     this.state = "playing";
-    this.weapon = null;
     this.chestOpen = false;
     this.enemies = [];
     this.weaponSprite = undefined;
@@ -129,6 +137,12 @@ export class LevelScene extends Phaser.Scene {
     this.player = new Player(this, spawnX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
     this.safePoint = { x: spawnX, y: groundY - 8 };
+    if (this.weapon) {
+      this.weaponSprite = this.add
+        .image(this.player.x, this.player.y, this.weapon === "sword" ? "sword_icon" : "bow_icon")
+        .setDisplaySize(this.weapon === "sword" ? 16 : 20, this.weapon === "sword" ? 16 : 20)
+        .setDepth(14);
+    }
 
     if (level.weaponChest) {
       const chestX = level.weaponChest.x * TILE + TILE / 2;
@@ -614,8 +628,9 @@ export class LevelScene extends Phaser.Scene {
     this.weaponPrompt?.setText(weapon === "sword" ? "ESPADA EQUIPADA  [J]" : "ARCO EQUIPADO  [J]");
     this.weaponPrompt?.setVisible(true);
     this.weaponSprite?.destroy();
+    const weaponSize = weapon === "sword" ? 16 : 20;
     this.weaponSprite = this.add.image(this.player.x, this.player.y, weapon === "sword" ? "sword_icon" : "bow_icon")
-      .setDisplaySize(20, 20).setDepth(14);
+      .setDisplaySize(weaponSize, weaponSize).setDepth(14);
     this.cameras.main.flash(120, 150, 210, 120);
   }
 
@@ -671,7 +686,8 @@ export class LevelScene extends Phaser.Scene {
           ease: "Quad.easeOut",
           onComplete: () => {
             this.weaponSwinging = false;
-            this.weaponSprite?.setScale(1);
+            const weaponSize = this.weapon === "sword" ? 16 : 20;
+            this.weaponSprite?.setDisplaySize(weaponSize, weaponSize);
             this.updateWeaponSprite();
           },
         });
@@ -715,7 +731,8 @@ export class LevelScene extends Phaser.Scene {
         yoyo: true,
         onComplete: () => {
           this.weaponSwinging = false;
-          this.weaponSprite?.setScale(1);
+          const weaponSize = this.weapon === "sword" ? 16 : 20;
+          this.weaponSprite?.setDisplaySize(weaponSize, weaponSize);
           this.updateWeaponSprite();
         },
       });

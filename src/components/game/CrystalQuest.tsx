@@ -187,6 +187,7 @@ export function CrystalQuest() {
     const next = progressManagerRef.current?.reset();
     if (next) setProgress(next);
     controllerRef.current?.setDoubleJumpUnlocked(false);
+    controllerRef.current?.clearEquippedWeapon();
     activeLevelIdRef.current = FIRST_LEVEL_ID;
     setNewRecord(false);
     setNewDoubleJumpUpgrade(false);
