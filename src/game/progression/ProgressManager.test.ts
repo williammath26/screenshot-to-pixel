@@ -105,8 +105,59 @@ describe("ProgressManager", () => {
     storage.setItem(PROGRESS_STORAGE_KEY, "{invalid");
     const manager = new ProgressManager(new SaveSystem(storage));
     expect(manager.isLevelUnlocked("enchanted-forest")).toBe(true);
-    expect(manager.getProgress().version).toBe(1);
+    expect(manager.getProgress().version).toBe(2);
   });
+
+  it("awards experience and levels up with permanent attribute growth", () => {
+    const { manager } = createManager();
+    const updated = manager.awardExperience(100);
+    expect(updated.player.level).toBe(2);
+    expect(updated.player.experience).toBe(0);
+    expect(updated.player.maxHealth).toBe(110);
+    expect(updated.player.health).toBe(110);
+    expect(updated.player.attributes.strength).toBe(12);
+    expect(updated.player.attributes.defense).toBe(6);
+  });
+
+  it("keeps remaining experience and supports multiple level-ups in one reward", () => {
+    const { manager } = createManager();
+    const updated = manager.awardExperience(350);
+    expect(updated.player.level).toBe(3);
+    expect(updated.player.experience).toBe(50);
+  });
+
+  it("persists experience and equipped weapons between sessions", () => {
+    const { manager, storage } = createManager();
+    manager.awardExperience(65);
+    manager.setEquippedWeapon("sword");
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().player.experience).toBe(65);
+    expect(restored.getProgress().player.equippedWeapon).toBe("sword");
+  });
+
+  it("migrates legacy version 1 saves without losing campaign progress", () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        unlockedWorlds: ["enchanted-forest"],
+        unlockedLevels: ["enchanted-forest", "crystal-cave"],
+        completedLevels: ["enchanted-forest"],
+        bestScores: { "enchanted-forest": 420 },
+        crystalsByLevel: { "enchanted-forest": 8 },
+        upgrades: ["double-jump"],
+      }),
+    );
+    const restored = new ProgressManager(new SaveSystem(storage));
+    expect(restored.getProgress().version).toBe(2);
+    expect(restored.isLevelUnlocked("crystal-cave")).toBe(true);
+    expect(restored.getProgress().bestScores["enchanted-forest"]).toBe(420);
+    expect(restored.hasUpgrade("double-jump")).toBe(true);
+    expect(restored.getProgress().player.level).toBe(1);
+    expect(JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY)!).version).toBe(2);
+  });
+
   it("does not unlock an unregistered level", () => {
     const { manager } = createManager();
     const progress = manager.completeLevel({ levelId: "missing-level", score: 999, crystals: 99 });
