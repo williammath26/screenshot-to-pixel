@@ -28,6 +28,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     createGameTextures(this);
+    this.createVillageCanvasTexture();
     this.registerVillageFrames();
     createForestArt(this);
     createCaveArt(this);
@@ -38,8 +39,21 @@ export class BootScene extends Phaser.Scene {
     (this.registry.get(REGISTRY_KEYS.bus) as GameBus).emit("ready", null);
   }
 
+  private createVillageCanvasTexture(): void {
+    const sourceTexture = this.textures.get("serene_village_atlas");
+    const sourceImage = sourceTexture.getSourceImage();
+    const canvasTexture = this.textures.createCanvas(
+      "serene_village_rgba",
+      sourceImage.width,
+      sourceImage.height,
+    );
+    canvasTexture.context.clearRect(0, 0, sourceImage.width, sourceImage.height);
+    canvasTexture.context.drawImage(sourceImage, 0, 0);
+    canvasTexture.refresh();
+  }
+
   private registerVillageFrames(): void {
-    const atlas = this.textures.get("serene_village_atlas");
+    const atlas = this.textures.get("serene_village_rgba");
     const frames: [string, number, number, number, number][] = [
       ["grass", 48, 0, 16, 16],
       ["grass_alt", 64, 0, 16, 16],
