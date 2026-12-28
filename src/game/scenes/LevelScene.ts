@@ -899,13 +899,6 @@ export class LevelScene extends Phaser.Scene {
           if (target.takeWeaponHit(direction, 1)) { this.spawnImpact(target.x, target.y - 10); if (target.dead) this.rewardEnemyExperience(target); hit = true; }
         }
       }
-      if (this.boss && this.bossHealth > 0 && (this.boss.x - this.player.x) * direction > 0 && Math.abs(this.boss.x - this.player.x) < 34 && Math.abs(this.boss.y - this.player.y) < 50) {
-        this.bossHealth -= 1;
-        if (this.bossHealth <= 0) this.damageBoss();
-        else this.boss.setTint(0xffffff);
-        this.spawnImpact(this.boss.x, this.boss.y - 28);
-        hit = true;
-      }
       if (hit) this.cameras.main.shake(55, 0.0018);
       return;
     }
