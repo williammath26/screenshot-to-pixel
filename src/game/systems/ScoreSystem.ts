@@ -5,7 +5,7 @@ export class ScoreSystem {
   score = 0;
   crystals = 0;
 
-  constructor(readonly totalCrystals: number) {}
+  constructor(public totalCrystals: number) {}
 
   collectCrystal(): void {
     this.crystals += 1;
