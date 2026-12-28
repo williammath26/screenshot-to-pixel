@@ -3,6 +3,7 @@ import { CRYSTAL } from "@/game/assets/sprites";
 import type { HudState } from "@/game/core/events";
 import type { WorldDefinition, GameProgress } from "@/game/progression/types";
 import { LEVELS } from "@/game/levels";
+import { WORLDS } from "@/game/progression/worlds";
 import { experienceRequiredForLevel } from "@/game/progression/ProgressManager";
 import { ArrowLeftGlyph, ArrowRightGlyph, PixelArt } from "./PixelArt";
 
@@ -295,6 +296,89 @@ export function LevelCompleteScreen({
     </Dialog>
   );
 }
+
+const MAP_STOPS = [
+  { x: 22, y: 62, icon: "🌲", tone: "forest" },
+  { x: 37, y: 31, icon: "💎", tone: "crystal" },
+  { x: 53, y: 20, icon: "🍄", tone: "mushroom" },
+  { x: 69, y: 43, icon: "🏛️", tone: "ruins" },
+  { x: 79, y: 68, icon: "🌙", tone: "moon" },
+  { x: 48, y: 82, icon: "🌳", tone: "tree" },
+] as const;
+
+export function WorldMapScreen({
+  progress,
+  onSelectLevel,
+  onBack,
+}: {
+  progress: GameProgress;
+  onSelectLevel: (levelId: string) => void;
+  onBack: () => void;
+}) {
+  const firstWorld = WORLDS[0]!;
+  const levelIds = firstWorld.levelIds;
+  const completedCount = levelIds.filter((id) => progress.completedLevels.includes(id)).length;
+  return (
+    <div className="cq-overlay cq-map-overlay">
+      <header className="cq-map-header">
+        <div>
+          <p className="cq-map-kicker">O REINO DE CRYSTALIA</p>
+          <h2 className="cq-map-title">MAPA DO MUNDO</h2>
+          <p className="cq-map-subtitle">Explore caminhos, descubra regiões e revele os segredos do reino.</p>
+        </div>
+        <div className="cq-map-progress"><strong>{completedCount}/{levelIds.length}</strong><span>JORNADAS CONCLUÍDAS</span></div>
+      </header>
+      <div className="cq-world-map" role="group" aria-label="Mapa-múndi de Crystal Quest">
+        <div className="cq-map-grid-glow" />
+        <svg className="cq-map-routes" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+          <path className="cq-map-route-shadow" d="M220 372 C250 300 300 270 370 186 S470 105 530 120 S650 210 690 258 S760 360 790 408 S610 500 480 492" />
+          <path className="cq-map-route" d="M220 372 C250 300 300 270 370 186 S470 105 530 120 S650 210 690 258 S760 360 790 408 S610 500 480 492" />
+          <path className="cq-map-river" d="M90 110 C180 150 160 230 250 255 S380 340 340 430 S420 530 560 570" />
+          <path className="cq-map-river-highlight" d="M90 110 C180 150 160 230 250 255 S380 340 340 430 S420 530 560 570" />
+        </svg>
+        <div className="cq-map-island cq-map-island-main" />
+        <div className="cq-map-island cq-map-island-north" />
+        <div className="cq-map-island cq-map-island-east" />
+        <div className="cq-map-decoration cq-map-mountains">▲ ▲ ▲</div>
+        <div className="cq-map-decoration cq-map-forest">♠ ♠ ♠ ♠</div>
+        <div className="cq-map-decoration cq-map-lake">✦</div>
+        <div className="cq-map-village"><span>🏘️</span><strong>BRUMAVILA</strong><small>VILA CENTRAL</small></div>
+        {levelIds.map((levelId, index) => {
+          const stop = MAP_STOPS[index];
+          const level = LEVELS[levelId];
+          if (!stop || !level) return null;
+          const unlocked = progress.unlockedLevels.includes(levelId);
+          const completed = progress.completedLevels.includes(levelId);
+          return (
+            <button
+              key={levelId}
+              type="button"
+              className={`cq-map-stop cq-map-stop-${stop.tone} ${unlocked ? "is-unlocked" : "is-locked"} ${completed ? "is-completed" : ""}`}
+              style={{ left: `${stop.x}%`, top: `${stop.y}%` }}
+              disabled={!unlocked}
+              onClick={() => onSelectLevel(levelId)}
+              aria-label={`${level.name}: ${completed ? "concluída" : unlocked ? "disponível" : "bloqueada"}`}
+              title={level.name}
+            >
+              <span className="cq-map-stop-icon">{unlocked ? stop.icon : "🔒"}</span>
+              <span className="cq-map-stop-label">{level.name}</span>
+              <span className="cq-map-stop-state">{completed ? "✓ CONCLUÍDA" : unlocked ? "● DISPONÍVEL" : "BLOQUEADA"}</span>
+            </button>
+          );
+        })}
+        <div className="cq-map-future cq-map-future-caves"><span>❄️</span><strong>MONTANHAS GELADAS</strong><small>REGIÃO DISTANTE</small></div>
+        <div className="cq-map-future cq-map-future-ice"><span>⛰️</span><strong>FRONTEIRA DO NORTE</strong><small>AINDA NÃO DESCOBERTA</small></div>
+        <div className="cq-map-compass" aria-hidden="true"><span>N</span><b>✥</b><small>S</small></div>
+        <div className="cq-map-scale">CRYSTALIA • CARTA DE EXPLORAÇÃO Nº 01</div>
+      </div>
+      <footer className="cq-map-footer">
+        <div className="cq-map-legend"><span><i className="available" /> DISPONÍVEL</span><span><i className="completed" /> CONCLUÍDA</span><span><i className="locked" /> BLOQUEADA</span></div>
+        <PixelButton onClick={onBack} variant="secondary">VOLTAR AO MENU</PixelButton>
+      </footer>
+    </div>
+  );
+}
+
 export function WorldSelectScreen({
   worlds,
   progress,
