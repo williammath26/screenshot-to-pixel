@@ -98,6 +98,19 @@ export class LevelScene extends Phaser.Scene {
     return this.state === "playing";
   }
 
+  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number } }): void {
+    this.maxHealth = progress.maxHealth;
+    this.health = Math.max(1, Math.min(this.maxHealth, progress.health));
+    this.defense = progress.attributes.defense;
+    this.strength = progress.attributes.strength;
+    this.agility = progress.attributes.agility;
+    this.magic = progress.attributes.magic;
+    this.potions = progress.inventory.healthPotion;
+    this.player?.setAgility(this.agility);
+    this.bus?.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
+    if (this.score) this.emitHud("hud");
+  }
+
   create(): void {
     const level = this.level;
     const worldWidth = level.widthTiles * TILE;
@@ -771,7 +784,7 @@ export class LevelScene extends Phaser.Scene {
       SoundManager.play("crystal");
       this.cameras.main.flash(90, 120, 230, 170);
     });
-    this.tweens.add({ targets: [icon, pickup], y: y - 4, duration: 650, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.tweens.add({ targets: icon, y: y - 4, duration: 650, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     this.time.delayedCall(12000, () => { if (pickup.active) pickup.destroy(); if (icon.active) icon.destroy(); });
   }
 
