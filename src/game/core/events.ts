@@ -18,7 +18,8 @@ export interface GameEvents {
   weaponChanged: { weapon: "sword" | "bow" };
   healthChanged: { health: number; maxHealth: number };
   checkpointChanged: { levelId: string; checkpointId: string };
-  potionChanged: { amount: number };\n  chestOpened: { chestId: string; reward: "crystals" | "points" | "sword" | "shield" | "empty" };
+  potionChanged: { amount: number };
+  chestOpened: { chestId: string; reward: "crystals" | "points" | "sword" | "shield" | "empty" };
 }
 
 type Listener<T> = (payload: T) => void;
