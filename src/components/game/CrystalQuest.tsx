@@ -67,7 +67,10 @@ export function CrystalQuest() {
       controller.bus.on("hud", setHud);
       controller.bus.on("experience", ({ amount }) => {
         const updated = progressManagerRef.current?.awardExperience(amount);
-        if (updated) setProgress(updated);
+        if (updated) {
+          setProgress(updated);
+          controllerRef.current?.setPlayerProgress(updated.player);
+        }
       });
       controller.bus.on("weaponChanged", ({ weapon }) => {
         const updated = progressManagerRef.current?.setEquippedWeapon(weapon);
