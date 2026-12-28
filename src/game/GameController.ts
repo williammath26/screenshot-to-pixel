@@ -18,13 +18,15 @@ export class GameController {
     attack: false,
     sword: false,
     bow: false,
-    potion: false,\n    block: false,
+    potion: false,
+    block: false,
   };
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
   private equippedWeapon: "sword" | "bow" | null = null;
   private playerProgress: PlayerProgress | null = null;
-  private checkpoint: CheckpointProgress | null = null;\n  private openedChests: string[] = [];
+  private checkpoint: CheckpointProgress | null = null;
+  private openedChests: string[] = [];
 
   constructor(parent: HTMLElement) {
     this.game = createGame(parent, { bus: this.bus, virtualInput: this.virtualInput });
@@ -50,7 +52,8 @@ export class GameController {
     this.virtualInput.attack = false;
     this.virtualInput.sword = false;
     this.virtualInput.bow = false;
-    this.virtualInput.potion = false;\n    this.virtualInput.block = false;
+    this.virtualInput.potion = false;
+    this.virtualInput.block = false;
   }
 
   setDoubleJumpUnlocked(unlocked: boolean): void {
@@ -69,7 +72,11 @@ export class GameController {
     }
   }
 
-  setOpenedChests(chestIds: string[]): void {\n    this.openedChests = [...chestIds];\n  }\n\n  setCheckpoint(checkpoint: CheckpointProgress): void {
+  setOpenedChests(chestIds: string[]): void {
+    this.openedChests = [...chestIds];
+  }
+
+  setCheckpoint(checkpoint: CheckpointProgress): void {
     this.checkpoint = { ...checkpoint };
   }
 
@@ -86,7 +93,8 @@ export class GameController {
       doubleJumpUnlocked: this.doubleJumpUnlocked,
       weapon: this.equippedWeapon,
       playerProgress: this.playerProgress,
-      checkpoint: this.checkpoint,\n      openedChests: this.openedChests,\n      openedChests: this.playerProgress ? undefined : undefined,
+      checkpoint: this.checkpoint,
+      openedChests: this.openedChests,
     });
   }
 
