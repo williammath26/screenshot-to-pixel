@@ -241,6 +241,7 @@ export function CrystalQuest() {
       controllerRef.current?.setPlayerProgress(resetProgress.player);
       controllerRef.current?.setCheckpoint(resetProgress.checkpoint);
       controllerRef.current?.setOpenedChests(resetProgress.openedChests);
+      controllerRef.current?.setOpenedChests(resetProgress.openedChests);
     }
     activeLevelIdRef.current = FIRST_LEVEL_ID;
     setNewRecord(false);
