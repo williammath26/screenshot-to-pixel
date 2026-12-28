@@ -85,7 +85,7 @@ export class ProgressManager {
     return this.getProgress();
   }
 
-  setHealth(health: number): GameProgress {
+  openChest(chestId: string): GameProgress {\n    if (chestId.trim() && !this.progress.openedChests.includes(chestId)) {\n      this.progress.openedChests.push(chestId);\n      this.persist();\n    }\n    return this.getProgress();\n  }\n\n  grantShield(): GameProgress {\n    this.progress.player.hasShield = true;\n    this.persist();\n    return this.getProgress();\n  }\n\n  setHealth(health: number): GameProgress {
     const maxHealth = this.progress.player.maxHealth;
     this.progress.player.health = Math.max(0, Math.min(maxHealth, Math.floor(health)));
     this.persist();
@@ -158,7 +158,7 @@ export class ProgressManager {
       this.progress.unlockedLevels.unshift(firstLevelId);
     if (!this.progress.unlockedWorlds.includes(firstWorld.id))
       this.progress.unlockedWorlds.unshift(firstWorld.id);
-    this.progress.upgrades = [...new Set(this.progress.upgrades)];
+    this.progress.upgrades = [...new Set(this.progress.upgrades)];\n    this.progress.openedChests = [...new Set(this.progress.openedChests ?? [])];\n    this.progress.player.hasShield = this.progress.player.hasShield ?? false;
     if (!validLevelIds.has(this.progress.checkpoint.levelId)) {
       this.progress.checkpoint = { levelId: firstLevelId, checkpointId: "start" };
     }
