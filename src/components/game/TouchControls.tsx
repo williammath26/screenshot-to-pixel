@@ -40,10 +40,12 @@ function PadButton({
 /** On-screen buttons for phones and tablets; hidden on devices with a mouse. */
 export function TouchControls({
   onButton,
-  showWeapons = false,\n  showShield = false,
+  showWeapons = false,
+  showShield = false,
 }: {
   onButton: (button: Button, down: boolean) => void;
-  showWeapons?: boolean;\n  showShield?: boolean;
+  showWeapons?: boolean;
+  showShield?: boolean;
 }) {
   return (
     <div className="cq-touch">
@@ -59,16 +61,21 @@ export function TouchControls({
         <PadButton label="Usar poção de vida" onChange={(down) => onButton("potion", down)}>
           POÇÃO
         </PadButton>
-        <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>\n          ⚔\n        </PadButton>\n        {showShield && (\n          <PadButton label="Bloquear com escudo" onChange={(down) => onButton("block", down)}>\n            ESCUDO\n          </PadButton>\n        )}\n        {showWeapons && (
+        <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>
+          ⚔
+        </PadButton>
+        {showShield && (
+          <PadButton label="Bloquear com escudo" onChange={(down) => onButton("block", down)}>
+            ESCUDO
+          </PadButton>
+        )}
+        {showWeapons && (
           <>
             <PadButton label="Espada" onChange={(down) => onButton("sword", down)}>
               ESPADA
             </PadButton>
             <PadButton label="Arco" onChange={(down) => onButton("bow", down)}>
               ARCO
-            </PadButton>
-            <PadButton label="Atacar" onChange={(down) => onButton("attack", down)}>
-              ⚔
             </PadButton>
           </>
         )}
