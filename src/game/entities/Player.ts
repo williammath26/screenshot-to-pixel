@@ -72,6 +72,24 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.setTexture(TEX.heroIdle);
     }
   }
+  moveTopDown(input: InputState, delta: number): void {
+    const horizontal = input.direction;
+    const vertical = input.verticalDirection;
+    const length = Math.hypot(horizontal, vertical) || 1;
+    const speed = this.movementSpeed;
+    this.arcadeBody.setAllowGravity(false);
+    this.arcadeBody.setVelocity((horizontal / length) * speed, (vertical / length) * speed);
+    if (horizontal !== 0) this.setFlipX(horizontal < 0);
+    this.setDepth(this.y + 8);
+    if (horizontal !== 0 || vertical !== 0) {
+      this.anims.play(ANIM.heroRun, true);
+    } else {
+      this.arcadeBody.setVelocity(0, 0);
+      this.anims.stop();
+      this.setTexture(TEX.heroIdle);
+    }
+    void delta;
+  }
   bounce(velocity: number = PHYSICS.stompBounce): void {
     this.arcadeBody.setVelocityY(velocity);
     this.lastGroundedAt = -Infinity;
