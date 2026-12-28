@@ -18,6 +18,7 @@ export class GameController {
     attack: false,
     sword: false,
     bow: false,
+    potion: false,
   };
   private currentLevelId = FIRST_LEVEL_ID;
   private doubleJumpUnlocked = false;
@@ -49,6 +50,7 @@ export class GameController {
     this.virtualInput.attack = false;
     this.virtualInput.sword = false;
     this.virtualInput.bow = false;
+    this.virtualInput.potion = false;
   }
 
   setDoubleJumpUnlocked(unlocked: boolean): void {
@@ -62,6 +64,9 @@ export class GameController {
   setPlayerProgress(progress: PlayerProgress): void {
     this.playerProgress = structuredClone(progress);
     this.equippedWeapon = progress.equippedWeapon;
+    if (this.game.scene.isActive(SCENES.level)) {
+      this.levelScene.applyPlayerProgress(progress);
+    }
   }
 
   setCheckpoint(checkpoint: CheckpointProgress): void {

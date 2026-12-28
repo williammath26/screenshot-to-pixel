@@ -278,6 +278,15 @@
   color: var(--cq-gold);
 }
 
+.cq-inventory-chip { white-space: nowrap; }
+.cq-potion-icon { color: #9cf0b7; font-size: 1.2em; text-shadow: 0 0 0.4em #56c987; }
+.cq-attributes-chip { gap: 0.45em; white-space: nowrap; font-size: 0.82em; }
+.cq-attributes-chip span:nth-child(1) { color: #ffb28d; }
+.cq-attributes-chip span:nth-child(2) { color: #a8c9ff; }
+.cq-attributes-chip span:nth-child(3) { color: #ffe29a; }
+.cq-attributes-chip span:nth-child(4) { color: #c9a7ff; }
+
+
 .cq-chip-button {
   pointer-events: auto;
   cursor: pointer;

@@ -60,9 +60,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.kind === "beast") this.setAngle(Math.sin(time / 95) * 2);
   }
 
-  takeWeaponHit(direction: number): boolean {
+  takeWeaponHit(direction: number, damage = 1): boolean {
     if (this.dead || this.hitLocked) return false;
-    this.health -= 1;
+    this.health -= Math.max(1, Math.floor(damage));
     this.hitLocked = true;
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(direction * 105, 0);

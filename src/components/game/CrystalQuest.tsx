@@ -67,7 +67,10 @@ export function CrystalQuest() {
       controller.bus.on("hud", setHud);
       controller.bus.on("experience", ({ amount }) => {
         const updated = progressManagerRef.current?.awardExperience(amount);
-        if (updated) setProgress(updated);
+        if (updated) {
+          setProgress(updated);
+          controllerRef.current?.setPlayerProgress(updated.player);
+        }
       });
       controller.bus.on("weaponChanged", ({ weapon }) => {
         const updated = progressManagerRef.current?.setEquippedWeapon(weapon);
@@ -75,6 +78,10 @@ export function CrystalQuest() {
       });
       controller.bus.on("healthChanged", ({ health }) => {
         const updated = progressManagerRef.current?.setHealth(health);
+        if (updated) setProgress(updated);
+      });
+      controller.bus.on("potionChanged", ({ amount }) => {
+        const updated = progressManagerRef.current?.setHealthPotions(amount);
         if (updated) setProgress(updated);
       });
       controller.bus.on("checkpointChanged", ({ levelId, checkpointId }) => {

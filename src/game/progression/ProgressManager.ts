@@ -50,7 +50,22 @@ export class ProgressManager {
       this.progress.player.health = this.progress.player.maxHealth;
       this.progress.player.attributes.strength += 2;
       this.progress.player.attributes.defense += 1;
+      this.progress.player.attributes.agility += 1;
+      this.progress.player.attributes.magic += 1;
     }
+    this.persist();
+    return this.getProgress();
+  }
+
+  setHealthPotions(amount: number): GameProgress {
+    this.progress.player.inventory.healthPotion = Math.max(0, Math.min(5, Math.floor(amount)));
+    this.persist();
+    return this.getProgress();
+  }
+
+  addHealthPotions(amount: number): GameProgress {
+    const current = this.progress.player.inventory.healthPotion;
+    this.progress.player.inventory.healthPotion = Math.min(5, current + Math.max(0, Math.floor(amount)));
     this.persist();
     return this.getProgress();
   }

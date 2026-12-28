@@ -35,6 +35,13 @@ export function Hud({
           </div>
           <span className="cq-xp-label">{hud.health}/{hud.maxHealth}</span>
         </div>
+        <div className="cq-chip cq-inventory-chip" aria-label={`Poções de vida: ${player.inventory.healthPotion}. Pressione Q para usar`}>
+          <span className="cq-potion-icon">✚</span>
+          <span>POÇ {player.inventory.healthPotion} · Q</span>
+        </div>
+        <div className="cq-chip cq-attributes-chip" aria-label={`Força ${player.attributes.strength}, defesa ${player.attributes.defense}, agilidade ${player.attributes.agility}, magia ${player.attributes.magic}`}>
+          <span>F {player.attributes.strength}</span><span>D {player.attributes.defense}</span><span>A {player.attributes.agility}</span><span>M {player.attributes.magic}</span>
+        </div>
         <div className="cq-chip" aria-label="Cristais coletados">
           <PixelArt sprite={CRYSTAL} className="cq-icon" />
           <span data-testid="crystals">

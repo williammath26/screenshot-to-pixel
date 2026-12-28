@@ -10,6 +10,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpQueuedAt = -Infinity;
   private jumpsUsed = 0;
   private doubleJumpUnlocked = false;
+  private movementSpeed: number = PHYSICS.playerSpeed;
   private blink: Phaser.Tweens.Tween | undefined;
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y, TEX.heroIdle);
@@ -29,9 +30,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   setDoubleJumpUnlocked(unlocked: boolean): void {
     this.doubleJumpUnlocked = unlocked;
   }
+  setAgility(agility: number): void {
+    this.movementSpeed = Math.min(150, PHYSICS.playerSpeed + Math.max(0, agility - 5) * 2);
+    this.arcadeBody.setMaxVelocity(this.movementSpeed, PHYSICS.maxFallSpeed);
+  }
   move(input: InputState, time: number): void {
     const body = this.arcadeBody;
-    body.setVelocityX(input.direction * PHYSICS.playerSpeed);
+    body.setVelocityX(input.direction * this.movementSpeed);
     if (input.direction !== 0) this.setFlipX(input.direction < 0);
     if (this.onGround) {
       this.lastGroundedAt = time;

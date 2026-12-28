@@ -32,6 +32,11 @@ export class LevelScene extends Phaser.Scene {
   private health = 100;
   private maxHealth = 100;
   private defense = 5;
+  private strength = 10;
+  private agility = 5;
+  private magic = 5;
+  private potions = 2;
+  private defeatedEnemies = 0;
   private checkpointId = "start";
   private checkpointSpots: { id: string; x: number; y: number }[] = [];
   private checkpointObjects: Phaser.GameObjects.GameObject[] = [];
@@ -67,7 +72,7 @@ export class LevelScene extends Phaser.Scene {
     levelId?: string;
     doubleJumpUnlocked?: boolean;
     weapon?: "sword" | "bow" | null;
-    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number } };
+    playerProgress?: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory?: { healthPotion: number } };
     checkpoint?: { levelId: string; checkpointId: string } | null;
   }): void {
     this.level = getLevel(data.levelId);
@@ -76,6 +81,11 @@ export class LevelScene extends Phaser.Scene {
     this.maxHealth = data.playerProgress?.maxHealth ?? 100;
     this.health = Math.max(1, Math.min(this.maxHealth, data.playerProgress?.health ?? this.maxHealth));
     this.defense = data.playerProgress?.attributes.defense ?? 5;
+    this.strength = data.playerProgress?.attributes.strength ?? 10;
+    this.agility = data.playerProgress?.attributes.agility ?? 5;
+    this.magic = data.playerProgress?.attributes.magic ?? 5;
+    this.potions = data.playerProgress?.inventory?.healthPotion ?? 2;
+    this.defeatedEnemies = 0;
     this.checkpointId =
       data.checkpoint?.levelId === this.level.id ? data.checkpoint.checkpointId : "start";
   }
@@ -86,6 +96,19 @@ export class LevelScene extends Phaser.Scene {
 
   get isPlaying(): boolean {
     return this.state === "playing";
+  }
+
+  applyPlayerProgress(progress: { health: number; maxHealth: number; attributes: { defense: number; strength: number; agility: number; magic: number }; inventory: { healthPotion: number } }): void {
+    this.maxHealth = progress.maxHealth;
+    this.health = Math.max(1, Math.min(this.maxHealth, progress.health));
+    this.defense = progress.attributes.defense;
+    this.strength = progress.attributes.strength;
+    this.agility = progress.attributes.agility;
+    this.magic = progress.attributes.magic;
+    this.potions = progress.inventory.healthPotion;
+    this.player?.setAgility(this.agility);
+    this.bus?.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
+    if (this.score) this.emitHud("hud");
   }
 
   create(): void {
@@ -156,6 +179,7 @@ export class LevelScene extends Phaser.Scene {
     const initialX = savedCheckpoint?.x ?? spawnX;
     this.player = new Player(this, initialX, groundY - 8);
     this.player.setDoubleJumpUnlocked(this.doubleJumpUnlocked);
+    this.player.setAgility(this.agility);
     this.safePoint = { x: initialX, y: groundY - 8 };
     this.createCheckpointAltars(groundY);
     this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
@@ -591,6 +615,7 @@ export class LevelScene extends Phaser.Scene {
     this.updateWeaponChest(input);
     this.updateCheckpoint(input);
     this.updateWeaponSprite();
+    if (input.potionPressed) this.useHealthPotion();
     if (input.attackPressed) this.attackTargets(time);
     this.updateBossBar();
     if (player.onGround && !player.invulnerable) {
@@ -723,6 +748,46 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  private useHealthPotion(): void {
+    if (this.potions <= 0 || this.health >= this.maxHealth) return;
+    this.potions -= 1;
+    const healing = 30 + this.magic * 2;
+    this.health = Math.min(this.maxHealth, this.health + healing);
+    this.bus.emit("healthChanged", { health: this.health, maxHealth: this.maxHealth });
+    this.bus.emit("potionChanged", { amount: this.potions });
+    this.emitHud("hud");
+    this.cameras.main.flash(120, 100, 220, 150);
+    SoundManager.play("crystal");
+    const label = this.add.text(this.player.x, this.player.y - 30, `+${healing} HP`, {
+      fontFamily: "monospace", fontSize: "8px", color: "#a8ffba",
+      backgroundColor: "#163322dd", padding: { x: 3, y: 2 },
+    }).setOrigin(0.5).setDepth(28);
+    this.tweens.add({ targets: label, y: label.y - 18, alpha: 0, duration: 550, onComplete: () => label.destroy() });
+  }
+
+  private spawnPotionDrop(x: number, y: number): void {
+    if (this.potions >= 5) return;
+    const icon = this.add.graphics().setDepth(18);
+    icon.fillStyle(0x8ce6b2, 1).fillRoundedRect(x - 4, y - 5, 8, 10, 2);
+    icon.fillStyle(0xe7fff0, 1).fillRect(x - 2, y - 8, 4, 3);
+    icon.fillStyle(0x4f9e78, 1).fillRect(x - 3, y, 6, 3);
+    icon.lineStyle(1, 0x183c32, 1).strokeRoundedRect(x - 4, y - 5, 8, 10, 2);
+    const pickup = this.add.zone(x, y, 16, 18);
+    this.physics.add.existing(pickup, true);
+    this.physics.add.overlap(this.player, pickup, () => {
+      if (!pickup.active || this.potions >= 5) return;
+      this.potions += 1;
+      pickup.destroy();
+      icon.destroy();
+      this.bus.emit("potionChanged", { amount: this.potions });
+      this.emitHud("hud");
+      SoundManager.play("crystal");
+      this.cameras.main.flash(90, 120, 230, 170);
+    });
+    this.tweens.add({ targets: icon, y: y - 4, duration: 650, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.time.delayedCall(12000, () => { if (pickup.active) pickup.destroy(); if (icon.active) icon.destroy(); });
+  }
+
   private attackTargets(time: number): void {
     if (!this.weapon || time - this.bossLastHit < 420) return;
     this.bossLastHit = time;
@@ -775,7 +840,7 @@ export class LevelScene extends Phaser.Scene {
         const dx = target.x - this.player.x;
         const dy = Math.abs(target.y - this.player.y);
         if (dx * direction > 0 && dx * direction < 42 && dy < 32) {
-          if (target.takeWeaponHit(direction)) {
+          if (target.takeWeaponHit(direction, Math.max(1, Math.floor(this.strength / 10)))) {
             this.spawnImpact(target.x, target.y - 10);
             if (target.dead) this.rewardEnemyExperience(target);
             hitSomething = true;
@@ -839,7 +904,7 @@ export class LevelScene extends Phaser.Scene {
             Math.abs(arrow.x - candidate.x) < 13 &&
             Math.abs(arrow.y - (candidate.y - 10)) < 20,
         );
-        if (target && target.takeWeaponHit(direction)) {
+        if (target && target.takeWeaponHit(direction, Math.max(1, Math.floor(this.strength / 10)))) {
           hit = true;
           this.spawnImpact(target.x, target.y - 10);
           if (target.dead) this.rewardEnemyExperience(target);
@@ -911,7 +976,7 @@ export class LevelScene extends Phaser.Scene {
 
   private damageBoss(): void {
     if (!this.boss || this.bossHealth <= 0) return;
-    this.bossHealth -= 1;
+    this.bossHealth -= Math.max(1, Math.floor(this.strength / 10));
     this.boss.setTint(0xffffff);
     this.tweens.add({ targets: this.boss, x: this.boss.x + (this.player.flipX ? 7 : -7), duration: 55, yoyo: true });
     this.time.delayedCall(110, () => this.boss?.clearTint());
@@ -981,6 +1046,10 @@ export class LevelScene extends Phaser.Scene {
     const amount =
       enemy.kind === "beast" ? 25 : enemy.kind === "zombie" ? 20 : enemy.kind === "bat" ? 15 : 10;
     this.bus.emit("experience", { amount, source: "enemy" });
+    this.defeatedEnemies += 1;
+    if (this.defeatedEnemies % 3 === 0 && this.potions < 5) {
+      this.spawnPotionDrop(enemy.x, enemy.y - 8);
+    }
   }
 
   private hurt(fell: boolean): void {

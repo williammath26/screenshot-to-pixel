@@ -19,6 +19,7 @@ export function createInitialPlayerProgress(): PlayerProgress {
     maxHealth: 100,
     attributes: { strength: 10, defense: 5, agility: 5, magic: 5 },
     equippedWeapon: null,
+    inventory: { healthPotion: 2 },
   };
 }
 
@@ -87,7 +88,12 @@ function isPlayerProgress(value: unknown): value is PlayerProgress {
     ) &&
     (player["equippedWeapon"] === null ||
       player["equippedWeapon"] === "sword" ||
-      player["equippedWeapon"] === "bow")
+      player["equippedWeapon"] === "bow") &&
+    (player["inventory"] === undefined ||
+      (typeof player["inventory"] === "object" && player["inventory"] !== null &&
+        Number.isInteger((player["inventory"] as Record<string, unknown>)["healthPotion"]) &&
+        ((player["inventory"] as Record<string, number>)["healthPotion"]! >= 0) &&
+        ((player["inventory"] as Record<string, number>)["healthPotion"]! <= 5)))
   );
 }
 
@@ -133,7 +139,17 @@ export class SaveSystem {
       const raw = this.storage.getItem(this.key);
       if (!raw) return null;
       const parsed: unknown = JSON.parse(raw);
-      if (isGameProgress(parsed)) return parsed;
+      if (isGameProgress(parsed)) {
+        const normalized = {
+          ...parsed,
+          player: {
+            ...parsed.player,
+            inventory: parsed.player.inventory ?? { healthPotion: 2 },
+          },
+        };
+        this.save(normalized);
+        return normalized;
+      }
       if (isLegacyProgress(parsed)) {
         const migrated = migrateLegacyProgress(parsed);
         this.save(migrated);
